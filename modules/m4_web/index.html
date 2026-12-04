@@ -2058,9 +2058,35 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../m4/lesson_33/" class="md-nav__link">
+    
+    
+      
         
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../m4/lesson_33/" class="md-nav__link">
+      
   
   
   <span class="md-ellipsis">
@@ -2074,7 +2100,13 @@
   
   
 
-      </a>
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
     </li>
   
 
@@ -3249,7 +3281,7 @@
 <p>Уроки модуля:</p>
 <ul>
 <li><a href="../m4/lesson_32/">Урок 32. HTTP: requests, httpx, aiohttp</a> — шлях запиту: URL, IP і DNS, порти, TCP-рукостискання, TLS; HTTP як текст (запит сокетом), методи й статус-коди; <code>requests</code>: <code>params</code>, <code>json</code>, заголовки й токен, <code>raise_for_status</code>, тайм-аути й ієрархія винятків, повторні спроби з backoff і чому не для <code>POST</code>, <code>Session</code>; справжній API PyPI; <code>httpx</code> і <code>AsyncClient</code> + <code>gather</code>, <code>aiohttp</code>, потоки; архітектура: свій клієнт до API з доменними винятками, вибір бібліотеки. Практика — на навчальному API диспетчерської <code>smachno_api.py</code>.</li>
-<li><a href="../m4/lesson_33/">Урок 33. REST: принципи дизайну API</a> — метео-API викладача (телеграми SYNOP з ogimet.com, <code>pymetdecoder</code>): усі типи API на одних даних — HTTP+CSV, JSON-RPC, GraphQL, SOAP, gRPC, WebSocket, SSE, webhook з підписом HMAC — і як обрати; REST: ресурси й URL, методи й ідемпотентність, статус-коди й формат помилок, фільтри, <code>fields</code>, пагінація, <code>PATCH</code>, <code>202 Accepted</code>, OpenAPI; кейс v1 → v2; архітектура: репозиторій → FastAPI → клієнт-клас → Streamlit-карта погоди, Docker Compose.</li>
+<li><a href="../m4/lesson_33/">Урок 33. REST: принципи дизайну API</a> — від проблеми до власного API: звертаємось до чужих безкоштовних API (НБУ, Open-Meteo, Sunrise-Sunset), розбираємо ідею REST і проєктуємо API на папері без фреймворку, далі записуємо дизайн на FastAPI — ендпоінти <code>GET</code>/<code>POST</code>/<code>PATCH</code>/<code>DELETE</code> із SQL-запитами до SQLite на справжніх метеотелеграмах, збагачений ендпоінт і клієнти-програми. <a href="../m4/lesson_33_deep/">Поглиблення</a>: ідемпотентність, пагінація, формат помилок, версії, типи API.</li>
 <li><a href="../m4/lesson_34/">Урок 34. Django intro: MVT, ORM, admin</a> — перший крок застосунку нотаток, що виросте до <a href="https://github.com/NikoriakViktor/notes_chat_app">Notes Chat App</a> викладача (кроки 1–2 маршруту <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Zero to Hero</a> Django-книги): <code>startproject</code> / <code>startapp</code>, <code>settings.py</code>, MVT і шлях запиту, view, <code>path</code> / <code>include</code>, модель <code>Note</code>, <code>makemigrations</code> / <code>sqlmigrate</code> / <code>migrate</code>, ORM (<code>create</code>, <code>filter</code>, lookups, <code>get</code>, лінивий QuerySet, <code>.query</code>, <code>update</code>, <code>delete</code>), шаблон, адмінка й суперкористувач; практика — <code>is_pinned</code>, <code>priority</code>, блокноти.</li>
 <li><a href="../m4/lesson_35/">Урок 35. Django: forms, HTML practice</a> — два рефакторинги проєкту уроку 34 на стартовому коді (кроки 2 і 4 Django-книги): голий HTML → Bootstrap CRUD (<code>ModelForm</code>, PRG, <code>messages</code>, <code>base.html</code>, CSRF) і Bootstrap → crispy dashboard (3-рівневі шаблони, <code>FormHelper</code> + <code>Layout</code>, context processor); «Знайди помилку» — <code>is_pinned</code> губиться при створенні.</li>
 <li><a href="../m4/lesson_36/">Урок 36. DRF overview + Django vs FastAPI</a> — рефакторинг 3 проєкту уроку 35: REST API поруч зі сторінками поверх тих самих services/selectors (код з Django-книги): <code>REST_FRAMEWORK</code>, вхідний і вихідний серіалізатори, <code>ViewSet</code> + <code>DefaultRouter</code>, <code>@action</code> <code>pin</code>, <code>IsAuthenticated</code> і чому <code>403</code>, IDOR → <code>404</code>, <code>PATCH</code> з <code>partial=True</code>, browsable API, OpenAPI (drf-spectacular + <code>extend_schema</code>), тести; той самий API на FastAPI і як обрати; «Знайди помилку» — <code>auto_now</code> не оновлюється з <code>update_fields</code>.</li>
