@@ -2569,6 +2569,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3491,6 +3502,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3887,6 +3909,68 @@
 <li>тестувати consumer без браузера і сервера — <code>WebsocketCommunicator</code>.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_46_websocket_chat/note_lesson_46_chat_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_46_websocket_chat/note_lesson_46_chat.ipynb">Переглянути розв’язки</a> — чат з кількома «браузерами» прямо в ноутбуці, без сервера: ASGI <code>scope</code>, стек <code>websocket_application()</code>, історія й <code>database_sync_to_async</code>, channel layer і групи, події після COMMIT і код 4403, <code>Origin</code>, екранування; 37 розібраних прикладів з повним кодом (визначення й запуск — в окремих клітинках) і 3 задачі з перевірками.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях Django веде книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App: Zero to Hero</a> — для цього уроку це крок 7 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP проти WebSocket</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7b_websocket_protocol/">7B · WebSocket протокол</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/async_01_sync_vs_async_full/">Sync vs Async</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/async_02_asyncio_full/">asyncio</a></td>
+<td>чому HTTP не підходить для чату, постійне з'єднання, event loop</td>
+</tr>
+<tr>
+<td>ASGI і Channels</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7b_asgi_stack/">7B · ASGI stack</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7b_channels_settings/">7B · Channels settings</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/async_03_asgi_full/">ASGI</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/wsgi_vs_asgi/">WSGI vs ASGI</a></td>
+<td><code>asgi.py</code>, <code>AuthMiddlewareStack</code>, <code>routing.py</code>, Daphne першим в <code>INSTALLED_APPS</code></td>
+</tr>
+<tr>
+<td>Consumer, життєвий цикл повідомлення</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7b_consumer/">7B · Consumer</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7b_websocket_client/">7B · WebSocket клієнт</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/channels_websocket/">Channels and WebSocket</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/async_06_sync_to_async_full/">sync_to_async</a></td>
+<td><code>connect</code>/<code>receive</code>/<code>disconnect</code>, <code>group_send</code>, <code>database_sync_to_async</code>, JS-клієнт і захист від XSS</td>
+</tr>
+<tr>
+<td>Права на кожне повідомлення, <code>Origin</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7b_consumer/">7B · Consumer: що перевіряти у connect()</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/security_settings/">5 · Security Settings</a></td>
+<td>—</td>
+<td>перевірка користувача й членства в групі при підключенні, довірені джерела з'єднань</td>
+</tr>
+<tr>
+<td>Channel layer: пам'ять чи Redis</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/redis/">9 · Redis і Channel Layer</a></td>
+<td>—</td>
+<td><code>InMemoryChannelLayer</code> vs <code>RedisChannelLayer</code>, як Redis розсилає повідомлення всім процесам</td>
+</tr>
+<tr>
+<td>Тести consumer</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/test_consumers/">6 · Тестування consumers</a></td>
+<td>—</td>
+<td><code>WebsocketCommunicator</code>, чому <code>TransactionTestCase</code></td>
+</tr>
+<tr>
+<td>Async views і async ORM (поглиблення)</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7a_sync_vs_async/">7A · Sync vs Async</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7a_async_views/">7A · Async Views та ORM</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/async_04_django_async_views_full/">Django Async Views</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/09_async_and_realtime/async_05_async_orm_full/">Async ORM</a></td>
+<td>коли async виправданий, а коли ні; async-методи ORM</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/">Крок 7. Async Django</a>: спершу частина 7B (чат), потім 7A</li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/checkpoint/">Контрольна точка кроку 7</a></li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/12_final_project/async_and_chat/">Notes Chat App: Async та Chat</a> — як чат влаштовано в готовому проєкті</li>
+</ol>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Чому <code>time.sleep(2)</code> в <code>async def</code> зупиняє <strong>всі</strong> запити FastAPI-застосунку, а <code>await asyncio.sleep(2)</code> — ні (урок 38)?</li>

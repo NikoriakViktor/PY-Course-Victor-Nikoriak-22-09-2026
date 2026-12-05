@@ -2343,6 +2343,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3624,6 +3652,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4107,6 +4163,101 @@
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_38_fastapi_basics/note_lesson_38_fastapi_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_38_fastapi_basics/note_lesson_38_fastapi.ipynb">Переглянути розв’язки</a> — API агрегатора через <code>TestClient</code>, без запуску сервера.</p>
 <p><strong>Довідник:</strong> <a href="../fastapi/fastapi_documentation/">FastAPI: архітектура, async і production-патерни</a>: розділи 1–5 — до цього уроку.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 2 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FastAPI над <code>NewsItem</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/fastapi_app/">2 · FastAPI над NewsItem</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/what_is_fastapi/">Що таке FastAPI</a><br><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routes_and_validation/">Маршрути і валідація</a></td>
+<td>маршрути, path/query-параметри, тіло запиту, <code>response_model</code></td>
+</tr>
+<tr>
+<td><code>Depends</code> і <code>lifespan</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/depends_and_lifespan/">2 · Depends і lifespan</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies/">Залежності і lifespan</a></td>
+<td>впровадження залежностей, ресурси на старті й зупинці застосунку</td>
+</tr>
+<tr>
+<td><code>POST /api/scrape</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/scrape_endpoint/">2 · POST /api/scrape</a></td>
+<td>—</td>
+<td>ендпоінт, що запускає парсер, коди відповідей</td>
+</tr>
+<tr>
+<td>OpenAPI, <code>/docs</code>, Postman</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/openapi_and_postman/">2 · OpenAPI і Postman</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/">OpenAPI</a></td>
+<td>звідки береться схема, Swagger UI, колекція з перевірками</td>
+</tr>
+<tr>
+<td>Async чи blocking</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/async_measurements/">2 · Async чи blocking</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/04_async/endpoint_types/">Три типи ендпоінтів</a><br><a href="https://nikoriakviktor.github.io/news_hub/04_async/blocking_code/">Блокуючий код</a><br><a href="https://nikoriakviktor.github.io/news_hub/04_async/asgi_vs_wsgi/">ASGI і WSGI</a></td>
+<td><code>def</code> vs <code>async def</code>, що блокує event loop, заміри</td>
+</tr>
+<tr>
+<td>FastAPI, Flask, Django, DRF</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/fastapi_flask_django/">FastAPI, Flask і Django</a><br><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/fastapi_vs_drf/">FastAPI і DRF</a><br><a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/">Від Django до FastAPI</a></td>
+<td>чим відрізняються фреймворки і коли що брати</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/">Крок 2. Перший API на FastAPI</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/03_fastapi_core/">Частина III. Ядро FastAPI</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/reference/fastapi_cheatsheet/">Шпаргалка FastAPI</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Маршрут і обробник</td>
+<td><code>urls.py</code> + view-функція; тип параметра — конвертер <code>&lt;int:pk&gt;</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/url_routing_full/">URL Routing</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/views_full/">Views</a></td>
+</tr>
+<tr>
+<td><code>Depends</code></td>
+<td>прямого аналога немає: спільне — у middleware, декораторах (<code>@login_required</code>) або mixins CBV</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/cbv/">FBV → CBV</a></td>
+</tr>
+<tr>
+<td><code>lifespan</code></td>
+<td><code>AppConfig.ready()</code> — код при старті</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/project_structure_full/">Структура проєкту</a></td>
+</tr>
+<tr>
+<td>OpenAPI і <code>/docs</code></td>
+<td>з коробки немає: DRF Browsable API, схема — пакетом <code>drf-spectacular</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">DRF</a></td>
+</tr>
+<tr>
+<td><code>async def</code> чи <code>def</code></td>
+<td>Django підтримує async views, але ORM і більшість екосистеми — синхронні</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/07_async_django/7a_sync_vs_async/">7A · Sync vs Async</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/wsgi_vs_asgi/">WSGI vs ASGI</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#urls-views">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що поверне <code>NewsItem.from_raw(...)</code> для новини з заголовком «Коротко» (урок 37)?</li>

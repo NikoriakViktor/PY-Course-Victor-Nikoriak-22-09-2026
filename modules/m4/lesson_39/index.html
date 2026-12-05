@@ -2341,6 +2341,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3525,6 +3553,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3957,6 +4013,94 @@
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_39_fastapi_sqlalchemy/note_lesson_39_sqlalchemy_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_39_fastapi_sqlalchemy/note_lesson_39_sqlalchemy.ipynb">Переглянути розв’язки</a> — база й CRUD на SQLite, без встановлення PostgreSQL.</p>
 <p><strong>Довідник:</strong> <a href="../fastapi/fastapi_documentation/">FastAPI: архітектура, async і production-патерни</a> — розділи 6–8: пул з'єднань, Repository, Unit of Work.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 3 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine, сесії й таблиця</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/engine_and_table/">3 · Engine, сесії й таблиця</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/05_databases/sql_for_api/">SQL для API</a><br><a href="https://nikoriakviktor.github.io/news_hub/05_databases/sqlalchemy_async/">SQLAlchemy async</a></td>
+<td>async engine, модель таблиці, сесія</td>
+</tr>
+<tr>
+<td>Репозиторій замість <code>NewsStore</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/repository/">3 · Репозиторій замість NewsStore</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/05_databases/repository_pattern/">Патерн Repository</a></td>
+<td>доступ до даних за одним інтерфейсом, чому так легше тестувати</td>
+</tr>
+<tr>
+<td>Сесія на запит і COMMIT</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/session_per_request/">3 · Сесія на запит і COMMIT</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/05_databases/transactions_and_uow/">Транзакції й Unit of Work</a><br><a href="https://nikoriakviktor.github.io/news_hub/05_databases/connection_pool/">Пул з'єднань</a></td>
+<td>транзакція на запит, коли робити COMMIT, пул з'єднань</td>
+</tr>
+<tr>
+<td>Повний CRUD</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/crud/">3 · Повний CRUD</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/collections/">Колекції і пагінація</a></td>
+<td>створення, читання, оновлення, видалення, пагінація</td>
+</tr>
+<tr>
+<td>Міграції Alembic</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/alembic/">3 · Міграції Alembic</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/05_databases/migrations/">Міграції Alembic</a></td>
+<td>autogenerate, upgrade/downgrade, міграції в команді</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/">Крок 3. SQLAlchemy і Alembic</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/03_sqlalchemy_alembic/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/05_databases/">Частина V. Бази даних</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Таблиця з класу</td>
+<td><code>models.Model</code> замість <code>DeclarativeBase</code> + <code>mapped_column</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/02_first_model/models_and_migrations/">2 · Моделі і міграції</a></td>
+</tr>
+<tr>
+<td>Репозиторій</td>
+<td>окремого шару зазвичай немає: роль виконують <code>Model.objects</code> і selectors</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_selectors_full/">Selectors</a></td>
+</tr>
+<tr>
+<td>Сесія на запит, COMMIT</td>
+<td>autocommit за замовчуванням; <code>transaction.atomic()</code> або <code>ATOMIC_REQUESTS</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/03_database_and_orm/transactions_concurrency_full/">Транзакції</a></td>
+</tr>
+<tr>
+<td>CRUD</td>
+<td>ORM: <code>create</code>, <code>filter</code>, <code>get</code>, <code>update</code>, <code>delete</code>; в API — DRF <code>ModelViewSet</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/03_database_and_orm/django_orm_full/">Django ORM</a></td>
+</tr>
+<tr>
+<td>Alembic</td>
+<td>вбудовані <code>makemigrations</code> / <code>migrate</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/03_database_and_orm/django_migrations_full/">Міграції</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#orm">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що зробить PostgreSQL з <code>INSERT</code>, який порушує <code>UNIQUE</code> (урок 30)?</li>

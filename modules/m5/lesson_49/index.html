@@ -2818,6 +2818,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3552,6 +3580,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4003,6 +4059,68 @@
 <li>перевірити образ тестами.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_5/lessons/lesson_49_docker/note_lesson_49_docker_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_5/lessons/lesson_49_docker/note_lesson_49_docker.ipynb">Переглянути розв’язки</a>. 39 прикладів і 3 задачі: <code>Dockerfile</code> як дані, <code>.dockerignore</code>, кеш шарів, секрети в шарах і <code>--env-file</code>, сигнали й <code>docker stop</code>, <code>HEALTHCHECK</code>. У Colab Docker немає, тому все це відтворено чистим Python і bash; якщо Docker встановлений, розділ 8 перевіряє те саме на справжніх образах (без Docker — показує вивід справжнього запуску).</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 10 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Що потрапляє в образ</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/10_docker/image_contents/">10 · Що потрапляє в образ</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/10_docker_and_ci/docker_image/">Docker-образ</a></td>
+<td><code>.dockerignore</code>, залежності, розмір образу</td>
+</tr>
+<tr>
+<td>Шари й кеш</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/10_docker/layers_cache/">10 · Шари й кеш</a></td>
+<td>—</td>
+<td>порядок інструкцій і швидка перезбірка</td>
+</tr>
+<tr>
+<td>Користувач, дані, змінні</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/10_docker/user_data_env/">10 · Користувач, дані, змінні</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/reference/env_vars/">Змінні середовища</a></td>
+<td>не root, томи, конфіг через змінні</td>
+</tr>
+<tr>
+<td>Здоров'я і зупинка</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/10_docker/health_shutdown/">10 · Здоров'я і зупинка</a></td>
+<td>—</td>
+<td>healthcheck, коректна зупинка</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/10_docker/">Крок 10. Docker-образ</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/10_docker/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/10_docker_and_ci/docker_image/">Docker-образ</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Docker-образ</td>
+<td>той самий Dockerfile; додається <code>collectstatic</code>, сервер — Gunicorn або Daphne (для Channels)</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/docker_compose/">9 · Docker Compose</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/entrypoint/">9 · Entrypoint</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/10_linux_and_devops/docker_guide/">Docker: повний посібник</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#deploy">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Де <code>news_hub</code> бере адресу бази й Redis і що буде, якщо змінну не задано (уроки 39–40)?</li>

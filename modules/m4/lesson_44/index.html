@@ -2513,6 +2513,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3563,6 +3591,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4034,6 +4090,84 @@
 <li>тестувати код з LLM без мережі й ключа — і перевіряти контракт зі справжнім API.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_44_llm_api/note_lesson_44_llm_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_44_llm_api/note_lesson_44_llm.ipynb">Переглянути розв’язки</a> — правила проти моделі, вартість виклику, <code>FakeLLM</code> і <code>make_llm</code>, перевірка відповіді <code>NewsAnalysis</code> (повтор, обрізаний JSON, нормалізація), промпт-ін'єкція, пул моделей Gemini і Anthropic з підміненим HTTP-викликом, circuit breaker (TTL, Redis недоступний, <code>INCR</code>), API: база → кеш → модель, 502/503, <code>force</code>, фонова задача; 39 розібраних прикладів з повним кодом (визначення й запуск — в окремих клітинках) і 3 задачі з перевірками. Ключ не потрібен; з ключем Gemini чи Anthropic — ще й справжні виклики.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 7 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Один інтерфейс <code>LLMClient</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/llm_client/">7 · Один інтерфейс LLMClient</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/09_integrations/llm_api/">LLM API</a></td>
+<td>як влаштований виклик LLM, провайдер за інтерфейсом</td>
+</tr>
+<tr>
+<td>Async-клієнт і пул моделей</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/gemini_pool/">7 · Async-клієнт і пул моделей</a></td>
+<td>—</td>
+<td>паралельні виклики, запасні моделі</td>
+</tr>
+<tr>
+<td>JSON за схемою + Pydantic</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/json_schema/">7 · JSON за схемою</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/pydantic_models/">Моделі Pydantic 2</a></td>
+<td>структурована відповідь і її перевірка</td>
+</tr>
+<tr>
+<td>Prompt injection, circuit breaker</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/prompt_injection/">7 · Промпт: новина — як дані</a><br><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/circuit_breaker/">7 · Circuit breaker</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/09_integrations/llm_reliability/">Надійність LLM</a></td>
+<td>новина як дані, не інструкції; що робити, коли модель падає</td>
+</tr>
+<tr>
+<td>База, кеш, вартість; ендпоінти й тести</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/db_cache_cost/">7 · База, кеш і вартість</a><br><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/endpoints_and_tests/">7 · Нові ендпоінти й тести</a></td>
+<td>—</td>
+<td>не платити двічі за той самий аналіз, тести без справжньої моделі</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/">Крок 7. Аналіз новин через LLM API</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/07_llm_api/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/09_integrations/">Частина IX. Інтеграції</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Виклик LLM API</td>
+<td>той самий SDK у сервісі; довгий виклик — у Celery-задачу, а не у view. У книзі django немає</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/08_background_tasks/celery_architecture/">Архітектура Celery</a></td>
+</tr>
+<tr>
+<td>Відповідь за схемою</td>
+<td>перевірка — DRF <code>Serializer</code> або та сама Pydantic-модель</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_serializers_full/">Serializers</a></td>
+</tr>
+<tr>
+<td>Кеш результату</td>
+<td>cache framework або поле в моделі</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#choose">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що станеться, якщо в <code>NewsItem.model_validate_json(...)</code> передати JSON з полем не того типу (урок 37)?</li>

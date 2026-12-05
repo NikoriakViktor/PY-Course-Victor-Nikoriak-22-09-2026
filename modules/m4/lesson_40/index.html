@@ -2369,6 +2369,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3475,6 +3503,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3860,6 +3916,83 @@
 <li>відрізнити фіксоване вікно rate limit від ковзного.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_40_middleware_redis/note_lesson_40_redis_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_40_middleware_redis/note_lesson_40_redis.ipynb">Переглянути розв’язки</a> — без сервера Redis: <code>fakeredis</code> у пам'яті.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 4 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Middleware</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/04_middleware_redis/middleware/">4 · Middleware</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/middleware/">Middleware</a><br><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/cors/">CORS</a></td>
+<td>код навколо кожного запиту, порядок middleware, CORS</td>
+</tr>
+<tr>
+<td>Кеш стрічки в Redis</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/04_middleware_redis/cache/">4 · Кеш стрічки в Redis</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/redis_basics/">Redis для API</a><br><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/caching/">Стратегії кешу</a></td>
+<td>cache-aside, TTL, інвалідація</td>
+</tr>
+<tr>
+<td>Rate limit: 429 і <code>Retry-After</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/04_middleware_redis/rate_limit/">4 · Rate limit</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/rate_limiting/">Rate limit</a></td>
+<td>алгоритми обмеження частоти, відповідь 429</td>
+</tr>
+<tr>
+<td>Фоновий збір: 202 і статус задачі</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/04_middleware_redis/background_jobs/">4 · Фоновий збір</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/background_jobs/">Фонові задачі й черги</a></td>
+<td><code>BackgroundTasks</code> vs черга, 202 Accepted, статус задачі</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/04_middleware_redis/">Крок 4. Middleware, кеш і Redis</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/04_middleware_redis/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/">Частина VI. Middleware, кеш і фонові задачі</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Middleware</td>
+<td><code>MIDDLEWARE = [...]</code> у <code>settings.py</code>; порядок — зверху вниз на запит</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/django_security_architecture_full/">Порядок Middleware</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/request_lifecycle/">Request Lifecycle</a></td>
+</tr>
+<tr>
+<td>Кеш у Redis</td>
+<td>вбудований cache framework (<code>CACHES</code>, <code>cache_page</code>, <code>cache.get/set</code>) з Redis-бекендом — у книзі Django немає окремого розділу</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>DRF throttling (<code>DEFAULT_THROTTLE_RATES</code>) → <code>429</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">DRF: throttling</a></td>
+</tr>
+<tr>
+<td>Фонові задачі</td>
+<td>Celery + Redis (або <code>django-tasks</code>), а не <code>BackgroundTasks</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/08_background_tasks/">Крок 8. Background Tasks</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_tasks_full/">Celery Tasks</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#middleware">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що поверне <code>INCR</code> для ключа, якого немає, і чи зникне цей ключ сам (урок 31)?</li>

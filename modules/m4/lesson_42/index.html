@@ -2425,6 +2425,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3519,6 +3547,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3949,6 +4005,89 @@
 <li>читати звіт покриття гілок і перетворювати червоні рядки на тести.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_42_api_testing/note_lesson_42_testing_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_42_api_testing/note_lesson_42_testing.ipynb">Переглянути розв’язки</a> — pytest запускається з ноутбука, без серверів.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 5 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Шари тестів: unit і integration</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/test_layers/">5 · Шари тестів</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/07_testing/pytest_basics/">Основи pytest</a><br><a href="https://nikoriakviktor.github.io/news_hub/07_testing/fixtures/">Фікстури</a></td>
+<td>що тестувати на якому рівні, фікстури pytest</td>
+</tr>
+<tr>
+<td>Збережені сторінки замість рядків</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/html_fixtures/">5 · Збережені сторінки</a></td>
+<td>—</td>
+<td>реальний HTML як тестові дані</td>
+</tr>
+<tr>
+<td>Мок мережі і фейк-сервер</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/mock_network/">5 · Мок мережі: patch where used</a><br><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/fake_server/">5 · Фейк замість моку</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/07_testing/test_doubles/">Підміни: mock і fake</a></td>
+<td>де патчити, чим фейк кращий за мок</td>
+</tr>
+<tr>
+<td><code>httpx.AsyncClient</code>, тести з базою</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/async_client/">5 · httpx.AsyncClient</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/07_testing/testing_fastapi/">Тестування FastAPI</a><br><a href="https://nikoriakviktor.github.io/news_hub/07_testing/test_databases/">Тести з базою даних</a></td>
+<td>тест API без мережі, тестова база, <code>dependency_overrides</code></td>
+</tr>
+<tr>
+<td>Покриття і мінімальні версії</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/coverage/">5 · Покриття</a><br><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/min_versions/">5 · Мінімальні версії</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/07_testing/quality/">Якість тестів</a></td>
+<td>що означає coverage, тести на найстаріших версіях залежностей</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/">Крок 5. Тестування API</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/07_testing/">Частина VII. Тестування API</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Тести</td>
+<td><code>manage.py test</code> + <code>TestCase</code> (кожен тест у транзакції); pytest — через <code>pytest-django</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/django_testing_full/">Django Testing</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/pytest_basics_full/">pytest</a></td>
+</tr>
+<tr>
+<td>Клієнт для API</td>
+<td><code>self.client</code> / DRF <code>APIClient</code>, <code>force_login</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/test_views/">6 · Тестування views</a></td>
+</tr>
+<tr>
+<td>Моки і фейки</td>
+<td>той самий <code>unittest.mock</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/mocking_and_patching_full/">Mocking</a></td>
+</tr>
+<tr>
+<td>Тестові дані</td>
+<td>фікстури, фабрики, <code>setUpTestData</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/test_data_and_fixtures_full/">Test Data</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#tests">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що дає <code>@pytest.mark.parametrize</code> і чим fixture відрізняється від звичайної функції (урок 26)?</li>

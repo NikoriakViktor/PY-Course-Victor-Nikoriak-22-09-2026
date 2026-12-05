@@ -2874,6 +2874,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3491,6 +3519,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3869,6 +3925,74 @@
 <li>публікувати образ у реєстр з <code>main</code>.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_5/lessons/lesson_51_ci_cd/note_lesson_51_ci_cd_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_5/lessons/lesson_51_ci_cd/note_lesson_51_ci_cd.ipynb">Переглянути розв’язки</a> — workflow як дані: чи запуститься він на цей PR (<code>branches</code>, <code>paths</code>, <code>concurrency</code>), у якому порядку й скільки часу підуть jobs, що буде, коли job упав, що розгорне matrix, ключі кешу, права токена; кроки CI локально — ruff і pytest на міні-проєкті, перевірки <code>Dockerfile</code>, маскування секретів і <code>$GITHUB_ENV</code>.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 12 Zero to Hero (<code>news_hub</code>) і крок 6 книги Django (нотатки). Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Коли CI запускається</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/12_ci_cd/triggers/">12 · Коли CI запускається</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/10_docker_and_ci/ci_cd/">CI/CD на GitHub Actions</a></td>
+<td>push, pull request, розклад, фільтри шляхів</td>
+</tr>
+<tr>
+<td>Що саме перевіряти</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/12_ci_cd/what_to_check/">12 · Що саме перевіряти</a></td>
+<td>—</td>
+<td>тести, типи, лінтер, образ, smoke-тест</td>
+</tr>
+<tr>
+<td>Порядок і паралельність</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/12_ci_cd/order_and_parallel/">12 · Порядок і паралельність</a></td>
+<td>—</td>
+<td>jobs, <code>needs</code>, matrix</td>
+</tr>
+<tr>
+<td>Права, секрети, публікація</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/12_ci_cd/permissions_and_publish/">12 · Права, секрети, публікація</a></td>
+<td>—</td>
+<td><code>permissions</code>, секрети, публікація образу</td>
+</tr>
+<tr>
+<td>CI для проєкту нотаток (Django)</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/ci_github_actions/">6 · GitHub Actions CI</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/ci_cd_full/">CI/CD</a></td>
+<td>workflow рядок за рядком, coverage, <code>check --deploy</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/12_ci_cd/">Крок 12. CI/CD на GitHub Actions</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/12_ci_cd/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/ci_github_actions/">Книга Django: GitHub Actions CI</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CI на GitHub Actions</td>
+<td>той самий workflow; крок тестів — <code>manage.py test</code>, плюс <code>makemigrations --check</code> і <code>check --deploy</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/ci_github_actions/">6 · GitHub Actions CI</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/ci_cd_full/">CI/CD</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#deploy">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що таке код виходу і що він означає для скрипта з <code>set -e</code> (бонус Linux)?</li>

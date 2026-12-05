@@ -2541,6 +2541,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3542,6 +3553,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3998,6 +4020,62 @@
 <li>впізнати в коді патерни Repository, Service layer, Strategy, Decorator, Factory, Dependency Injection, Unit of Work — і пояснити, яку проблему кожен розв'язує.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_45_architecture_patterns/note_lesson_45_architecture_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_45_architecture_patterns/note_lesson_45_architecture.ipynb">Переглянути розв’язки</a> — selectors без HTTP (M2M і <code>distinct()</code>, лінивий QuerySet), тест архітектури на <code>ast</code>, життєвий цикл і MRO CBV, <code>?next=</code>, кількість SQL-запитів і <code>DATABASE_URL</code>, патерни <code>news_hub</code> (Strategy, Decorator, Factory, DI, репозиторій); 38 розібраних прикладів з повним кодом (визначення й запуск — в окремих клітинках) і 3 задачі з перевірками.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях Django веде книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App: Zero to Hero</a> — для цього уроку це крок 3 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Правило доступу — одна функція; services і selectors</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/services_and_selectors/">3 · Services і Selectors</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/services_selectors_full/">Services та Selectors</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_services_full/">Services (поглиблено)</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_selectors_full/">Selectors (поглиблено)</a></td>
+<td>проблема «товстого view», матриця відповідальності, READ/WRITE flow, антипатерни</td>
+</tr>
+<tr>
+<td>Тест, що стежить за правилом</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/test_services/">6 · Тестування сервісів</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/django_testing_full/">Django Testing</a></td>
+<td>чому сервіси легко тестувати, persistence- і security-тести</td>
+</tr>
+<tr>
+<td>Class-based views, MRO</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/cbv/">3 · FBV → CBV</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/views_full/">Views</a></td>
+<td><code>as_view()</code> і <code>dispatch()</code>, mixins і порядок їх перевірки (MRO), <code>LoginRequiredMixin</code></td>
+</tr>
+<tr>
+<td>PostgreSQL через <code>DATABASE_URL</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/postgresql/">3 · PostgreSQL</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/postgresql/">9 · PostgreSQL у Docker</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/03_database_and_orm/postgresql_advanced_full/">PostgreSQL</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/reference/settings_reference/">Settings Reference</a></td>
+<td>запуск PostgreSQL, налаштування Django, перенесення даних із SQLite, <code>CONN_MAX_AGE</code></td>
+</tr>
+<tr>
+<td>Кількість запитів — теж контракт</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/queryset_deep/">3 · QuerySet поглиблено</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/03_database_and_orm/indexing_deep_full/">Індекси</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/django_testing_full/">Django Testing (assertNumQueries)</a></td>
+<td>N+1, <code>select_related</code>/<code>prefetch_related</code>, <code>transaction.atomic</code>, <code>assertNumQueries</code></td>
+</tr>
+<tr>
+<td>Каталог патернів</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/">Частина VI. Архітектура</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/12_final_project/architecture/">Notes Chat App: архітектура</a></td>
+<td>як шари розкладено в готовому проєкті</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/">Крок 3. CRUD і архітектура</a> від початку до <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/03_crud_and_architecture/checkpoint/">контрольної точки</a></li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/services_selectors_full/">Services та Selectors</a></li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/12_final_project/architecture/">Архітектура Notes Chat App</a></li>
+</ol>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Чим <code>selectors.py</code> відрізняється від <code>services.py</code> у проєкті нотаток (урок 35)?</li>

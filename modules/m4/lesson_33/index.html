@@ -2171,6 +2171,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#plan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4439,6 +4467,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#plan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5708,6 +5764,72 @@
 <li>зробити ендпоінт, який сам звертається до чужих API і віддає збагачений результат;</li>
 <li>написати іншу програму — скрипт чи звіт у pandas — яка користується твоїм API.</li>
 </ul>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 0 Zero to Hero і частина I довідника. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Що таке API, клієнт і сервер</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/">0 · Клієнт, сервер і план</a><br><a href="https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/first_app/">0 · Перший API на 13 рядків</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/api_styles/">Які бувають API</a></td>
+<td>навіщо API, перший сервер, REST vs GraphQL vs RPC</td>
+</tr>
+<tr>
+<td>REST: ідея і дизайн</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/rest_principles/">Принципи REST</a><br><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/collections/">Колекції і пагінація</a><br><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/errors/">Формат помилок</a><br><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/versioning/">Версіонування</a></td>
+<td>ресурси й адреси, фільтри й пагінація, єдиний формат помилок, v1 → v2</td>
+</tr>
+<tr>
+<td>Наш API: архітектура meteo</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/meteo_architecture/">Архітектура meteo_api</a><br><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/legacy_case/">Кейс: API v1 → v2</a></td>
+<td>як розкладено код REST-сервісу, еволюція API без поломки клієнтів</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/">Крок 0. Що таке API</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/readiness/">Перевір себе</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/01_http_and_rest/">Частина I. HTTP і дизайн REST API</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST API</td>
+<td>Django REST Framework: <code>ModelViewSet</code> + router дають ті самі ресурси й методи</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">REST API: DRF</a></td>
+</tr>
+<tr>
+<td>Пагінація, фільтри, формат помилок</td>
+<td>DRF: <code>pagination_class</code>, <code>filter_backends</code>, помилки валідації — <code>400</code> з <code>{"поле": [...]}</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">DRF</a></td>
+</tr>
+<tr>
+<td>База SQLite під API</td>
+<td>Django ORM + міграції замість ручного SQL</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/03_database_and_orm/django_orm_full/">Django ORM</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#urls-views">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="plan">План уроку<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

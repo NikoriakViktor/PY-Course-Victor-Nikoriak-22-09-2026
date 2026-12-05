@@ -2225,6 +2225,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3463,6 +3474,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3821,6 +3843,60 @@
 <li>порівняти Django + DRF і FastAPI і обрати інструмент під задачу.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_36_drf_fastapi/note_lesson_36_drf_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_36_drf_fastapi/note_lesson_36_drf.ipynb">Переглянути розв’язки</a> — серіалізатори, API через <code>APIClient</code>, IDOR, OpenAPI-схема і той самий API на FastAPI; 3 задачі з перевірками.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях Django веде книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App: Zero to Hero</a> — для цього уроку це довідник, частина VI. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>REST API на DRF: налаштування, ViewSet, router</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">REST API: Django REST Framework</a></td>
+<td>навіщо DRF, як <code>ViewSet</code> і router дають усі дії, повний lifecycle API-запиту, типові помилки</td>
+</tr>
+<tr>
+<td>Серіалізатори</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_serializers_full/">Serializers</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/services_selectors_full/">Services, Selectors &amp; Serializers</a></td>
+<td>серіалізатор як транспортний шар, input/output серіалізатори, чому <code>ModelSerializer</code> «на все» — антипатерн</td>
+</tr>
+<tr>
+<td>Права в API: «чужа нотатка → 404»</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/object_permissions/">5 · Object-Level Permissions</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/permissions_full/">Дозволи та групи</a></td>
+<td>IDOR, фільтр за власником у <code>get_queryset</code>, чому 404, а не 403</td>
+</tr>
+<tr>
+<td>Django + DRF чи FastAPI</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">DRF: архітектурні наслідки</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_ninja_templates_full/">Django Ninja</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/02_django_core/wsgi_vs_asgi/">WSGI vs ASGI</a></td>
+<td>коли брати DRF, коли FastAPI; Django Ninja — FastAPI-стиль усередині Django</td>
+</tr>
+<tr>
+<td>Тести API</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/test_views/">6 · Тестування views</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/08_testing_and_quality/django_testing_full/">Django Testing</a></td>
+<td>тестовий клієнт, <code>force_login</code>, перевірка статусів і JSON</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">REST API: Django REST Framework</a> — від «Яку проблему вирішує» до «Приклад із Notes Chat App»</li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_serializers_full/">Serializers</a></li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/object_permissions/">Object-Level Permissions</a></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Чого в книзі немає</p>
+<p>Окремого кроку Zero to Hero для DRF у книзі немає: API розібрано в довіднику (частина VI), а покрокова практика — в цьому уроці.</p>
+</div>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Який код повертає REST API, коли створено ресурс? Коли видалено? Коли дані не пройшли перевірку (урок 33)?</li>

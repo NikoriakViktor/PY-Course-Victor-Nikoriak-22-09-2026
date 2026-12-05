@@ -2253,6 +2253,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3464,6 +3492,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3837,6 +3893,84 @@
 <p class="admonition-title">Звідки дані</p>
 <p>Сайт <code>www.rbc.ua</code> зараз недоступний із середовища, де збирався курс, тому агрегатор працює на <strong>знімку</strong> — 168 новинах, які <code>parse_rbc_news</code> зібрала раніше (<code>data/rbc_news_snapshot.json</code>). Код парсера той самий; як запустити його на свіжій сторінці — у <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_37_typing_pydantic/news_hub/README.md"><code>README.md</code></a> проєкту.</p>
 </div>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 1 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Анотації типів і TypedDict</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/01_typing_pydantic/type_hints_typeddict/">1 · Анотації і TypedDict</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/type_hints/">Анотації типів</a></td>
+<td>що дають анотації, <code>TypedDict</code>, mypy</td>
+</tr>
+<tr>
+<td>Pydantic: модель <code>NewsItem</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/01_typing_pydantic/newsitem_model/">1 · Модель NewsItem</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/pydantic_models/">Моделі Pydantic 2</a><br><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/validators/">Валідатори і computed_field</a><br><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/special_types/">URL, email і дати</a><br><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/strict_mode/">lax і strict</a></td>
+<td>модель, перетворення типів, валідатори, <code>HttpUrl</code>, режими lax/strict</td>
+</tr>
+<tr>
+<td>Межа довіри, <code>ValidationError</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/01_typing_pydantic/trust_boundary/">1 · Межа довіри</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/trust_boundary/">Межа довіри</a><br><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/validation_error/">ValidationError</a></td>
+<td>де сирі дані стають перевіреними, як читати помилку валідації</td>
+</tr>
+<tr>
+<td>Налаштування з <code>.env</code></td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/settings/">pydantic-settings і .env</a><br><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/config_dict/">ConfigDict</a></td>
+<td>конфіг через змінні середовища, <code>ConfigDict</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/01_typing_pydantic/">Крок 1. Типи і Pydantic</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/01_typing_pydantic/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/">Частина II. Типи і Pydantic</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/reference/pydantic_cheatsheet/">Шпаргалка Pydantic</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Модель даних з перевіркою (Pydantic)</td>
+<td>для HTML — <code>Form</code>/<code>ModelForm</code>, для API — DRF <code>Serializer</code>: <code>is_valid()</code> → <code>validated_data</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/04_forms_and_validation/django_forms_full/">Django Forms</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_serializers_full/">Serializers</a></td>
+</tr>
+<tr>
+<td>Валідатори полів</td>
+<td><code>clean_&lt;поле&gt;()</code> у формі, <code>validate_&lt;поле&gt;()</code> у серіалізаторі</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/04_forms_and_validation/django_forms_full/">Django Forms</a></td>
+</tr>
+<tr>
+<td>Межа довіри</td>
+<td><code>request.POST</code> — сирі рядки, <code>cleaned_data</code> — перевірене (той самий принцип)</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/forms_evolution/">Еволюція форм</a></td>
+</tr>
+<tr>
+<td>Налаштування з <code>.env</code></td>
+<td><code>settings.py</code>; змінні середовища — через <code>os.environ</code> або <code>django-environ</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/reference/settings_reference/">Settings Reference</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#serializers">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що поверне <code>{"title": "x"}["titel"]</code> і коли ти про це дізнаєшся?</li>

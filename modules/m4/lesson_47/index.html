@@ -2597,6 +2597,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3541,6 +3569,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3987,6 +4043,88 @@
 <li>відрізняти, які перевірки ловлять тести, а які — лише рецензія (порівняння секретів за сталий час).</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_47_security_advanced/note_lesson_47_security_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_47_security_advanced/note_lesson_47_security.ipynb">Переглянути розв’язки</a> — підробка токенів, SSRF на локальних серверах, підпис webhook; мережа не потрібна.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 8 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Адмін і JWT</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/08_security/admin_jwt/">8 · Адмін і JWT</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/08_security/passwords/">Паролі: хеш, сіль, вартість</a><br><a href="https://nikoriakviktor.github.io/news_hub/08_security/authentication/">Автентифікація: сесії і JWT</a><br><a href="https://nikoriakviktor.github.io/news_hub/08_security/authorization/">Авторизація: ролі, scopes</a></td>
+<td>хешування, будова і перевірка JWT, ролі</td>
+</tr>
+<tr>
+<td>SSRF: куди ходить сервер</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/08_security/ssrf/">8 · SSRF</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/08_security/ssrf_and_outbound/">SSRF і вихідні запити</a></td>
+<td>чому сервер не можна пускати на довільні адреси</td>
+</tr>
+<tr>
+<td>Підписані webhook</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/08_security/webhooks/">8 · Підписані webhook</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/08_security/webhooks_and_signatures/">Webhook і підписи</a></td>
+<td>HMAC-підпис, захист від повтору</td>
+</tr>
+<tr>
+<td>Тести безпеки, секрети, OWASP</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/08_security/security_tests/">8 · Тести безпеки</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/08_security/secrets_and_headers/">Секрети, заголовки, проксі</a><br><a href="https://nikoriakviktor.github.io/news_hub/08_security/owasp_api_top10/">OWASP API Top 10</a></td>
+<td>як тестувати безпеку, заголовки, OWASP для API</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/08_security/">Крок 8. Безпека</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/08_security/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/08_security/">Частина VIII. Безпека API</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Користувачі, паролі</td>
+<td>вбудований <code>django.contrib.auth</code>: <code>User</code>, PBKDF2-хеші, вхід, скидання пароля — нічого не пишеш сам</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/password_security/">5 · Password Security</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/auth_basics_full/">Автентифікація</a></td>
+</tr>
+<tr>
+<td>JWT</td>
+<td>з коробки — сесії в cookie; JWT для API — пакет <code>djangorestframework-simplejwt</code> (у книзі лише згадано)</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/sessions_flow_full/">Сесії</a></td>
+</tr>
+<tr>
+<td>Ролі й права</td>
+<td><code>permissions</code>, <code>Group</code>, <code>IsAuthenticated</code>, object-level перевірки</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/permissions_full/">Дозволи та групи</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/object_permissions/">5 · Object Permissions</a></td>
+</tr>
+<tr>
+<td>SSRF, webhook-підписи</td>
+<td>фреймворк не захищає: перевірка адрес і HMAC пишеться так само вручну — у книзі Django немає</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Секрети, заголовки, OWASP</td>
+<td><code>SECURE_*</code>-налаштування, <code>check --deploy</code>, CSRF з коробки</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/security_settings/">5 · Security Settings</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/owasp_top_10_full/">OWASP Top 10</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#auth">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>З чого складається JWT і що саме перевіряє сервер, коли його отримує (урок 41)?</li>

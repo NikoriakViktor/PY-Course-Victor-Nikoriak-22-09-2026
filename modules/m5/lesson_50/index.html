@@ -2846,6 +2846,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3513,6 +3541,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Де читати в книзі">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#django" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        А як це в Django
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3917,6 +3973,84 @@
 <li>розгорнути стек на сервері, оновити його, зробити бекап і відновитись з нього.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_5/lessons/lesson_50_compose_deploy/note_lesson_50_compose_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_5/lessons/lesson_50_compose_deploy/note_lesson_50_compose.ipynb">Переглянути розв’язки</a> — <code>docker-compose.yml</code> обох проєктів як дані: порядок запуску за <code>depends_on</code> (хвилі, цикл, часова шкала старту), підстановка <code>${VAR}</code> і лапки в <code>.env</code>, IP клієнта за <code>X-Forwarded-For</code> і rate limit, гонка міграцій у двох репліках, бекап з <code>pipefail</code> і відновлення. Docker для ноутбука не потрібен; якщо він є — <code>docker compose config</code> і міні-стек <code>up --wait</code> запускаються наживо.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях FastAPI веде книга <a href="https://nikoriakviktor.github.io/news_hub/tutorials/">News Hub: FastAPI Zero to Hero</a> — для цього уроку це крок 11 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Порядок запуску: healthy</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/startup_order/">11 · Порядок запуску</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/10_docker_and_ci/compose/">Docker Compose</a></td>
+<td><code>depends_on</code> + <code>condition: service_healthy</code></td>
+</tr>
+<tr>
+<td>nginx і справжній IP клієнта</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/nginx_real_ip/">11 · nginx і IP клієнта</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/08_security/secrets_and_headers/">Секрети, заголовки, проксі</a></td>
+<td>проксі, <code>X-Forwarded-For</code>, кому довіряти</td>
+</tr>
+<tr>
+<td>Секрети в <code>.env</code></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/env_secrets/">11 · Секрети в .env</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/reference/env_vars/">Змінні середовища</a></td>
+<td><code>$</code> і лапки, що не комітити</td>
+</tr>
+<tr>
+<td>Зовнішній сервіс не зупиняє старт</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/external_services/">11 · Зовнішній сервіс не зупиняє старт</a></td>
+<td>—</td>
+<td>деградація замість падіння</td>
+</tr>
+<tr>
+<td>Деплой, бекап і відновлення</td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/deploy/">11 · Деплой на сервер</a><br><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/backup_restore/">11 · Бекап і відновлення</a></td>
+<td><a href="https://nikoriakviktor.github.io/news_hub/10_docker_and_ci/production_server/">Сервер у production</a><br><a href="https://nikoriakviktor.github.io/news_hub/reference/architecture/">Архітектура й production</a></td>
+<td>сервер, оновлення, бекап бази</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/">Крок 11. Docker Compose і деплой</a> → <a href="https://nikoriakviktor.github.io/news_hub/tutorials/11_compose_deploy/checkpoint/">контрольна точка</a></li>
+<li><a href="https://nikoriakviktor.github.io/news_hub/10_docker_and_ci/">Частина X. Docker, Compose і CI/CD</a></li>
+</ol>
+<h3 id="django">А як це в Django<a class="headerlink" href="#django" title="Permanent link">&para;</a></h3>
+<p>Та сама задача в Django-проєкті нотаток (книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App</a>). «—» означає, що окремого розділу в Django-книзі немає.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>У Django</th>
+<th>Де читати (книга Django)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compose: база, Redis, застосунок</td>
+<td>ті самі сервіси + <code>migrate</code> при старті</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/">Крок 9. Deployment</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/postgresql/">9 · PostgreSQL</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/redis/">9 · Redis</a></td>
+</tr>
+<tr>
+<td>nginx і IP клієнта</td>
+<td><code>SECURE_PROXY_SSL_HEADER</code>, <code>USE_X_FORWARDED_HOST</code>; статику віддає nginx</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/nginx/">9 · Nginx</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/11_deployment/deploy_12_nginx_gunicorn_uvicorn_full/">Nginx + Gunicorn/Uvicorn</a></td>
+</tr>
+<tr>
+<td>Секрети, деплой, бекап</td>
+<td><code>SECRET_KEY</code>, <code>DEBUG=False</code>, <code>ALLOWED_HOSTS</code>, <code>check --deploy</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/production_checklist/">9 · Production Checklist</a></td>
+</tr>
+</tbody>
+</table>
+<p>Повна таблиця відповідностей — <a href="https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#deploy">Від Django до FastAPI</a> у книзі FastAPI.</p>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що означає <code>localhost</code> усередині контейнера (урок 49)?</li>

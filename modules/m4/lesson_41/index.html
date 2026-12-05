@@ -2397,6 +2397,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3514,6 +3525,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#book" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Де читати в книзі
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3938,6 +3960,66 @@
 <li>прочитати <code>manage.py check --deploy</code> і зв'язати знахідки з OWASP Top 10.</li>
 </ul>
 <p><strong>Ноутбук заняття:</strong> <a class="md-button md-button--primary" href="https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_41_auth_security/note_lesson_41_auth_student.ipynb">Відкрити вправи в Colab</a> <a class="solutions-link" href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_41_auth_security/note_lesson_41_auth.ipynb">Переглянути розв’язки</a> — хеші паролів, JWT по частинах, групи й права в API.</p>
+<h2 id="book">Де читати в книзі<a class="headerlink" href="#book" title="Permanent link">&para;</a></h2>
+<p>Цей урок — <strong>огляд</strong>. Повний шлях Django веде книга <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/">Notes Chat App: Zero to Hero</a> — для цього уроку це крок 5 Zero to Hero. Для кожної теми уроку нижче: <strong>практика</strong> — крок маршруту, де ти збираєш той самий код; <strong>як працює</strong> — розділ довідника книги, де пояснено, що відбувається всередині.</p>
+<table>
+<thead>
+<tr>
+<th>Тема уроку</th>
+<th>Практика: Zero to Hero</th>
+<th>Як працює: довідник</th>
+<th>Що там пояснено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Нотатки групи, спільний доступ</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/group_sharing/">5 · Group Sharing</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/object_permissions/">5 · Object-Level Permissions</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/permissions_full/">Дозволи та групи</a></td>
+<td>вбудована <code>Group</code>, <code>Q(user=…) | Q(group__in=…)</code>, патерн «власник АБО член групи», захист від IDOR</td>
+</tr>
+<tr>
+<td>Паролі: хешування, зміна, скидання</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/password_security/">5 · Password Security</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/auth_basics_full/">Автентифікація vs Авторизація</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/django_security_architecture_full/">Архітектура безпеки</a></td>
+<td>PBKDF2 і сіль, <code>django.contrib.auth.urls</code>, password reset flow у 5 кроків</td>
+</tr>
+<tr>
+<td>Сесії й вхід</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/auth_basics/">5 · Auth Basics та Sessions</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/sessions_flow_full/">Сесії, Login/Logout</a></td>
+<td>cookie + <code>django_session</code>, хто ставить <code>request.user</code>, власність даних</td>
+</tr>
+<tr>
+<td>JWT і throttle для API</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/">DRF: автентифікація і throttling</a></td>
+<td>де в конвеєрі DRF стоять автентифікація, права і throttling; сесії vs токени</td>
+</tr>
+<tr>
+<td>Налаштування безпеки, <code>check --deploy</code></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/security_settings/">5 · Security Settings</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/09_deployment/production_checklist/">9 · Production Checklist</a></td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/reference/settings_reference/">Settings Reference</a></td>
+<td>що захищає кожна настройка, <code>DEBUG</code>, <code>ALLOWED_HOSTS</code>, <code>SECRET_KEY</code>, HTTPS-налаштування</td>
+</tr>
+<tr>
+<td>OWASP Top 10</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/owasp_top_10_full/">OWASP Top 10</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/security_misconceptions_full/">Типові помилки</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/security_foundations_full/">Основи безпеки</a></td>
+<td>кожна з 10 вразливостей з прикладом у Django і захистом</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Порядок читання після уроку:</strong></p>
+<ol>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/">Крок 5. Auth і безпека</a> від початку до <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/05_auth_and_security/checkpoint/">контрольної точки</a></li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/">Частина VII. Authentication і Security</a> — теорія</li>
+<li><a href="https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/owasp_top_10_full/">OWASP Top 10</a></li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Чого в книзі немає</p>
+<p>JWT у книзі лише згадано (місце в конвеєрі DRF, сесії vs токени); покроковий розбір JWT — у цьому уроці й у документації <code>djangorestframework-simplejwt</code>.</p>
+</div>
 <h2 id="_1">Пригадай<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Що поверне API уроку 36 на запит чужої нотатки і чому не <code>403</code>?</li>
