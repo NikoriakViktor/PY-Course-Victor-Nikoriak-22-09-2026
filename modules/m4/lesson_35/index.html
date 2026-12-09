@@ -2385,6 +2385,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ui-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Інтерфейс без фронтенд-болю: макет, Figma, готові UI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#practice" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3723,6 +3734,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ui-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Інтерфейс без фронтенд-болю: макет, Figma, готові UI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#practice" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4004,6 +4026,12 @@
 <td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/dashboard_architecture/">4 · Dashboard</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/context_processor/">4 · Context Processors</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/components/">4 · Компоненти</a></td>
 <td><a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/advanced_templates_full/">Advanced Templates</a></td>
 <td>sidebar на кожній сторінці без коду у view, активний пункт меню, <code>{% include %}</code>-компоненти</td>
+</tr>
+<tr>
+<td>Макет, Figma, безкоштовні UI-набори</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/">Від макета до шаблону</a>: <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/#one-button">Bootstrap чи Tailwind</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/#figma">Figma</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/#free">безкоштовний стек</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/#to-django">макет → шаблони</a></td>
+<td>живий конструктор кнопки, карта інструментів, Figma і Penpot покроково, як розрізати готовий HTML на <code>base.html</code> / <code>include</code> / <code>{% for %}</code></td>
 </tr>
 <tr>
 <td>Адмінка Unfold</td>
@@ -4665,6 +4693,93 @@
 </tbody>
 </table>
 <p>Правило, яке тримається на всіх етапах: <strong>view координує</strong> — бере запит, віддає дані формі, передає перевірене далі, повертає відповідь. Перевірка — у формі, збереження — у моделі чи сервісі, розмітка — у шаблонах.</p>
+<h2 id="ui-tools">Інтерфейс без фронтенд-болю: макет, Figma, готові UI<a class="headerlink" href="#ui-tools" title="Permanent link">&para;</a></h2>
+<p>Backend-розробнику не треба вміти малювати — треба знати <strong>шлях</strong>: макет → HTML з Bootstrap → Django-шаблон з даними. У рефакторингу 1 ми вже пройшли його з готовими класами Bootstrap. Звідки брати сам вигляд сторінки:</p>
+<table>
+<thead>
+<tr>
+<th>Що потрібно</th>
+<th>Безкоштовно</th>
+<th>Що отримуєш</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Готова сторінка, яку лише адаптувати</td>
+<td><a href="https://getbootstrap.com/docs/5.3/examples/">Bootstrap Examples</a>, <a href="https://tabler.io/">Tabler</a>, <a href="https://adminlte.io/">AdminLTE</a></td>
+<td>HTML, який уже працює на телефоні й моніторі</td>
+</tr>
+<tr>
+<td>Інший колір і шрифти всього сайту</td>
+<td><a href="https://bootswatch.com/">Bootswatch</a></td>
+<td>замінюєш один <code>&lt;link&gt;</code> у <code>base.html</code></td>
+</tr>
+<tr>
+<td>Спробувати компонент перед шаблоном</td>
+<td><a href="https://codepen.io/pen/">CodePen</a>, <a href="https://www.codeply.com/">Codeply</a>, <a href="https://play.tailwindcss.com/">Tailwind Play</a></td>
+<td>перевірений шматок HTML</td>
+</tr>
+<tr>
+<td>Ескіз власної сторінки</td>
+<td><a href="https://www.figma.com/">Figma</a> (план Starter), <a href="https://penpot.app/">Penpot</a> (open source)</td>
+<td>макет: коробки, сітка 12 колонок, компоненти</td>
+</tr>
+<tr>
+<td>Сторінка мишкою</td>
+<td>Bootstrap Studio (платний; є в GitHub Student Developer Pack), <a href="https://windbase.dev/">Windbase</a> (Tailwind, open source)</td>
+<td>статичний HTML, який ще треба розрізати на шаблони</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Figma за п'ять понять</strong> — кожне має відповідник у нашому коді:</p>
+<table>
+<thead>
+<tr>
+<th>Figma</th>
+<th>Bootstrap</th>
+<th>Django</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame <code>Desktop 1440</code> + Layout grid 12 колонок</td>
+<td><code>container → row → col-*</code></td>
+<td><code>base.html</code></td>
+</tr>
+<tr>
+<td>Auto Layout, gap 24</td>
+<td><code>row g-4</code>, <code>d-flex gap-4</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Component (<code>Ctrl</code>+<code>Alt</code>+<code>K</code>)</td>
+<td>картка <code>card</code></td>
+<td><code>{% include "components/…" %}</code></td>
+</tr>
+<tr>
+<td>Variants (primary / danger)</td>
+<td><code>btn-primary</code>, <code>btn-danger</code></td>
+<td>параметр <code>with</code> в <code>include</code></td>
+</tr>
+<tr>
+<td>Prototype (стрілка між фреймами)</td>
+<td>посилання</td>
+<td><code>{% url … %}</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>HTML з UI-набору чи конструктора → Django</strong>, мінімальний чек-лист:</p>
+<ol>
+<li>спільні <code>&lt;head&gt;</code>, navbar, footer → <code>base.html</code>, сторінки → <code>{% extends %}</code>;</li>
+<li>однакові картки/рядки → один блок у <code>{% for %}</code> + <code>{% empty %}</code>;</li>
+<li><code>assets/...</code> → <code>static/</code> і <code>{% static %}</code>; <code>about.html</code> → <code>{% url %}</code>;</li>
+<li>кожна <code>POST</code>-форма — <code>{% csrf_token %}</code> і поля Django-форми.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Bootstrap чи Tailwind?</p>
+<p>У курсі — Bootstrap: підключається одним <code>&lt;link&gt;</code>, має готові компоненти й <code>crispy-bootstrap5</code>. Tailwind дає більше свободи, але в продакшні потребує збірки CSS. Порівняй обидва наживо в <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/#one-button">конструкторі кнопки</a>.</p>
+</div>
+<p><strong>Поглиблено:</strong> <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/">Від макета до шаблону</a> — Figma і Penpot покроково, карта інструментів (платні й безкоштовні), алгоритм «макет → <code>base.html</code> / <code>layouts</code> / <code>components</code>», типові помилки і практика на вечір.</p>
 <h2 id="practice">Практика<a class="headerlink" href="#practice" title="Permanent link">&para;</a></h2>
 <h3 id="_7">Розібраний приклад: форма записника<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <p>У <code>crispy_notes_project</code> форма записника вже на crispy. Прочитаймо її як результат рефакторингу: раніше тут був би словник <code>widgets</code> з <code>form-control</code> для кожного поля і ручний HTML у шаблоні, тепер:</p>
@@ -4831,14 +4946,16 @@
 <ul>
 <li>Покроковий запуск обох проєктів — <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_35_django_forms/django_bootstrap_project/README.md"><code>django_bootstrap_project/README.md</code></a> і <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_35_django_forms/crispy_notes_project/README.md"><code>crispy_notes_project/README.md</code></a>.</li>
 <li>Презентації уроку — <code>Як працює Bootstrap.html</code> («Від дизайну до Bootstrap», 25 екранів: дизайн → HTML → CSS руками → Bootstrap як готовий CSS; сітка, breakpoints, шлях від view до пікселів, розбір <code>note_list.html</code>), <code>Як працюють форми.html</code> (22 екрани) і <code>Django Form Data Flow.html</code> (схема флову) у папці уроку.</li>
+<li>Інтерфейс: <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/">Від макета до шаблону</a> — Figma, Penpot, безкоштовні UI-набори, як готовий HTML стає Django-шаблоном.</li>
 <li>Урок 36 — наступний рефакторинг того самого застосунку: нотатки віддаємо як REST API (DRF), не чіпаючи моделей.</li>
 <li>Урок 41 — вхід, реєстрація, власник і спільний доступ (крок 5 книги); урок 45 — services/selectors і CBV (крок 3).</li>
 </ul>
 <h2 id="_13">Документація і джерела<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Код: <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/tree/main/module_4/lessons/lesson_35_django_forms/django_bootstrap_project"><code>django_bootstrap_project</code></a> і <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/tree/main/module_4/lessons/lesson_35_django_forms/crispy_notes_project"><code>crispy_notes_project</code></a> — стартовий код; у курсі додано тести.</li>
-<li>Django-книга: <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/02_first_model/">крок 2</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/">крок 4</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/04_forms_and_validation/django_forms_full/">Django Forms</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/04_forms_and_validation/crispy_forms_full/">Crispy Forms</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/bootstrap_5_full/">Bootstrap 5</a></li>
+<li>Django-книга: <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/02_first_model/">крок 2</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/">крок 4</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/04_forms_and_validation/django_forms_full/">Django Forms</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/04_forms_and_validation/crispy_forms_full/">Crispy Forms</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/bootstrap_5_full/">Bootstrap 5</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/">Від макета до шаблону</a></li>
 <li>Django: <a href="https://docs.djangoproject.com/en/5.2/topics/forms/">Working with forms</a>, <a href="https://docs.djangoproject.com/en/5.2/topics/forms/modelforms/">ModelForm</a>, <a href="https://docs.djangoproject.com/en/5.2/ref/contrib/messages/">The messages framework</a>, <a href="https://docs.djangoproject.com/en/5.2/ref/templates/language/#template-inheritance">Template inheritance</a>, <a href="https://docs.djangoproject.com/en/5.2/ref/templates/api/#writing-your-own-context-processors">Context processors</a>, <a href="https://docs.djangoproject.com/en/5.2/ref/csrf/">CSRF protection</a></li>
+<li>UI: <a href="https://getbootstrap.com/docs/5.3/examples/">Bootstrap Examples</a>, <a href="https://tabler.io/">Tabler</a>, <a href="https://bootswatch.com/">Bootswatch</a>, <a href="https://www.figma.com/">Figma</a>, <a href="https://penpot.app/">Penpot</a></li>
 <li><a href="https://getbootstrap.com/docs/5.3/getting-started/introduction/">Bootstrap 5.3</a>, <a href="https://django-crispy-forms.readthedocs.io/">django-crispy-forms</a>, <a href="https://github.com/django-crispy-forms/crispy-bootstrap5">crispy-bootstrap5</a>, <a href="https://en.wikipedia.org/wiki/Post/Redirect/Get">Post/Redirect/Get</a></li>
 </ul>
 
