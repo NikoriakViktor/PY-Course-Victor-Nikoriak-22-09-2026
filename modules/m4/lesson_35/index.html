@@ -2393,6 +2393,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Інтерфейс без фронтенд-болю: макет, Figma, готові UI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#claude-design-django-" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Claude Design: промпт, з якого легко зробити Django-шаблон
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3742,6 +3759,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Інтерфейс без фронтенд-болю: макет, Figma, готові UI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#claude-design-django-" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Claude Design: промпт, з якого легко зробити Django-шаблон
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4026,6 +4060,12 @@
 <td><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/dashboard_architecture/">4 · Dashboard</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/context_processor/">4 · Context Processors</a><br><a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/04_templates_and_forms/components/">4 · Компоненти</a></td>
 <td><a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/advanced_templates_full/">Advanced Templates</a></td>
 <td>sidebar на кожній сторінці без коду у view, активний пункт меню, <code>{% include %}</code>-компоненти</td>
+</tr>
+<tr>
+<td>Claude Design і промпти для Django</td>
+<td>—</td>
+<td><a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/claude_design_django_full/">Claude Design → Django</a>: <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/claude_design_django_full/#contract">контракт</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/claude_design_django_full/#prompts-forms">промпти для форм</a>, <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/claude_design_django_full/#prompts-django">перенесення в шаблони</a></td>
+<td>як описати екран, щоб він став шаблоном; Export і Handoff у Claude Code; форма після дизайну</td>
 </tr>
 <tr>
 <td>Макет, Figma, безкоштовні UI-набори</td>
@@ -4725,6 +4765,11 @@
 <td>макет: коробки, сітка 12 колонок, компоненти</td>
 </tr>
 <tr>
+<td>Дизайн за описом у чаті</td>
+<td><a href="https://support.claude.com/en/articles/14604416-get-started-with-claude-design">Claude Design</a> — у Claude <strong>Output → Design</strong> або вкладка Artifacts → шаблон Design (є і на плані Free)</td>
+<td>екрани й форми; Export → HTML / .zip або Handoff у Claude Code</td>
+</tr>
+<tr>
 <td>Сторінка мишкою</td>
 <td>Bootstrap Studio (платний; є в GitHub Student Developer Pack), <a href="https://windbase.dev/">Windbase</a> (Tailwind, open source)</td>
 <td>статичний HTML, який ще треба розрізати на шаблони</td>
@@ -4779,36 +4824,52 @@
 <p class="admonition-title">Bootstrap чи Tailwind?</p>
 <p>У курсі — Bootstrap: підключається одним <code>&lt;link&gt;</code>, має готові компоненти й <code>crispy-bootstrap5</code>. Tailwind дає більше свободи, але в продакшні потребує збірки CSS. Порівняй обидва наживо в <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/#one-button">конструкторі кнопки</a>.</p>
 </div>
+<h3 id="claude-design-django-">Claude Design: промпт, з якого легко зробити Django-шаблон<a class="headerlink" href="#claude-design-django-" title="Permanent link">&para;</a></h3>
+<p>Якщо попросити «зроби гарну сторінку нотаток», вийде гарна картинка з вигаданими полями, власним CSS і, можливо, React. Щоб дизайн одразу лягав у Django, до <strong>кожного</strong> промпту додай два блоки:</p>
+<ol>
+<li><strong>Контракт Django</strong> — правила для коду: лише Bootstrap 5.3 з CDN; повтори позначені <code>&lt;!-- django:for note in notes --&gt;</code>; посилання — <code>&lt;!-- url: notes_app:note_detail pk=note.pk --&gt;</code>; форми з <code>method="post"</code> і <code>&lt;!-- csrf_token --&gt;</code>; поля з <code>id="id_&lt;поле&gt;"</code>; стан форми з помилками (<code>is-invalid</code> + <code>invalid-feedback</code>).</li>
+<li><strong>Модель</strong> — справжні поля з <code>forms.py</code> з тими самими <code>labels</code> і <code>help_texts</code>, і імена маршрутів з <code>urls.py</code>.</li>
+</ol>
+<p>Приклад для форми нашого проєкту:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>[КОНТРАКТ DJANGO + МОДЕЛЬ Note]
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>Екран «Нова нотатка»: картка по центру, поля рівно як у NoteForm (title, content,
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>priority, notebook, tags, group, is_pinned) з тими самими label і help text.
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>Покажи три стани: порожня форма; форма з помилкою «Це поле обов'язкове.» під title;
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>список після збереження з alert-success «Нотатку створено».
+</code></pre></div>
+<p>Після експорту дизайн переносять у проєкт <strong>по одному промпту</strong>: розвідка проєкту → розрізати на <code>base.html</code> / <code>layouts</code> / <code>components</code> → статика → форма (crispy або цикл по полях) → <code>messages</code> → перевірка (<code>python manage.py check</code>, тести, кожна сторінка).</p>
+<p><strong>Поглиблено:</strong> <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/claude_design_django_full/">Claude Design → Django</a> — де відкрити й обмеження, повний текст контракту, готові промпти для сторінок, форм, входу/реєстрації, фільтрів і для перенесення в Django Templates, три способи рендерити форму, чек-лист перевірки.</p>
 <p><strong>Поглиблено:</strong> <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/">Від макета до шаблону</a> — Figma і Penpot покроково, карта інструментів (платні й безкоштовні), алгоритм «макет → <code>base.html</code> / <code>layouts</code> / <code>components</code>», типові помилки і практика на вечір.</p>
 <h2 id="practice">Практика<a class="headerlink" href="#practice" title="Permanent link">&para;</a></h2>
 <h3 id="_7">Розібраний приклад: форма записника<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <p>У <code>crispy_notes_project</code> форма записника вже на crispy. Прочитаймо її як результат рефакторингу: раніше тут був би словник <code>widgets</code> з <code>form-control</code> для кожного поля і ручний HTML у шаблоні, тепер:</p>
-<div class="highlight"><span class="filename">hello_app/forms.py — NotebookForm (без коментарів)</span><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">NotebookForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">ModelForm</span><span class="p">):</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>        <span class="n">model</span> <span class="o">=</span> <span class="n">Notebook</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>        <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'title'</span><span class="p">,</span> <span class="s1">'description'</span><span class="p">,</span> <span class="s1">'color'</span><span class="p">,</span> <span class="s1">'is_default'</span><span class="p">]</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>        <span class="n">widgets</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>            <span class="s1">'color'</span><span class="p">:</span> <span class="n">forms</span><span class="o">.</span><span class="n">TextInput</span><span class="p">(</span><span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'color'</span><span class="p">}),</span>
-<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>        <span class="p">}</span>
-<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>
-<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span> <span class="o">=</span> <span class="n">FormHelper</span><span class="p">()</span>
-<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">form_method</span> <span class="o">=</span> <span class="s1">'post'</span>
-<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">Layout</span><span class="p">(</span>
-<a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a>            <span class="n">Field</span><span class="p">(</span><span class="s1">'title'</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s1">'Назва записника...'</span><span class="p">,</span> <span class="n">autofocus</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-<a id="__codelineno-22-15" name="__codelineno-22-15" href="#__codelineno-22-15"></a>            <span class="n">Row</span><span class="p">(</span>
-<a id="__codelineno-22-16" name="__codelineno-22-16" href="#__codelineno-22-16"></a>                <span class="n">Column</span><span class="p">(</span><span class="n">Field</span><span class="p">(</span><span class="s1">'color'</span><span class="p">),</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'col-md-3'</span><span class="p">),</span>
-<a id="__codelineno-22-17" name="__codelineno-22-17" href="#__codelineno-22-17"></a>                <span class="n">Column</span><span class="p">(</span><span class="s1">'description'</span><span class="p">,</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'col-md-9'</span><span class="p">),</span>
-<a id="__codelineno-22-18" name="__codelineno-22-18" href="#__codelineno-22-18"></a>            <span class="p">),</span>
-<a id="__codelineno-22-19" name="__codelineno-22-19" href="#__codelineno-22-19"></a>            <span class="n">Div</span><span class="p">(</span>
-<a id="__codelineno-22-20" name="__codelineno-22-20" href="#__codelineno-22-20"></a>                <span class="n">Field</span><span class="p">(</span><span class="s1">'is_default'</span><span class="p">),</span>
-<a id="__codelineno-22-21" name="__codelineno-22-21" href="#__codelineno-22-21"></a>                <span class="n">css_class</span><span class="o">=</span><span class="s1">'form-check my-2'</span><span class="p">,</span>
-<a id="__codelineno-22-22" name="__codelineno-22-22" href="#__codelineno-22-22"></a>            <span class="p">),</span>
-<a id="__codelineno-22-23" name="__codelineno-22-23" href="#__codelineno-22-23"></a>            <span class="n">HTML</span><span class="p">(</span><span class="s1">'&lt;hr class="my-4"&gt;'</span><span class="p">),</span>
-<a id="__codelineno-22-24" name="__codelineno-22-24" href="#__codelineno-22-24"></a>            <span class="n">Submit</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span> <span class="s1">'Зберегти'</span><span class="p">,</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'btn btn-primary me-2'</span><span class="p">),</span>
-<a id="__codelineno-22-25" name="__codelineno-22-25" href="#__codelineno-22-25"></a>            <span class="n">HTML</span><span class="p">(</span><span class="s1">'&lt;a href="javascript:history.back()" class="btn btn-outline-secondary"&gt;Скасувати&lt;/a&gt;'</span><span class="p">),</span>
-<a id="__codelineno-22-26" name="__codelineno-22-26" href="#__codelineno-22-26"></a>        <span class="p">)</span>
+<div class="highlight"><span class="filename">hello_app/forms.py — NotebookForm (без коментарів)</span><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">NotebookForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">ModelForm</span><span class="p">):</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>        <span class="n">model</span> <span class="o">=</span> <span class="n">Notebook</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>        <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'title'</span><span class="p">,</span> <span class="s1">'description'</span><span class="p">,</span> <span class="s1">'color'</span><span class="p">,</span> <span class="s1">'is_default'</span><span class="p">]</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>        <span class="n">widgets</span> <span class="o">=</span> <span class="p">{</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>            <span class="s1">'color'</span><span class="p">:</span> <span class="n">forms</span><span class="o">.</span><span class="n">TextInput</span><span class="p">(</span><span class="n">attrs</span><span class="o">=</span><span class="p">{</span><span class="s1">'type'</span><span class="p">:</span> <span class="s1">'color'</span><span class="p">}),</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>        <span class="p">}</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span> <span class="o">=</span> <span class="n">FormHelper</span><span class="p">()</span>
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">form_method</span> <span class="o">=</span> <span class="s1">'post'</span>
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">Layout</span><span class="p">(</span>
+<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>            <span class="n">Field</span><span class="p">(</span><span class="s1">'title'</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s1">'Назва записника...'</span><span class="p">,</span> <span class="n">autofocus</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>            <span class="n">Row</span><span class="p">(</span>
+<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>                <span class="n">Column</span><span class="p">(</span><span class="n">Field</span><span class="p">(</span><span class="s1">'color'</span><span class="p">),</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'col-md-3'</span><span class="p">),</span>
+<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>                <span class="n">Column</span><span class="p">(</span><span class="s1">'description'</span><span class="p">,</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'col-md-9'</span><span class="p">),</span>
+<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>            <span class="p">),</span>
+<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>            <span class="n">Div</span><span class="p">(</span>
+<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>                <span class="n">Field</span><span class="p">(</span><span class="s1">'is_default'</span><span class="p">),</span>
+<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>                <span class="n">css_class</span><span class="o">=</span><span class="s1">'form-check my-2'</span><span class="p">,</span>
+<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>            <span class="p">),</span>
+<a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a>            <span class="n">HTML</span><span class="p">(</span><span class="s1">'&lt;hr class="my-4"&gt;'</span><span class="p">),</span>
+<a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>            <span class="n">Submit</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span> <span class="s1">'Зберегти'</span><span class="p">,</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'btn btn-primary me-2'</span><span class="p">),</span>
+<a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a>            <span class="n">HTML</span><span class="p">(</span><span class="s1">'&lt;a href="javascript:history.back()" class="btn btn-outline-secondary"&gt;Скасувати&lt;/a&gt;'</span><span class="p">),</span>
+<a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a>        <span class="p">)</span>
 </code></pre></div>
 <ul>
 <li><code>widgets</code> лишився <strong>один</strong>: не для класу Bootstrap, а щоб змінити тип поля на <code>&lt;input type="color"&gt;</code> — crispy додасть класи сам;</li>
@@ -4831,43 +4892,43 @@
 </ol>
 <details class="success">
 <summary>Розв'язок (forms.py)</summary>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">crispy_forms.helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormHelper</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">crispy_forms.layout</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">Layout</span><span class="p">,</span> <span class="n">Submit</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django</span><span class="w"> </span><span class="kn">import</span> <span class="n">forms</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">NoteForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">ModelForm</span><span class="p">):</span>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>        <span class="n">model</span> <span class="o">=</span> <span class="n">Note</span>
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a>        <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'title'</span><span class="p">,</span> <span class="s1">'content'</span><span class="p">]</span>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>        <span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'title'</span><span class="p">:</span> <span class="s1">'Заголовок'</span><span class="p">,</span> <span class="s1">'content'</span><span class="p">:</span> <span class="s1">'Зміст'</span><span class="p">}</span>
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span> <span class="o">=</span> <span class="n">FormHelper</span><span class="p">()</span>
-<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">form_method</span> <span class="o">=</span> <span class="s1">'post'</span>
-<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">Layout</span><span class="p">(</span>
-<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a>            <span class="n">Field</span><span class="p">(</span><span class="s1">'title'</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s1">'Введіть назву нотатки...'</span><span class="p">,</span> <span class="n">autofocus</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a>            <span class="n">Field</span><span class="p">(</span><span class="s1">'content'</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s1">'Текст нотатки...'</span><span class="p">),</span>
-<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>            <span class="n">Submit</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span> <span class="s1">'Зберегти'</span><span class="p">,</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'btn btn-primary'</span><span class="p">),</span>
-<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a>        <span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">crispy_forms.helper</span><span class="w"> </span><span class="kn">import</span> <span class="n">FormHelper</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">crispy_forms.layout</span><span class="w"> </span><span class="kn">import</span> <span class="n">Field</span><span class="p">,</span> <span class="n">Layout</span><span class="p">,</span> <span class="n">Submit</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django</span><span class="w"> </span><span class="kn">import</span> <span class="n">forms</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Note</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">NoteForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">ModelForm</span><span class="p">):</span>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>    <span class="k">class</span><span class="w"> </span><span class="nc">Meta</span><span class="p">:</span>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>        <span class="n">model</span> <span class="o">=</span> <span class="n">Note</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>        <span class="n">fields</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'title'</span><span class="p">,</span> <span class="s1">'content'</span><span class="p">]</span>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>        <span class="n">labels</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'title'</span><span class="p">:</span> <span class="s1">'Заголовок'</span><span class="p">,</span> <span class="s1">'content'</span><span class="p">:</span> <span class="s1">'Зміст'</span><span class="p">}</span>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span> <span class="o">=</span> <span class="n">FormHelper</span><span class="p">()</span>
+<a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">form_method</span> <span class="o">=</span> <span class="s1">'post'</span>
+<a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">helper</span><span class="o">.</span><span class="n">layout</span> <span class="o">=</span> <span class="n">Layout</span><span class="p">(</span>
+<a id="__codelineno-24-19" name="__codelineno-24-19" href="#__codelineno-24-19"></a>            <span class="n">Field</span><span class="p">(</span><span class="s1">'title'</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s1">'Введіть назву нотатки...'</span><span class="p">,</span> <span class="n">autofocus</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<a id="__codelineno-24-20" name="__codelineno-24-20" href="#__codelineno-24-20"></a>            <span class="n">Field</span><span class="p">(</span><span class="s1">'content'</span><span class="p">,</span> <span class="n">rows</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">placeholder</span><span class="o">=</span><span class="s1">'Текст нотатки...'</span><span class="p">),</span>
+<a id="__codelineno-24-21" name="__codelineno-24-21" href="#__codelineno-24-21"></a>            <span class="n">Submit</span><span class="p">(</span><span class="s1">'submit'</span><span class="p">,</span> <span class="s1">'Зберегти'</span><span class="p">,</span> <span class="n">css_class</span><span class="o">=</span><span class="s1">'btn btn-primary'</span><span class="p">),</span>
+<a id="__codelineno-24-22" name="__codelineno-24-22" href="#__codelineno-24-22"></a>        <span class="p">)</span>
 </code></pre></div>
 </details>
 <h3 id="_9">Знайди помилку<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
 <p>Це <code>note_create</code> з <code>crispy_notes_project</code> у тому вигляді, як він був у стартовому коді. Користувачка ставить прапорець «Закріпити нотатку», натискає «Зберегти» — нотатка створюється, але <strong>не закріплена</strong>. Форма валідна, помилок немає. Чому?</p>
-<div class="highlight"><span class="filename">hello_app/views.py — note_create (фрагмент)</span><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">if</span> <span class="n">form</span><span class="o">.</span><span class="n">is_valid</span><span class="p">():</span>
-<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>    <span class="n">tags</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'tags'</span><span class="p">)</span>
-<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>    <span class="n">tag_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tags</span><span class="p">]</span> <span class="k">if</span> <span class="n">tags</span> <span class="k">else</span> <span class="kc">None</span>
-<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>    <span class="n">note</span> <span class="o">=</span> <span class="n">services</span><span class="o">.</span><span class="n">create_note</span><span class="p">(</span>
-<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>        <span class="n">user</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">user</span><span class="p">,</span>
-<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>        <span class="n">title</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="p">[</span><span class="s1">'title'</span><span class="p">],</span>
-<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>        <span class="n">content</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'content'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
-<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>        <span class="n">priority</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'priority'</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
-<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>        <span class="n">notebook</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'notebook'</span><span class="p">),</span>
-<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>        <span class="n">tag_ids</span><span class="o">=</span><span class="n">tag_ids</span><span class="p">,</span>
-<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>    <span class="p">)</span>
+<div class="highlight"><span class="filename">hello_app/views.py — note_create (фрагмент)</span><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">if</span> <span class="n">form</span><span class="o">.</span><span class="n">is_valid</span><span class="p">():</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>    <span class="n">tags</span> <span class="o">=</span> <span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'tags'</span><span class="p">)</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>    <span class="n">tag_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">id</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tags</span><span class="p">]</span> <span class="k">if</span> <span class="n">tags</span> <span class="k">else</span> <span class="kc">None</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>    <span class="n">note</span> <span class="o">=</span> <span class="n">services</span><span class="o">.</span><span class="n">create_note</span><span class="p">(</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>        <span class="n">user</span><span class="o">=</span><span class="n">request</span><span class="o">.</span><span class="n">user</span><span class="p">,</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>        <span class="n">title</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="p">[</span><span class="s1">'title'</span><span class="p">],</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>        <span class="n">content</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'content'</span><span class="p">,</span> <span class="s1">''</span><span class="p">),</span>
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>        <span class="n">priority</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'priority'</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a>        <span class="n">notebook</span><span class="o">=</span><span class="n">form</span><span class="o">.</span><span class="n">cleaned_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'notebook'</span><span class="p">),</span>
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a>        <span class="n">tag_ids</span><span class="o">=</span><span class="n">tag_ids</span><span class="p">,</span>
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a>    <span class="p">)</span>
 </code></pre></div>
 <details class="success">
 <summary>Відповідь</summary>
@@ -4946,6 +5007,7 @@
 <ul>
 <li>Покроковий запуск обох проєктів — <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_35_django_forms/django_bootstrap_project/README.md"><code>django_bootstrap_project/README.md</code></a> і <a href="https://github.com/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_35_django_forms/crispy_notes_project/README.md"><code>crispy_notes_project/README.md</code></a>.</li>
 <li>Презентації уроку — <code>Як працює Bootstrap.html</code> («Від дизайну до Bootstrap», 25 екранів: дизайн → HTML → CSS руками → Bootstrap як готовий CSS; сітка, breakpoints, шлях від view до пікселів, розбір <code>note_list.html</code>), <code>Як працюють форми.html</code> (22 екрани) і <code>Django Form Data Flow.html</code> (схема флову) у папці уроку.</li>
+<li>Claude Design: <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/claude_design_django_full/">Claude Design → Django</a> — промпти для сторінок, форм і перенесення в Django Templates.</li>
 <li>Інтерфейс: <a href="https://nikoriakviktor.github.io/notes_chat_app/05_frontend_and_templates/ui_design_tools_full/">Від макета до шаблону</a> — Figma, Penpot, безкоштовні UI-набори, як готовий HTML стає Django-шаблоном.</li>
 <li>Урок 36 — наступний рефакторинг того самого застосунку: нотатки віддаємо як REST API (DRF), не чіпаючи моделей.</li>
 <li>Урок 41 — вхід, реєстрація, власник і спільний доступ (крок 5 книги); урок 45 — services/selectors і CBV (крок 3).</li>
