@@ -1,0 +1,2 @@
+First error: something went wrong
+Second error: invalid value
