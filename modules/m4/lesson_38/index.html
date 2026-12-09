@@ -4341,8 +4341,8 @@
 </tbody>
 </table>
 <div class="admonition warning">
-<p class="admonition-title">Знахідка в коді уроку 36</p>
-<p>У <code>crispy_notes_project/hello_app/api.py</code> <code>NoteViewSet</code> не перевіряє <code>pk</code>: роутер DRF пропускає будь-який текст (<code>[^/.]+</code>), і <code>GET /api/notes/abc/</code> дійде до ORM → <code>ValueError: Field 'id' expected a number but got 'abc'.</code> → <strong>500</strong>. У DRF за тип параметра шляху відповідаєш ти: <code>lookup_value_regex = r"\d+"</code> у ViewSet — і роутер поверне 404. У FastAPI це робить анотація <code>note_id: int</code>.</p>
+<p class="admonition-title">У DRF тип параметра шляху — твоя відповідальність</p>
+<p>Роутер DRF типово пропускає в <code>pk</code> будь-який текст (<code>[^/.]+</code>). Без перевірки <code>GET /api/notes/abc/</code> дійде до ORM → <code>ValueError: Field 'id' expected a number but got 'abc'.</code> → <strong>500</strong>. Тому в <code>crispy_notes_project/hello_app/api.py</code> у <code>NoteViewSet</code> стоїть <code>lookup_value_regex = r"\d+"</code> — роутер не пропускає не-числа і повертає 404 (тест <code>test_non_numeric_id_is_404</code>). У FastAPI це робить анотація <code>note_id: int</code>.</p>
 </div>
 <p><strong>Один GET — два шляхи даних:</strong></p>
 <table>
