@@ -4682,7 +4682,7 @@
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>pytest<span class="w"> </span>-m<span class="w"> </span>docker<span class="w">          </span><span class="c1"># 6 passed in 44.73s — лише коли Docker є; без нього тести пропускаються</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>pytest<span class="w">                    </span><span class="c1"># 340 тестів застосунку — як і раніше, без Docker</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>pytest<span class="w">                    </span><span class="c1"># 361 тест застосунку — як і раніше, без Docker</span>
 </code></pre></div>
 <p>Старий Dockerfile проти цих тестів — 6 з 6 червоні. Кожну поломку нового Dockerfile (shell-форма <code>CMD</code>, без <code>USER app</code>, без <code>.env</code> у <code>.dockerignore</code>, HEALTHCHECK на інший порт) ловить принаймні один тест.</p>
 <p>У <code>tests/integration/test_health.py</code> — ще 3 тести для <code>/health/ready</code>: усе доступне → 200; база недоступна → 503, але <code>/health</code> — 200 і шлях до бази не потрапляє у відповідь; Redis недоступний → 503.</p>

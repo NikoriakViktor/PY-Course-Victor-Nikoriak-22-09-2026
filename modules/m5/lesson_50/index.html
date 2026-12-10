@@ -4176,7 +4176,7 @@
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">x-app</span><span class="p">:</span><span class="w"> </span><span class="nl">&amp;app</span><span class="w">                                  </span><span class="c1"># спільне для migrate, api, bot — YAML-якір</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">news_hub:49</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">news_hub:11</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nt">env_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.env</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="nl">&amp;app-env</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">DATABASE_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgresql+asyncpg://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:?задай POSTGRES_PASSWORD у .env}@postgres:5432/${POSTGRES_DB:-news_hub}</span>
@@ -4608,7 +4608,7 @@
 <p><strong>Оновлення.</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>git<span class="w"> </span>pull<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>--build<span class="w"> </span>--wait
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a> Image news_hub:49 Built
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a> Image news_hub:11 Built
 <a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a> Container news_hub-postgres-1 Running
 <a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a> Container news_hub-redis-1 Running
 <a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a> Container news_hub-migrate-1 Recreated        ← нова версія: міграції знову, один раз
@@ -4688,21 +4688,21 @@
 </tr>
 <tr>
 <td>api</td>
-<td><code>news_hub:49</code></td>
+<td><code>news_hub:11</code></td>
 <td>—</td>
 <td>1…N</td>
 <td>migrate завершився, redis healthy</td>
 </tr>
 <tr>
 <td>migrate</td>
-<td><code>news_hub:49</code></td>
+<td><code>news_hub:11</code></td>
 <td>—</td>
 <td>один раз</td>
 <td>postgres healthy</td>
 </tr>
 <tr>
 <td>bot</td>
-<td><code>news_hub:49</code></td>
+<td><code>news_hub:11</code></td>
 <td>—</td>
 <td>1 (profile)</td>
 <td>migrate, redis</td>

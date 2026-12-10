@@ -3888,7 +3888,7 @@
 
 
 <h1 id="51-cicd-github-actions">Урок 51. CI/CD (GitHub Actions)<a class="headerlink" href="#51-cicd-github-actions" title="Permanent link">&para;</a></h1>
-<p>За уроки 37–50 у <code>news_hub</code> з'явилося 343 тести, <code>mypy --strict</code>, тести образу, smoke-тест Compose. У проєкті нотаток — 81 тест і <code>check --deploy</code>. Але все це працює, лише коли хтось <strong>не забуває</strong> запустити. Забути легко: змінив одну функцію, «це ж дрібниця», push — і зламав те, що ламатися не мало.</p>
+<p>За уроки 37–50 у <code>news_hub</code> з'явилося 364 тести, <code>mypy --strict</code>, тести образу, smoke-тест Compose. У проєкті нотаток — 81 тест і <code>check --deploy</code>. Але все це працює, лише коли хтось <strong>не забуває</strong> запустити. Забути легко: змінив одну функцію, «це ж дрібниця», push — і зламав те, що ламатися не мало.</p>
 <p><strong>CI</strong> (continuous integration) — автомат, який на кожну зміну сам збирає проєкт і проганяє всі перевірки, а результат показує прямо в pull request: зелена галочка чи червоний хрестик з журналом. <strong>CD</strong> (continuous delivery) — наступний крок: те, що пройшло перевірки в <code>main</code>, автоматично стає готовим до встановлення артефактом — у нас образом Docker у реєстрі.</p>
 <p>Сьогодні обидва проєкти курсу отримують справжні workflows GitHub Actions. Вони вже працюють на PR, у якому з'явився цей урок, — і все, що на сторінці названо «прогоном CI», взято з їхніх журналів.</p>
 <p>Основа — <code>.github/workflows/django-tests.yml</code> з <a href="https://nikoriakviktor.github.io/notes_chat_app/">Django-книги</a> (крок 6: <a href="https://nikoriakviktor.github.io/notes_chat_app/tutorials/06_testing/ci_github_actions/">GitHub Actions CI</a>).</p>
@@ -4173,7 +4173,7 @@
 </thead>
 <tbody>
 <tr>
-<td><code>pytest · Python 3.10 / 3.13</code> (matrix)</td>
+<td><code>pytest · Python 3.11 / 3.13</code> (matrix; у нотатках — 3.10 / 3.13)</td>
 <td>код, що працює лише на новому Python (або лише на старому)</td>
 </tr>
 <tr>
