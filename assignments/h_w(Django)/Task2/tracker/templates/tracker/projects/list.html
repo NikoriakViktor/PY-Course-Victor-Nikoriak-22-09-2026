@@ -1,0 +1,9 @@
+<ul>
+  {% for project in projects %}
+    <li>{{ project.name }}
+    — {{ project.task_count }} завдань
+    </li>
+  {% empty %}
+    <li>Проєктів поки немає.</li>
+  {% endfor %}
+</ul>
