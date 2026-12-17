@@ -3,6 +3,7 @@
 Ендпоінти не знають, що всередині словник. Захочемо базу даних (урок 39) —
 перепишемо лише цей файл, а main.py не зміниться.
 """
+from .request_log import log_step
 
 
 class NoteStorage:
@@ -55,4 +56,5 @@ def get_storage() -> NoteStorage:
     функцію з `yield`, яка відкриватиме і закриватиме сесію бази даних.
     У тестах її можна підмінити: app.dependency_overrides[get_storage] = ...
     """
+    log_step("залежність get_storage")
     return storage

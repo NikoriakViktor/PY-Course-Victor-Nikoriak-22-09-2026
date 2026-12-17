@@ -1,0 +1,99 @@
+# Крок 8. Змінити і видалити (CRUD)
+
+> Частина [`fastapi_start`](../README.md) — FastAPI з нуля за 12 кроків. [← Крок 7](../step_07_response_model/README.md) · [Карта кроків](../README.md) · [Крок 9 →](../step_09_validation_docs/README.md)
+
+**Що нового порівняно з [кроком 7](../step_07_response_model/README.md):** `PATCH`, `DELETE`, 204, спільна функція `find_note`.
+
+Порівняй з попереднім кроком: у PyCharm виділи `../step_07_response_model/main.py` і `main.py` → правий клік → **Compare Files** (`Ctrl+D`). Різниця — саме те, що описано нижче.
+
+## Файли
+
+| Файл | Що в ньому |
+|---|---|
+| `main.py` | застосунок цього кроку: `app` і ендпоінти. Угорі docstring — що нового, як запустити, що спробувати |
+| `request_log.py` | логи запитів у консоль uvicorn (однаковий у всіх кроках, розбирати не треба) |
+| `requirements.txt` | залежності: `fastapi`, `uvicorn`, `httpx2`, `pytest` |
+| `pytest.ini` | налаштування тестів: шукати в `tests/`, імпортувати `main` з цієї папки |
+| `tests/test_main.py` | тести: перевіряють те, що обіцяє крок |
+
+## Ендпоінти
+
+| Метод | Шлях | Що робить | Відповіді |
+|---|---|---|---|
+| `GET` | `/notes?search=&done=&limit=` | список | 200, 422 |
+| `GET` | `/notes/{note_id}` | одна нотатка | 200, 404, 422 |
+| `POST` | `/notes` | створити | 201, 422 |
+| `PATCH` | `/notes/{note_id}` | змінити лише надіслані поля | 200, 404, 422 |
+| `DELETE` | `/notes/{note_id}` | видалити | 204, 404 |
+
+Усі вони є в `/docs` — там їх можна викликати кнопкою **Try it out → Execute**.
+
+## Запуск
+
+З папки `fastapi_start` (середовище `.venv` створене один раз — [Підготовка](../README.md#підготовка-один-раз)):
+
+```bash
+cd step_08_crud
+```
+
+```bash
+uvicorn main:app --reload
+```
+
+Відкрий http://127.0.0.1:8000/docs. Зупинити сервер — `Ctrl+C`. Повернутись до карти — `cd ..`.
+
+`main:app` читається так: «у файлі `main.py` візьми змінну `app`». Тому `uvicorn` запускаємо з папки кроку, де лежить `main.py`.
+
+У терміналі сервера з'являться логи кожного запиту: що прийшло, які наші функції викликались, що пішло назад. Як їх читати — [Логи запитів](../README.md#логи-запитів-що-бачить-сервер).
+
+## Що нового і що спробувати
+
+**Що нового.** Ще дві операції, і CRUD повний:
+
+| Операція | Метод і шлях | Успіх |
+|---|---|---|
+| Create | `POST /notes` | `201` + нотатка |
+| Read | `GET /notes`, `GET /notes/{id}` | `200` |
+| Update | `PATCH /notes/{id}` | `200` + нотатка |
+| Delete | `DELETE /notes/{id}` | `204`, тіла немає |
+
+Для `PATCH` окрема модель, де всі поля необов'язкові. `exclude_unset=True` віддає лише ті поля, які клієнт справді надіслав:
+
+```python
+class NoteUpdate(BaseModel):
+    title: str | None = None
+    done: bool | None = None
+
+note.update(changes.model_dump(exclude_unset=True))   # {"done": true} → змінюється лише done
+```
+
+Перевірка «чи є така нотатка» тепер потрібна трьом ендпоінтам. Щоб не копіювати `if` тричі, вона винесена у функцію `find_note`.
+
+**Що спробувати** в `/docs`:
+
+1. **PATCH /notes/1**, тіло `{"done": true}` → змінилось лише `done`, `title` лишився.
+2. **DELETE /notes/1** → `204`.
+3. **GET /notes/1** → `404`.
+4. **PATCH /notes/99** → `404` від `find_note`.
+
+**Чому `exclude_unset`:** без нього `model_dump()` поверне `{"title": None, "done": True}`, і назва нотатки зітреться.
+
+**У книзі:**
+
+- [Часткове оновлення: `PATCH`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/#patch)
+- [Коди успіху: 201 і 204](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#status-codes)
+- [Методи HTTP](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/http_methods/): чим `PATCH` відрізняється від `PUT`
+
+## Тести
+
+З папки цього кроку:
+
+```bash
+pytest -q
+```
+
+Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+## Далі
+
+[Крок 9](../step_09_validation_docs/README.md) — `Field`, `Query(ge=, le=)`, `summary`, `tags`, опис API. Карта всіх кроків — [`fastapi_start/README.md`](../README.md).

@@ -1,0 +1,88 @@
+# Крок 7. Модель відповіді
+
+> Частина [`fastapi_start`](../README.md) — FastAPI з нуля за 12 кроків. [← Крок 6](../step_06_create/README.md) · [Карта кроків](../README.md) · [Крок 8 →](../step_08_crud/README.md)
+
+**Що нового порівняно з [кроком 6](../step_06_create/README.md):** `response_model`: що сервер обіцяє повернути.
+
+Порівняй з попереднім кроком: у PyCharm виділи `../step_06_create/main.py` і `main.py` → правий клік → **Compare Files** (`Ctrl+D`). Різниця — саме те, що описано нижче.
+
+## Файли
+
+| Файл | Що в ньому |
+|---|---|
+| `main.py` | застосунок цього кроку: `app` і ендпоінти. Угорі docstring — що нового, як запустити, що спробувати |
+| `request_log.py` | логи запитів у консоль uvicorn (однаковий у всіх кроках, розбирати не треба) |
+| `requirements.txt` | залежності: `fastapi`, `uvicorn`, `httpx2`, `pytest` |
+| `pytest.ini` | налаштування тестів: шукати в `tests/`, імпортувати `main` з цієї папки |
+| `tests/test_main.py` | тести: перевіряють те, що обіцяє крок |
+
+## Ендпоінти
+
+| Метод | Шлях | Що робить | Відповіді |
+|---|---|---|---|
+| `GET` | `/notes?search=&done=&limit=` | список без поля `secret` | 200, 422 |
+| `GET` | `/notes/{note_id}` | одна нотатка без `secret` | 200, 404, 422 |
+| `POST` | `/notes` | створити нотатку | 201, 422 |
+
+Усі вони є в `/docs` — там їх можна викликати кнопкою **Try it out → Execute**.
+
+## Запуск
+
+З папки `fastapi_start` (середовище `.venv` створене один раз — [Підготовка](../README.md#підготовка-один-раз)):
+
+```bash
+cd step_07_response_model
+```
+
+```bash
+uvicorn main:app --reload
+```
+
+Відкрий http://127.0.0.1:8000/docs. Зупинити сервер — `Ctrl+C`. Повернутись до карти — `cd ..`.
+
+`main:app` читається так: «у файлі `main.py` візьми змінну `app`». Тому `uvicorn` запускаємо з папки кроку, де лежить `main.py`.
+
+У терміналі сервера з'являться логи кожного запиту: що прийшло, які наші функції викликались, що пішло назад. Як їх читати — [Логи запитів](../README.md#логи-запитів-що-бачить-сервер).
+
+## Що нового і що спробувати
+
+**Що нового.** Дві моделі — для входу і для виходу:
+
+| Модель | Напрям | Поля |
+|---|---|---|
+| `NoteCreate` | клієнт → сервер | `title`, `done` |
+| `Note` | сервер → клієнт | `id`, `title`, `done` |
+
+```python
+@app.get("/notes/{note_id}", response_model=Note)
+def get_note(note_id: int):
+    return NOTES[note_id]        # у словнику є "secret" → у відповідь не потрапить
+```
+
+`response_model` — це обіцянка сервера: «повертаю саме такі поля». FastAPI перевіряє відповідь і відкидає все зайве.
+
+**Що спробувати:**
+
+- http://127.0.0.1:8000/notes/1 → без поля `secret`, хоча у словнику воно є: `response_model=Note` віддає лише поля моделі.
+- `/docs` → унизу розділ **Schemas**: `Note`, `NoteCreate`. Клієнт ще до запиту знає, які поля прийдуть.
+- Прибери `response_model=Note` у `get_note`, збережи файл і знову відкрий `/notes/1`: `secret` з'явиться у відповіді. Поверни як було.
+
+**Навіщо:** у справжньому проєкті так ховають хеш пароля, внутрішні поля бази тощо.
+
+**У книзі:**
+
+- [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model): історія [«зайве поле у відповіді»](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#story) і [що буде, коли функція повернула не те](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-validation)
+
+## Тести
+
+З папки цього кроку:
+
+```bash
+pytest -q
+```
+
+Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+## Далі
+
+[Крок 8](../step_08_crud/README.md) — `PATCH`, `DELETE`, 204, спільна функція `find_note`. Карта всіх кроків — [`fastapi_start/README.md`](../README.md).

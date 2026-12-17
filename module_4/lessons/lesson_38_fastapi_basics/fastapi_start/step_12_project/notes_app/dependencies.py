@@ -18,6 +18,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Query
 
+from .request_log import log_step
 from .storage import NoteStorage, get_storage
 
 # Сховище: `storage: StorageDep` = «FastAPI, виклич get_storage() і дай мені результат»
@@ -26,6 +27,7 @@ StorageDep = Annotated[NoteStorage, Depends(get_storage)]
 
 def get_note_or_404(note_id: int, storage: StorageDep) -> dict:
     """Нотатка за `note_id` зі шляху або 404. Залежить від get_storage."""
+    log_step("залежність get_note_or_404", note_id=note_id)
     note = storage.get(note_id)
     if note is None:
         raise HTTPException(status_code=404, detail=f"Нотатку {note_id} не знайдено")
@@ -37,6 +39,7 @@ def pagination(
     limit: int = Query(10, ge=1, le=100, description="скільки нотаток віддати (1–100)"),
 ) -> dict:
     """Спільні параметри сторінки для списків."""
+    log_step("залежність pagination", skip=skip, limit=limit)
     return {"skip": skip, "limit": limit}
 
 
