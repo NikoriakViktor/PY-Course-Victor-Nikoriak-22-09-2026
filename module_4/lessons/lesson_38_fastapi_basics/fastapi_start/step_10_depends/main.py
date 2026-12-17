@@ -1,39 +1,41 @@
 """Крок 10. Залежності (Depends): спільний код для кількох ендпоінтів.
 
 Проблема (подивись на крок 9):
-    - параметри `limit` з правилами `Query(10, ge=1, le=100)` треба повторювати
-      в кожному ендпоінті, де є список;
     - `find_note(note_id)` ми викликаємо вручну в get, patch і delete —
-      забув в одному місці → там немає 404.
+      забув в одному місці → там немає 404 (а є 500);
+    - параметри `limit` з правилами треба повторювати в кожному ендпоінті, де є список.
 
-Рішення — залежність:
-    Залежність — це звичайна функція. Ендпоінт каже FastAPI:
-    «перш ніж викликати мене, виклич цю функцію і дай мені її результат».
-    Записується так:   page: Annotated[dict, Depends(pagination)]
-                       ^ ім'я  ^ тип результату  ^ яку функцію викликати
+Рішення — два різні інструменти для двох різних проблем:
+
+    1. ЗАЛЕЖНІСТЬ — коли перед ендпоінтом треба щось ЗРОБИТИ (знайти, перевірити, відкрити):
+           note: Annotated[dict, Depends(get_note_or_404)]
+           ^ ім'я  ^ тип результату  ^ яку функцію викликати перед ендпоінтом
+
+    2. МОДЕЛЬ ПАРАМЕТРІВ — коли треба лише ЗІБРАТИ кілька параметрів запиту з правилами:
+           page: Annotated[Pagination, Query()]
+           ^ ім'я  ^ модель Pydantic  ^ поля моделі — з рядка запиту (?skip=&limit=)
 
 Що нового (порівняно з кроком 9):
-    - `pagination` — спільні параметри skip/limit для двох списків;
-    - `get_note_or_404` — дістає нотатку за `note_id` зі шляху або кидає 404;
-    - ендпоінти отримують ГОТОВУ нотатку і вже не перевіряють, чи вона є.
+    - `get_note_or_404` — залежність: дістає нотатку за `note_id` зі шляху або кидає 404;
+    - ендпоінти отримують ГОТОВУ нотатку і вже не перевіряють, чи вона є;
+    - `Pagination` — модель параметрів skip/limit, спільна для двох списків.
 
-Хто від чого залежить:
+Звідки що береться:
 
-    GET /notes          ← pagination   ← skip, limit (з рядка запиту)
-    GET /done           ← pagination   ← skip, limit (з рядка запиту)
-    GET /notes/{id}     ← get_note_or_404 ← note_id (зі шляху)
-    PATCH /notes/{id}   ← get_note_or_404 ← note_id (зі шляху)   + тіло NoteUpdate
-    DELETE /notes/{id}  ← get_note_or_404 ← note_id (зі шляху)
+    GET /notes          ← page: Pagination           ← ?skip=&limit= (модель параметрів)
+    GET /done           ← page: Pagination           ← ?skip=&limit= (модель параметрів)
+    GET /notes/{id}     ← note ← get_note_or_404     ← note_id (зі шляху)
+    PATCH /notes/{id}   ← note ← get_note_or_404     ← note_id (зі шляху)   + тіло NoteUpdate
+    DELETE /notes/{id}  ← note ← get_note_or_404     ← note_id (зі шляху)
 
 Запуск:
     uvicorn main:app --reload
 
 Що спробувати:
     http://127.0.0.1:8000/notes?limit=2      → 2 нотатки
-    http://127.0.0.1:8000/done?limit=0       → 422: правило з pagination працює і тут
+    http://127.0.0.1:8000/done?limit=0       → 422: правило з Pagination працює і тут
     http://127.0.0.1:8000/notes/99           → 404 від get_note_or_404, ендпоінт не викликався
-    /docs → у GET /notes є параметри skip і limit, хоча у функції list_notes їх немає:
-            FastAPI «підняв» параметри залежності в ендпоінт.
+    /docs → у GET /notes окремі параметри skip і limit: FastAPI розгорнув модель Pagination.
 """
 from typing import Annotated
 
@@ -66,18 +68,24 @@ class Note(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Залежності — звичайні функції. Їхні параметри FastAPI заповнює так само,
-# як параметри ендпоінта: зі шляху, з рядка запиту, з тіла.
+# Модель параметрів: лише ЗБИРАЄ параметри рядка запиту з правилами.
+# Нічого не робить — тому це не залежність, а модель.
 # ---------------------------------------------------------------------------
 
-def pagination(
-    skip: int = Query(0, ge=0, description="скільки нотаток пропустити"),
-    limit: int = Query(10, ge=1, le=100, description="скільки нотаток віддати (1–100)"),
-) -> dict:
-    """Спільні параметри сторінки: описані ОДИН раз, працюють у кожному списку."""
-    log_step("залежність pagination", skip=skip, limit=limit)
-    return {"skip": skip, "limit": limit}
+class Pagination(BaseModel):
+    """Сторінка списку: ?skip=&limit=. Правила описані ОДИН раз."""
+    skip: int = Field(0, ge=0, description="скільки нотаток пропустити")
+    limit: int = Field(10, ge=1, le=100, description="скільки нотаток віддати (1–100)")
 
+
+# Query() каже: поля моделі беруться з рядка запиту (без Query() модель читалась би з тіла)
+PageParams = Annotated[Pagination, Query()]
+
+
+# ---------------------------------------------------------------------------
+# Залежність: звичайна функція, яку FastAPI викликає ПЕРЕД ендпоінтом.
+# Її параметри FastAPI заповнює так само, як параметри ендпоінта: зі шляху, з рядка запиту, з тіла.
+# ---------------------------------------------------------------------------
 
 def get_note_or_404(note_id: int) -> dict:
     """Нотатка за `note_id` зі шляху. Немає — 404, і ендпоінт навіть не викликається."""
@@ -88,7 +96,6 @@ def get_note_or_404(note_id: int) -> dict:
 
 
 # Скорочення, щоб не писати Annotated[...] у кожному ендпоінті
-PageDep = Annotated[dict, Depends(pagination)]
 NoteDep = Annotated[dict, Depends(get_note_or_404)]
 
 
@@ -97,19 +104,19 @@ NoteDep = Annotated[dict, Depends(get_note_or_404)]
 # ---------------------------------------------------------------------------
 
 @app.get("/notes", response_model=list[Note], tags=["notes"], summary="Список нотаток")
-def list_notes(page: PageDep, search: str = ""):
-    """Нотатки з пошуком. skip і limit приходять з залежності pagination."""
+def list_notes(page: PageParams, search: str = ""):
+    """Нотатки з пошуком. skip і limit приходять у моделі Pagination."""
     log_step("ендпоінт list_notes", page=page, search=search)
     result = [n for n in NOTES.values() if search.lower() in n["title"].lower()]
-    return result[page["skip"]:page["skip"] + page["limit"]]
+    return result[page.skip:page.skip + page.limit]
 
 
 @app.get("/done", response_model=list[Note], tags=["notes"], summary="Виконані нотатки")
-def list_done(page: PageDep):
-    """Лише виконані — та сама пагінація без жодного повторення коду."""
+def list_done(page: PageParams):
+    """Лише виконані — та сама модель Pagination без жодного повторення правил."""
     log_step("ендпоінт list_done", page=page)
     result = [n for n in NOTES.values() if n["done"]]
-    return result[page["skip"]:page["skip"] + page["limit"]]
+    return result[page.skip:page.skip + page.limit]
 
 
 @app.get("/notes/{note_id}", response_model=Note, tags=["notes"], summary="Одна нотатка")

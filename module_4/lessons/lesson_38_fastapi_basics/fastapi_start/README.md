@@ -31,10 +31,10 @@
 | 6 | [`step_06_create/`](step_06_create/README.md) | Створити (POST) | тіло JSON, модель `NoteCreate`, 201 | `POST /notes` | [Тіло запиту](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/) |
 | 7 | [`step_07_response_model/`](step_07_response_model/README.md) | Модель відповіді | `response_model`: що сервер обіцяє повернути | ті самі | [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model) |
 | 8 | [`step_08_crud/`](step_08_crud/README.md) | CRUD | `PATCH`, `DELETE`, 204, `find_note` | `PATCH`, `DELETE /notes/{id}` | [`PATCH`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/#patch) |
-| 9 | [`step_09_validation_docs/`](step_09_validation_docs/README.md) | Правила і документація | `Field`, `Query(ge=, le=)`, `summary`, `tags` | `GET /health` | [`Query`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#query-validation), [OpenAPI](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/) |
-| 10 | [`step_10_depends/`](step_10_depends/README.md) | Залежності | `Depends`: спільна пагінація і `get_note_or_404` | `GET /done` | [Залежності: `Depends`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies/) |
+| 9 | [`step_09_validation_docs/`](step_09_validation_docs/README.md) | Правила і документація | `Field`, `Annotated[int, Query(ge=, le=)]`, `summary`, `tags` | `GET /health` | [`Query`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#query-validation), [OpenAPI](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/) |
+| 10 | [`step_10_depends/`](step_10_depends/README.md) | Залежності | залежність `get_note_or_404` (`Depends`) і модель параметрів `Pagination` — чим відрізняються | `GET /done` | [Залежності: `Depends`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies/) |
 | 11 | [`step_11_depends_chain/`](step_11_depends_chain/README.md) | Ланцюжок залежностей | залежність від залежності, `yield`, кеш, підміна в тестах | `GET /events` | [Підзалежності](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies/#sub-dependencies), [`yield`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies/#yield) |
-| 12 | [`step_12_project/`](step_12_project/README.md) | Проєкт з файлів | `main` / `schemas` / `storage` / `dependencies` | ті самі | [Більший застосунок](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routers/) |
+| 12 | [`step_12_project/`](step_12_project/README.md) | Проєкт з файлів | файли + `APIRouter`, сховище `scope="lifespan"`, `-> Note` | ті самі | [Більший застосунок](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routers/), [lifespan](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#lifespan-deps) |
 
 ```text
 step 1      step 2-5           step 6-8               step 9           step 10-11          step 12
@@ -57,7 +57,7 @@ fastapi_start/
 ├── step_09_validation_docs/   Правила і документація
 ├── step_10_depends/           Залежності
 ├── step_11_depends_chain/     Ланцюжок залежностей
-└── step_12_project/           Проєкт з файлів: notes_app/ з чотирьох файлів
+└── step_12_project/           Проєкт з файлів: notes_app/ з роутером
 ```
 
 Звідки FastAPI бере кожен параметр функції — головне правило всієї папки. Ти зустрінеш його в кроках 3, 5, 6 і 10:
@@ -67,11 +67,14 @@ fastapi_start/
 | ім'я є в шляху: `/notes/{note_id}` і `note_id: int` | зі шляху | [3](step_03_path_params/README.md) |
 | простий тип (`int`, `str`, `bool`), у шляху немає | з рядка запиту після `?` | [5](step_05_query_params/README.md) |
 | модель Pydantic: `note: NoteCreate` | з тіла запиту (JSON) | [6](step_06_create/README.md) |
+| `Annotated[Модель, Query()]` | поля моделі — з рядка запиту (модель параметрів) | [10](step_10_depends/README.md) |
 | `Annotated[..., Depends(функція)]` | результат іншої функції — залежності | [10](step_10_depends/README.md) |
 
 Докладно: [Як FastAPI вирішує, звідки взяти параметр](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#where-from).
 
 Як зібрати рядок запиту `?search=…&done=…&limit=…` — покроково, з перевіреними прикладами, у [кроці 5](step_05_query_params/README.md#як-побудувати-рядок-запиту). Як додати до параметра запиту правила через `Query(...)` — у [кроці 9](step_09_validation_docs/README.md#як-будувати-параметр-запиту-з-правилами-query).
+
+Залежності (`Depends`) докладно — від проблеми до типових помилок, і чим залежність відрізняється від моделі параметрів — у [кроці 10](step_10_depends/README.md#залежності-докладно); ланцюжок залежностей, `yield` і підміна в тестах — у [кроці 11](step_11_depends_chain/README.md#ланцюжок-і-yield-докладно); `APIRouter`, сховище на весь час роботи сервера (`scope="lifespan"`) і тип відповіді `-> Note` — у [кроці 12](step_12_project/README.md).
 
 ## Що в папці кожного кроку
 
@@ -86,7 +89,7 @@ step_03_path_params/
     └── test_main.py   тести: перевіряють те, що обіцяє крок
 ```
 
-Крок 12 замість `main.py` має пакет `notes_app/` з чотирьох файлів — див. [його README](step_12_project/README.md).
+Крок 12 замість `main.py` має пакет `notes_app/`: `main.py`, `routers/notes.py`, `schemas.py`, `storage.py`, `dependencies.py` — див. [його README](step_12_project/README.md).
 
 ## Як працювати з кроком
 
@@ -256,7 +259,7 @@ Linux / macOS:
 for d in step_*/; do (cd "$d" && pytest -q); done
 ```
 
-Разом — 20 тестів. **У книзі:** [Тестування FastAPI](https://nikoriakviktor.github.io/news_hub/07_testing/testing_fastapi/), [Основи pytest](https://nikoriakviktor.github.io/news_hub/07_testing/pytest_basics/).
+Разом — 23 тести. **У книзі:** [Тестування FastAPI](https://nikoriakviktor.github.io/news_hub/07_testing/testing_fastapi/), [Основи pytest](https://nikoriakviktor.github.io/news_hub/07_testing/pytest_basics/).
 
 ## Типові помилки
 

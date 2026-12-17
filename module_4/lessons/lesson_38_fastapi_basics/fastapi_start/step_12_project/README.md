@@ -2,21 +2,22 @@
 
 > Частина [`fastapi_start`](../README.md) — FastAPI з нуля за 12 кроків. [← Крок 11](../step_11_depends_chain/README.md) · [Карта кроків](../README.md) · [news_hub →](../../news_hub/README.md)
 
-**Що нового порівняно з [кроком 11](../step_11_depends_chain/README.md):** ті самі ендпоінти, розкладені на файли: `main`, `schemas`, `storage`, `dependencies`.
+**Що нового порівняно з [кроком 11](../step_11_depends_chain/README.md):** ті самі ендпоінти, розкладені на файли; ендпоінти нотаток — в `APIRouter`; сховище — одне на весь час роботи сервера (`scope="lifespan"`); тип відповіді — в анотації функції (`-> Note`).
 
-Порівняй `notes_app/main.py` з `../step_09_validation_docs/main.py`: ендпоінти ті самі, змінилось лише, де лежить код.
+Порівняй `notes_app/routers/notes.py` з `../step_09_validation_docs/main.py`: ендпоінти ті самі, змінилось, де лежить код і як він записаний.
 
 ## Файли
 
 | Файл | Що в ньому |
 |---|---|
-| `notes_app/main.py` | HTTP: `app` і ендпоінти |
-| `notes_app/schemas.py` | моделі: `NoteCreate`, `NoteUpdate`, `Note` |
+| `notes_app/main.py` | застосунок: `app`, `/health`, `include_router` |
+| `notes_app/routers/notes.py` | ендпоінти `/notes` — `APIRouter(prefix="/notes", tags=["notes"])` |
+| `notes_app/schemas.py` | моделі: `NoteCreate`, `NoteUpdate`, `Note`, модель параметрів `Pagination` |
 | `notes_app/storage.py` | зберігання: `NoteStorage` + залежність `get_storage` |
-| `notes_app/dependencies.py` | залежності: `get_note_or_404`, `pagination`, `StorageDep`, `NoteDep`, `PageDep` |
+| `notes_app/dependencies.py` | залежності: `StorageDep` (`scope="lifespan"`), `get_note_or_404`, `NoteDep` |
 | `notes_app/request_log.py` | логи запитів у консоль uvicorn |
 | `requirements.txt`, `pytest.ini` | залежності й налаштування тестів |
-| `tests/test_main.py` | тест усього CRUD з підміненим сховищем |
+| `tests/test_main.py` | тести: CRUD, «сховище створюється один раз», роутер і типи відповіді в `/openapi.json` |
 
 ## Ендпоінти
 
@@ -55,73 +56,164 @@ uvicorn notes_app.main:app --reload
 step_12_project/
 └── notes_app/
     ├── __init__.py
-    ├── main.py           HTTP: app і ендпоінти
-    ├── schemas.py        моделі: NoteCreate, NoteUpdate, Note
+    ├── main.py           застосунок: app, /health, include_router
+    ├── routers/
+    │   ├── __init__.py
+    │   └── notes.py      ендпоінти /notes: APIRouter
+    ├── schemas.py        моделі: NoteCreate, NoteUpdate, Note, Pagination
     ├── storage.py        зберігання: NoteStorage + get_storage
-    ├── dependencies.py   залежності: get_note_or_404, pagination, StorageDep, NoteDep, PageDep
-    └── request_log.py    логи запитів у консоль (той самий, що в fastapi_start)
+    ├── dependencies.py   залежності: StorageDep (lifespan), get_note_or_404, NoteDep
+    └── request_log.py    логи запитів у консоль
 ```
 
 | Файл | Відповідає за | Звідки взявся |
 |---|---|---|
-| `main.py` | HTTP: адреси, методи, статуси, `summary`, `tags` | ендпоінти кроку 9 |
-| `schemas.py` | які дані приходять і йдуть | моделі кроку 9 |
+| `main.py` | збирає застосунок: створює `app`, підключає роутери | `app = FastAPI(...)` кроку 9 |
+| `routers/notes.py` | HTTP: адреси, методи, статуси, `summary` | ендпоінти кроку 9 |
+| `schemas.py` | які дані приходять і йдуть | моделі кроку 9 + `Pagination` кроку 10 |
 | `storage.py` | де і як лежать нотатки: клас `NoteStorage` з методами `list`, `get`, `create`, `update`, `delete` | словник `NOTES` + код з ендпоінтів |
-| `dependencies.py` | що FastAPI викликає перед ендпоінтом | залежності кроків 10–11 |
+| `dependencies.py` | що FastAPI робить перед ендпоінтом | залежності кроків 10–11 |
 
 Хто кого імпортує:
 
 ```mermaid
 flowchart LR
-    main["main.py<br/>ендпоінти"] --> deps["dependencies.py<br/>get_note_or_404, pagination"]
-    main --> schemas["schemas.py<br/>моделі"]
+    main["main.py<br/>app, /health"] --> router["routers/notes.py<br/>ендпоінти /notes"]
+    router --> deps["dependencies.py<br/>StorageDep, NoteDep"]
+    router --> schemas["schemas.py<br/>моделі, Pagination"]
     deps --> storage["storage.py<br/>NoteStorage, get_storage"]
+    storage --> schemas
 ```
 
-Хто від чого залежить під час запиту:
+Звідки що береться під час запиту:
 
-| Ендпоінт | Залежності |
-|---|---|
-| `GET /health` | — |
-| `GET /notes` | `get_storage`, `pagination` |
-| `GET /notes/{id}` | `get_note_or_404` ← `get_storage` |
-| `POST /notes` | `get_storage` + тіло `NoteCreate` |
-| `PATCH /notes/{id}` | `get_note_or_404` ← `get_storage` + тіло `NoteUpdate` |
-| `DELETE /notes/{id}` | `get_note_or_404` ← `get_storage` |
+| Ендпоінт | Залежності | Без залежностей |
+|---|---|---|
+| `GET /health` | — | — |
+| `GET /notes` | `get_storage` | `page: Pagination` (модель параметрів), `search`, `done` |
+| `GET /notes/{id}` | `get_note_or_404` ← `get_storage` | — |
+| `POST /notes` | `get_storage` | тіло `NoteCreate` |
+| `PATCH /notes/{id}` | `get_note_or_404` ← `get_storage` | тіло `NoteUpdate` |
+| `DELETE /notes/{id}` | `get_note_or_404` ← `get_storage` | — |
 
-Ендпоінти стали по одному рядку:
+### 1. `APIRouter`: ендпоінти однієї теми — в одному файлі
 
 ```python
-@app.post("/notes", response_model=Note, status_code=201, tags=["notes"], summary="Створити нотатку")
-def create_note(note: NoteCreate, storage: StorageDep):
-    return storage.create(note.model_dump())
+# routers/notes.py
+router = APIRouter(prefix="/notes", tags=["notes"])
+
+@router.get("")                     # → GET /notes
+def list_notes(...) -> list[Note]: ...
+
+@router.get("/{note_id}")           # → GET /notes/{note_id}
+def get_note(note: NoteDep) -> Note: ...
 ```
 
-Ендпоінти ті самі, що в кроці 9. Змінилось лише, **де** лежить код: кожен файл відповідає за одне. У уроці 39 ми замінимо `get_storage` на функцію з `yield`, яка відкриває сесію бази, — і жоден ендпоінт не зміниться.
+```python
+# main.py
+app = FastAPI(...)
+app.include_router(notes.router)    # усі ендпоінти роутера — у застосунку
+```
 
-**Що спробувати:** пройди в `/docs` увесь CRUD з кроку 8 (`POST` → `GET` → `PATCH` → `DELETE` → `GET` = 404). Результат той самий, що в кроці 9.
+| Що | Де записано | Раніше (крок 9) |
+|---|---|---|
+| спільний початок адреси `/notes` | **один раз** у `APIRouter(prefix="/notes")` | у кожному декораторі |
+| група в `/docs` | **один раз** у `APIRouter(tags=["notes"])` | `tags=["notes"]` у кожному декораторі |
+| спільні залежності (наприклад, перевірка входу) | можна **один раз**: `APIRouter(dependencies=[TokenDep])` | — |
 
-У консолі видно, як запит проходить крізь файли проєкту — `storage.py` → `dependencies.py` → `main.py`:
+Додаси тему «користувачі» — новий файл `routers/users.py` і ще один рядок `app.include_router(users.router)`. `main.py` не росте.
+
+### 2. Сховище на весь час роботи сервера: `scope="lifespan"`
+
+У кроці 11 `get_storage` відкривалась і закривалась на **кожен** запит. Для словника в пам'яті це було лише для показу. Справжнє сховище (пул з'єднань з базою, HTTP-клієнт) створюють **один раз** — під час старту сервера:
+
+```python
+# storage.py
+def get_storage():
+    storage = NoteStorage()          # ① під час старту сервера
+    try:
+        yield storage                # ② той самий об'єкт — для всіх запитів
+    finally:
+        ...                          # ③ під час зупинки сервера
+
+# dependencies.py
+StorageDep = Annotated[NoteStorage, Depends(get_storage, scope="lifespan")]
+```
+
+| `scope` | Коли відкривається | Коли закривається | Де в курсі |
+|---|---|---|---|
+| (за замовчуванням) `"request"` | на кожен запит | після відповіді | крок 11 |
+| `"function"` | на кожен запит | після ендпоінта, до відповіді | крок 11, таблиця |
+| `"lifespan"` | **один раз** під час старту сервера | під час зупинки | цей крок |
+
+У консолі uvicorn це видно (перевірено):
 
 ```text
-──► DELETE /notes/1
-    залежність get_storage                                        storage.py
-    залежність get_note_or_404(note_id=1)                         dependencies.py
-    ендпоінт delete_note(note={'id': 1, 'title': 'Купити молоко', 'done': False})     main.py
-◄── 204 DELETE /notes/1 · 1.7 мс
+INFO:     Waiting for application startup.
+    залежність get_storage: створили сховище (старт сервера)
+INFO:     Application startup complete.
+...
+──► GET /notes?skip=1&limit=1
+    ендпоінт list_notes(page=Pagination(skip=1, limit=1), search='', done=None)
+◄── 200 GET /notes?skip=1&limit=1 · 17.9 мс
+
+──► DELETE /notes/99
+    залежність get_note_or_404(note_id=99)
+◄── 404 DELETE /notes/99 · 3.5 мс
+...
+INFO:     Waiting for application shutdown.
+    залежність get_storage: закрили сховище (зупинка сервера)
 ```
+
+Рядка `get_storage` біля запитів більше немає: сховище вже готове.
+
+**У тестах** застосунок треба запустити так, як його запускає сервер: `with TestClient(app) as c:`. Без `with` lifespan-залежність не створиться. Підміну `app.dependency_overrides[get_storage] = ...` ставлять **до** `with` — тоді під час старту створиться тестове сховище (див. `test_step_12_storage_created_once`).
+
+### 3. Тип відповіді — в анотації функції
+
+Сховище тепер віддає моделі `Note`, а не словники. Тому ендпоінт пише тип відповіді звичайною анотацією Python:
+
+```python
+@router.get("/{note_id}", summary="Одна нотатка")
+def get_note(note: NoteDep) -> Note:          # замість response_model=Note
+    return note
+```
+
+FastAPI за анотацією `-> Note` так само перевіряє, фільтрує, документує (`/docs` → схема `Note`) і серіалізує відповідь. А редактор і перевірка типів тепер знають, що повертає функція.
+
+`response_model=` потрібен, коли функція повертає **не те**, що бачить клієнт: як у [кроці 7](../step_07_response_model/README.md), де функція повертала словник з полем `secret`.
+
+### 4. Пагінація — модель параметрів
+
+`Pagination` з кроку 10 лежить у `schemas.py` поруч з іншими моделями: це модель, а не залежність (див. [крок 10, розділ 7](../step_10_depends/README.md#7-залежність-чи-модель-параметрів)).
+
+```python
+PageParams = Annotated[Pagination, Query()]
+
+def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bool | None = None) -> list[Note]:
+    return storage.list(search=search, done=done, skip=page.skip, limit=page.limit)
+```
+
+**Що спробувати:**
+
+1. Пройди в `/docs` увесь CRUD з кроку 8 (`POST` → `GET` → `PATCH` → `DELETE` → `GET` = 404). Результат той самий, що в кроці 9.
+2. Створи нотатку, потім `GET /notes` — вона там: сховище одне для всіх запитів.
+3. Зупини сервер (`Ctrl+C`) і подивись на останні рядки консолі: «закрили сховище (зупинка сервера)».
+4. `/docs`: усі ендпоінти `/notes` у групі `notes` — з роутера; у відповіді `GET /notes/{note_id}` схема `Note` — з анотації `-> Note`.
 
 Логи підключені так само, як у кроках 1–11, лише модуль лежить усередині пакета: `notes_app/request_log.py`, імпорт `from .request_log import ...`.
 
-Та сама будова — у [`news_hub`](../../news_hub/README.md): `api.py` ↔ `main.py`, `schemas.py` ↔ `schemas.py`, `store.py` ↔ `storage.py`; там залежності `get_store` і `get_scrapers` теж підмінюються в тестах.
+Та сама будова — у [`news_hub`](../../news_hub/README.md): `api.py` ↔ `routers/notes.py`, `schemas.py` ↔ `schemas.py`, `store.py` ↔ `storage.py`; там залежності `get_store` і `get_scrapers` теж підмінюються в тестах.
 
-**Що далі з будовою.** Коли ендпоінтів стає багато, `main.py` теж ділять на файли за темами (`notes.py`, `users.py`) через `APIRouter`.
+У уроці 39 сховище в пам'яті заміниться на базу даних: `get_storage` з `scope="lifespan"` триматиме пул з'єднань, а окрема залежність на кожен запит (як у кроці 11) відкриватиме сесію. Роутер не зміниться.
 
 **У книзі:**
 
 - [Більший застосунок: `APIRouter`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routers/): історія «файл на тисячу рядків» і як його розділити
 - [Лаба 8. APIRouter](https://nikoriakviktor.github.io/news_hub/labs/lab_08_api_routers/): практика
 - [Архітектура News Hub](https://nikoriakviktor.github.io/news_hub/deep_dive/architecture/): та сама будова на більшому проєкті
+- [Lifespan-залежності: `Depends(scope="lifespan")`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#lifespan-deps)
+- [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model): анотація `-> Модель` і `response_model`
 
 ## Тести
 

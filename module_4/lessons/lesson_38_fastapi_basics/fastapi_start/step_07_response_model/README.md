@@ -69,6 +69,21 @@ def get_note(note_id: int):
 
 **Навіщо:** у справжньому проєкті так ховають хеш пароля, внутрішні поля бази тощо.
 
+**`response_model=` чи анотація `-> Note`.** Тут функція повертає **словник з зайвим полем**, а клієнт має бачити модель `Note` — тому `response_model=Note`. Коли функція повертає саму модель (`Note(...)`), тип відповіді пишуть звичайною анотацією Python:
+
+```python
+@app.get("/notes/{note_id}")
+def get_note(note_id: int) -> Note:      # FastAPI бере тип відповіді з анотації
+    return Note(id=1, title="Купити молоко", done=False)
+```
+
+| Функція повертає | Як записати |
+|---|---|
+| ту саму модель, яку бачить клієнт | `def f(...) -> Note:` |
+| щось інше (словник, внутрішню модель із секретами) | `response_model=Note` у декораторі |
+
+Так зроблено в [кроці 12](../step_12_project/README.md): там сховище віддає моделі `Note`, і ендпоінти пишуть `-> Note`.
+
 **У книзі:**
 
 - [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model): історія [«зайве поле у відповіді»](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#story) і [що буде, коли функція повернула не те](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-validation)

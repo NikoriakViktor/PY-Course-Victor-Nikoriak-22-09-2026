@@ -2,7 +2,8 @@
 
 Що нового (порівняно з кроком 8):
     - `Field(min_length=1, max_length=100)` — правила для полів моделі (урок 37);
-    - `Query(ge=1, le=100)` — правила для параметрів запиту: limit=0 → 422;
+    - `Annotated[int, Query(ge=1, le=100)] = 10` — правила для параметрів запиту: limit=0 → 422;
+      тип і правила — в Annotated, значення за замовчуванням — після `=`, як звичайно в Python;
     - `summary=` і `tags=` — короткий заголовок і група ендпоінта в /docs;
     - `description=` у FastAPI(...) — опис усього API вгорі /docs.
 
@@ -14,6 +15,8 @@
     GET /notes?limit=0                 → 422: Input should be greater than or equal to 1
     http://127.0.0.1:8000/docs         → ендпоінти згруповані: notes, system
 """
+from typing import Annotated
+
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
@@ -69,9 +72,9 @@ def health():
 
 @app.get("/notes", response_model=list[Note], tags=["notes"], summary="Список нотаток")
 def list_notes(
-    search: str = Query("", description="шукати текст у назві"),
-    done: bool | None = Query(None, description="true — виконані, false — невиконані"),
-    limit: int = Query(10, ge=1, le=100, description="скільки нотаток віддати (1–100)"),
+    search: Annotated[str, Query(max_length=50, description="шукати текст у назві")] = "",
+    done: Annotated[bool | None, Query(description="true — виконані, false — невиконані")] = None,
+    limit: Annotated[int, Query(ge=1, le=100, description="скільки нотаток віддати (1–100)")] = 10,
 ):
     """Нотатки з пошуком, фільтром і обмеженням кількості."""
     log_step("ендпоінт list_notes", search=search, done=done, limit=limit)

@@ -1,7 +1,11 @@
-"""Моделі запитів і відповідей: яким має бути вхід і що отримає клієнт.
+"""Моделі: яким має бути вхід, що отримає клієнт і як виглядає сторінка списку.
 
-Той самий код, що в кроці 9, — лише винесений в окремий файл.
+Моделі NoteCreate, NoteUpdate, Note — ті самі, що в кроці 9.
+Pagination — модель параметрів рядка запиту з кроку 10.
 """
+from typing import Annotated
+
+from fastapi import Query
 from pydantic import BaseModel, Field
 
 
@@ -22,3 +26,13 @@ class Note(BaseModel):
     id: int = Field(description="номер нотатки, дає сервер", examples=[1])
     title: str = Field(description="текст нотатки", examples=["Купити молоко"])
     done: bool = Field(description="чи виконано", examples=[False])
+
+
+class Pagination(BaseModel):
+    """Сторінка списку: ?skip=&limit=. Лише збирає параметри — тому модель, а не залежність."""
+    skip: int = Field(0, ge=0, description="скільки нотаток пропустити")
+    limit: int = Field(10, ge=1, le=100, description="скільки нотаток віддати (1–100)")
+
+
+# Query(): поля моделі беруться з рядка запиту, а не з тіла
+PageParams = Annotated[Pagination, Query()]

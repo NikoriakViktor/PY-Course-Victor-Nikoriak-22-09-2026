@@ -1,4 +1,4 @@
-fastapi>=0.115
+fastapi>=0.167        # Depends(scope="lifespan"), dependencies=[Псевдонім]
 uvicorn[standard]>=0.30
 httpx2>=2.0            # TestClient у Starlette 1.x (старіші версії беруть httpx)
 pytest>=8
