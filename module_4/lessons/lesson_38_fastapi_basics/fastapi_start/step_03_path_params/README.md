@@ -99,6 +99,16 @@ def get_note(note_id: int):        # "2" з адреси → число 2
 
 - Окрім типу, можна задати межі: `note_id: Annotated[int, Path(ge=1)]` — id від 1. [Більше або дорівнює](https://fastapi.tiangolo.com/uk/tutorial/path-params-numeric-validations/#number-validations-greater-than-or-equal): `ge` (≥), `gt` (>), `le` (≤), `lt` (<). Цього в кроці немає — спробуй додати сам.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [5. перетворення](../PYDANTIC.md#5-перетворення-що-pydantic-приймає-а-що--ні), [8. як читати помилки](../PYDANTIC.md#8-помилки-перевірки-як-їх-читати).
+
+- [Перетворення даних](https://docs.pydantic.dev/latest/concepts/models/#data-conversion): Pydantic перетворює текст `"2"` з адреси на число `2` — саме тому `note_id: int` працює.
+- [Таблиця перетворень](https://docs.pydantic.dev/latest/concepts/conversion_table/): що в що Pydantic вміє перетворити (наприклад, `"2"` → `int` так, `"abc"` → ні).
+- [Помилки перевірки](https://docs.pydantic.dev/latest/errors/validation_errors/): кожен `type` у відповіді `422` описаний тут. `/notes/abc` → [`int_parsing`](https://docs.pydantic.dev/latest/errors/validation_errors/#int_parsing).
+
 ## Тести
 
 З папки цього кроку:

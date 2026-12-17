@@ -178,6 +178,17 @@ limit: Annotated[int, Query(ge=1, le=100, description="скільки нотат
 
 - [Метадані API](https://fastapi.tiangolo.com/uk/tutorial/metadata/#metadata-for-api): `FastAPI(title=..., description=..., version=...)` — шапка `/docs`. [Метадані тегів](https://fastapi.tiangolo.com/uk/tutorial/metadata/#metadata-for-tags): опис кожної групи. [URL документації](https://fastapi.tiangolo.com/uk/tutorial/metadata/#docs-urls): `/docs` і `/redoc` можна перенести або вимкнути.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [7. правила `Field`](../PYDANTIC.md#7-правила-полів-field), [10. валідатори](../PYDANTIC.md#10-власні-перевірки-валідатори), [8. як читати помилки](../PYDANTIC.md#8-помилки-перевірки-як-їх-читати).
+
+- [Обмеження полів](https://docs.pydantic.dev/latest/concepts/fields/#field-constraints): `Field(min_length=1, max_length=100)`, `ge`, `le` — повний список правил. Ті самі слова працюють у `Query(...)`.
+- [Шаблон Annotated](https://docs.pydantic.dev/latest/concepts/fields/#the-annotated-pattern): `title: Annotated[str, Field(min_length=1)]` — той самий запис, що в FastAPI.
+- Помилки правил: [`string_too_short`](https://docs.pydantic.dev/latest/errors/validation_errors/#string_too_short), [`string_too_long`](https://docs.pydantic.dev/latest/errors/validation_errors/#string_too_long), [`greater_than_equal`](https://docs.pydantic.dev/latest/errors/validation_errors/#greater_than_equal), [`less_than_equal`](https://docs.pydantic.dev/latest/errors/validation_errors/#less_than_equal).
+- [Валідатори](https://docs.pydantic.dev/latest/concepts/validators/#field-validators): власна перевірка поля функцією (`@field_validator`) — коли правил `Field` мало. У кроці не потрібно.
+
 ## Тести
 
 З папки цього кроку:

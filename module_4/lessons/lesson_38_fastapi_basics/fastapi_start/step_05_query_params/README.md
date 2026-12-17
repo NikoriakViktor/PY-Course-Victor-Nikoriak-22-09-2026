@@ -232,6 +232,15 @@ curl.exe "http://127.0.0.1:8000/notes?done=false&limit=1"
 
 - Коли параметрів запиту багато і вони однакові в кількох ендпоінтах, їх збирають в одну модель Pydantic. Так зробимо в кроці 10 з `skip` і `limit`.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [5. перетворення](../PYDANTIC.md#5-перетворення-що-pydantic-приймає-а-що--ні), [8. як читати помилки](../PYDANTIC.md#8-помилки-перевірки-як-їх-читати).
+
+- [Таблиця перетворень](https://docs.pydantic.dev/latest/concepts/conversion_table/): чому для `bool` підходять `true`, `1`, `yes`, `on` — це правила Pydantic.
+- Помилки з рядка запиту: `?done=maybe` → [`bool_parsing`](https://docs.pydantic.dev/latest/errors/validation_errors/#bool_parsing), `?limit=abc` → [`int_parsing`](https://docs.pydantic.dev/latest/errors/validation_errors/#int_parsing).
+
 ## Тести
 
 З папки цього кроку:

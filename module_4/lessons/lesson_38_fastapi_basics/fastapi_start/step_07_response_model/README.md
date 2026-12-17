@@ -103,6 +103,15 @@ def get_note(note_id: int) -> Note:      # FastAPI бере тип відпов�
 - [Подивитися в документації](https://fastapi.tiangolo.com/uk/tutorial/response-model/#see-it-in-the-docs): схема відповіді — у `/docs`, розділ **Schemas**.
 - [response_model_exclude_unset](https://fastapi.tiangolo.com/uk/tutorial/response-model/#use-the-response-model-exclude-unset-parameter): не віддавати поля, яких не задавали. Знадобиться рідко.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [11. модель → словник / JSON](../PYDANTIC.md#11-модель--словник--json), [14. кілька моделей і наслідування](../PYDANTIC.md#14-кілька-моделей-для-однієї-сутності-наслідування), [9. зайві поля](../PYDANTIC.md#9-зайві-поля-ігнорувати-заборонити-дозволити).
+
+- [Серіалізація](https://docs.pydantic.dev/latest/concepts/serialization/#serializing-data): як модель перетворюється на словник чи JSON (`model_dump()`, `model_dump_json()`). Саме це FastAPI робить з відповіддю.
+- [Зайві дані](https://docs.pydantic.dev/latest/concepts/models/#extra-data): коли зі словника з полем `secret` будується модель `Note`, поле `secret` відкидається — так працює фільтрація відповіді.
+
 ## Тести
 
 З папки цього кроку:

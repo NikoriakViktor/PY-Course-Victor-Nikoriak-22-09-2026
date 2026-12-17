@@ -245,6 +245,15 @@ def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bo
 - [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient): викликає застосунок без сервера. [Розділення тестів](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests): тести — в окремому файлі, застосунок імпортують (`from notes_app.main import app`).
 - Lifespan-залежності створюються лише коли застосунок «запущено»: `with TestClient(app) as client:`.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [14. кілька моделей і наслідування](../PYDANTIC.md#14-кілька-моделей-для-однієї-сутності-наслідування), [13. копія і `PATCH`](../PYDANTIC.md#13-копія-і-часткове-оновлення-patch), [12. словник / об'єкт → модель](../PYDANTIC.md#12-словник--json--обєкт--модель), [11. модель → словник / JSON](../PYDANTIC.md#11-модель--словник--json).
+
+- [Моделі](https://docs.pydantic.dev/latest/concepts/models/) — `schemas.py`; [копія з оновленням](https://docs.pydantic.dev/latest/concepts/models/#model-copy) — `NoteStorage.update`; [exclude_unset](https://docs.pydantic.dev/latest/concepts/serialization/#as-parameters-to-the-serialization-methods) — `PATCH`.
+- [Серіалізація](https://docs.pydantic.dev/latest/concepts/serialization/#serializing-data): сховище віддає моделі `Note`, а в JSON їх перетворює Pydantic за анотацією `-> Note`.
+
 ## Тести
 
 З папки цього кроку:

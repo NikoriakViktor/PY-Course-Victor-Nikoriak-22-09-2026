@@ -120,6 +120,18 @@ def create_note(note: NoteCreate):            # модель → з тіла
 
 - `@app.post(..., status_code=201)` — успішне створення відповідає `201 Created`, а не `200`. Статус видно і в `/docs`.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [2. перша модель](../PYDANTIC.md#2-перша-модель), [3. обов'язкові й необов'язкові поля](../PYDANTIC.md#3-обовязкові-й-необовязкові-поля--усі-варіанти), [4. типи полів](../PYDANTIC.md#4-типи-полів--найчастіші), [6. вкладені моделі](../PYDANTIC.md#6-вкладені-моделі-і-списки-моделей), [8. як читати помилки](../PYDANTIC.md#8-помилки-перевірки-як-їх-читати), [17. як це у FastAPI](../PYDANTIC.md#17-як-усе-це-виглядає-у-fastapi), [19. типові помилки](../PYDANTIC.md#19-типові-помилки).
+
+- [Моделі](https://docs.pydantic.dev/latest/concepts/models/): клас від `BaseModel` з полями-анотаціями. [Як користуватися моделлю](https://docs.pydantic.dev/latest/concepts/models/#basic-model-usage): створити, читати поля через крапку.
+- [Методи моделі](https://docs.pydantic.dev/latest/concepts/models/#model-methods-and-properties): `model_dump()` — у словник, `model_validate()` — зі словника з перевіркою, `model_copy()` — копія.
+- [Значення за замовчуванням](https://docs.pydantic.dev/latest/concepts/fields/#default-values): поле без значення — обов'язкове, зі значенням — ні.
+- [Зайві дані](https://docs.pydantic.dev/latest/concepts/models/#extra-data): поле, якого немає в моделі (`{"title": "a", "color": "red"}`), за замовчуванням просто відкидається.
+- [Помилки перевірки](https://docs.pydantic.dev/latest/errors/validation_errors/): немає `title` → [`missing`](https://docs.pydantic.dev/latest/errors/validation_errors/#missing).
+
 ## Тести
 
 З папки цього кроку:

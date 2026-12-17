@@ -102,6 +102,15 @@ note.update(changes.model_dump(exclude_unset=True))   # {"done": true} → зм�
 
 - `204 No Content` — успіх без тіла відповіді. Підходить для `DELETE`.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [13. копія і `PATCH`](../PYDANTIC.md#13-копія-і-часткове-оновлення-patch), [11. модель → словник / JSON](../PYDANTIC.md#11-модель--словник--json).
+
+- [Включення і виключення полів](https://docs.pydantic.dev/latest/concepts/serialization/#as-parameters-to-the-serialization-methods): `model_dump(exclude_unset=True)` — лише ті поля, які справді передали. Основа `PATCH`.
+- [Копія моделі](https://docs.pydantic.dev/latest/concepts/models/#model-copy): `note.model_copy(update={...})` — нова модель зі зміненими полями.
+
 ## Тести
 
 З папки цього кроку:

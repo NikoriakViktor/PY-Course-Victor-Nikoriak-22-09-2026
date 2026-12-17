@@ -17,6 +17,7 @@
 - [Тести](#тести)
 - [Типові помилки](#типові-помилки)
 - [Офіційна документація FastAPI](#офіційна-документація-fastapi)
+- [Pydantic докладно (довідник)](PYDANTIC.md)
 - [Книга: усі посилання](#книга-усі-посилання)
 - [Далі](#далі)
 
@@ -47,6 +48,7 @@ GET /   →   читати дані   →   створити, змінити,  �
 ```text
 fastapi_start/
 ├── README.md                  ← ти тут: карта
+├── PYDANTIC.md                Довідник «Pydantic докладно»: усі найчастіші варіанти з прикладами
 ├── step_01_hello/             Привіт, FastAPI
 ├── step_02_more_endpoints/    Кілька ендпоінтів
 ├── step_03_path_params/       Параметр шляху
@@ -299,6 +301,47 @@ for d in step_*/; do (cd "$d" && pytest -q); done
 | [10](step_10_depends/README.md#документація-fastapi-простими-словами) | [Залежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/), [Моделі параметрів запиту](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/), [Залежності в декораторах](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/) |
 | [11](step_11_depends_chain/README.md#документація-fastapi-простими-словами) | [Підзалежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/sub-dependencies/), [Залежності з yield](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/), [Тестування залежностей](https://fastapi.tiangolo.com/uk/advanced/testing-dependencies/) |
 | [12](step_12_project/README.md#документація-fastapi-простими-словами) | [Більші застосунки](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/), [Залежності тривалості життя](https://fastapi.tiangolo.com/uk/advanced/lifespan/), [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) |
+
+### Довідник «Pydantic докладно»
+
+**[PYDANTIC.md](PYDANTIC.md)** — усе про моделі, що трапляється найчастіше: поля, типи, перетворення, `Field`, помилки, валідатори, `model_dump`, `PATCH`, кілька моделей, псевдоніми, старий Pydantic 1 і типові помилки. Кожен приклад запущено, під ним — справжній вивід.
+
+| Розділ |
+|---|
+| [1. де Pydantic у FastAPI](PYDANTIC.md#1-де-pydantic-у-fastapi) |
+| [2. перша модель](PYDANTIC.md#2-перша-модель) |
+| [3. обов'язкові й необов'язкові поля](PYDANTIC.md#3-обовязкові-й-необовязкові-поля--усі-варіанти) |
+| [4. типи полів](PYDANTIC.md#4-типи-полів--найчастіші) |
+| [5. перетворення](PYDANTIC.md#5-перетворення-що-pydantic-приймає-а-що--ні) |
+| [6. вкладені моделі](PYDANTIC.md#6-вкладені-моделі-і-списки-моделей) |
+| [7. правила `Field`](PYDANTIC.md#7-правила-полів-field) |
+| [8. як читати помилки](PYDANTIC.md#8-помилки-перевірки-як-їх-читати) |
+| [9. зайві поля](PYDANTIC.md#9-зайві-поля-ігнорувати-заборонити-дозволити) |
+| [10. валідатори](PYDANTIC.md#10-власні-перевірки-валідатори) |
+| [11. модель → словник / JSON](PYDANTIC.md#11-модель--словник--json) |
+| [12. словник / об'єкт → модель](PYDANTIC.md#12-словник--json--обєкт--модель) |
+| [13. копія і `PATCH`](PYDANTIC.md#13-копія-і-часткове-оновлення-patch) |
+| [14. кілька моделей і наслідування](PYDANTIC.md#14-кілька-моделей-для-однієї-сутності-наслідування) |
+| [15. псевдоніми](PYDANTIC.md#15-псевдоніми-camelcase-у-json-snake_case-у-python) |
+| [16. обчислювані поля](PYDANTIC.md#16-обчислювані-поля-і-незмінні-моделі) |
+| [17. як це у FastAPI](PYDANTIC.md#17-як-усе-це-виглядає-у-fastapi) |
+| [18. старий Pydantic v1](PYDANTIC.md#18-старий-pydantic-v1-у-чужому-коді) |
+| [19. типові помилки](PYDANTIC.md#19-типові-помилки) |
+
+Дані перевіряє не FastAPI, а бібліотека **Pydantic**. Її офіційна документація — [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). У README кроків, де вона потрібна, є підрозділ **«Pydantic: офіційна документація»**:
+
+| Крок | Що з Pydantic |
+|---|---|
+| [3](step_03_path_params/README.md#pydantic-офіційна-документація) | перетворення даних, помилки `422` |
+| [5](step_05_query_params/README.md#pydantic-офіційна-документація) | таблиця перетворень (`bool`) |
+| [6](step_06_create/README.md#pydantic-офіційна-документація) | моделі, `model_dump`, значення за замовчуванням |
+| [7](step_07_response_model/README.md#pydantic-офіційна-документація) | серіалізація, зайві поля |
+| [8](step_08_crud/README.md#pydantic-офіційна-документація) | `exclude_unset`, `model_copy` |
+| [9](step_09_validation_docs/README.md#pydantic-офіційна-документація) | `Field`: обмеження полів, тексти помилок |
+| [10](step_10_depends/README.md#pydantic-офіційна-документація) | налаштування моделі (`extra="forbid"`) |
+| [12](step_12_project/README.md#pydantic-офіційна-документація) | моделі й серіалізація в проєкті |
+
+Корисна сторінка на весь урок — [список помилок перевірки](https://docs.pydantic.dev/latest/errors/validation_errors/): кожен `type` з відповіді `422` (`missing`, `int_parsing`, `string_too_long`…) пояснений там.
 
 Як читати офіційну документацію разом із цією папкою:
 

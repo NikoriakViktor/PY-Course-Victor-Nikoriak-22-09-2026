@@ -414,6 +414,15 @@ def count(repo: RepoDep):
 
 - [Що робить об'єкт залежністю](https://fastapi.tiangolo.com/uk/tutorial/dependencies/classes-as-dependencies/#what-makes-a-dependency): усе, що можна викликати (функція, клас). Ми в README радимо функцію, яка створює об'єкт: так видно, звідки беруться аргументи.
 
+### Pydantic: офіційна документація
+
+FastAPI сам не перевіряє дані — це робить бібліотека **Pydantic**: [docs.pydantic.dev](https://docs.pydantic.dev/latest/) (лише англійською). Що з неї потрібно в цьому кроці:
+
+**Докладно, з прикладами і всіма найчастішими варіантами — довідник [Pydantic докладно](../PYDANTIC.md):** [9. зайві поля](../PYDANTIC.md#9-зайві-поля-ігнорувати-заборонити-дозволити), [7. правила `Field`](../PYDANTIC.md#7-правила-полів-field).
+
+- `Pagination` — звичайна модель: [обмеження полів](https://docs.pydantic.dev/latest/concepts/fields/#field-constraints) `ge`/`le` перевіряє Pydantic.
+- [Налаштування моделі](https://docs.pydantic.dev/latest/concepts/config/#configuration-on-pydantic-models): `model_config = {"extra": "forbid"}` — заборонити невідомі поля; помилка буде [`extra_forbidden`](https://docs.pydantic.dev/latest/errors/validation_errors/#extra_forbidden).
+
 ## Тести
 
 З папки цього кроку:
