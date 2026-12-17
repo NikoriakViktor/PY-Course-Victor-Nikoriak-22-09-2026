@@ -47,7 +47,7 @@
 |---|---|
 | DRF і FastAPI на одній задачі | [FastAPI і Django REST Framework](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/fastapi_vs_drf/) (книга FastAPI) |
 | Таблиця відповідностей Django → FastAPI | [Від Django до FastAPI: серіалізатори](https://nikoriakviktor.github.io/news_hub/reference/django_to_fastapi/#serializers) |
-| Маршрути, параметри, 422 | [Маршрути, параметри і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routes_and_validation/) |
+| Маршрути, параметри, 422 | [Параметри шляху і запиту](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/), [Тіло запиту і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/) |
 | Звідки береться `/docs` | [OpenAPI: опис API з коду](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/) |
 | DRF: серіалізатори, ViewSet, роутер | [REST API на DRF](https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/drf_rest_api_full/) і крок [10. REST API](https://nikoriakviktor.github.io/notes_chat_app/tutorials/10_rest_api/) книги Django |
 

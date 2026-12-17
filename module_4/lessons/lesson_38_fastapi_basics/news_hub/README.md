@@ -375,7 +375,7 @@ FastAPI збирає з цього всього `/openapi.json`, а з ньог�
 
 Теорія — [Частина III. Ядро FastAPI](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/):
 
-- [Маршрути і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routes_and_validation/)
+- [Параметри шляху і запиту](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/), [Тіло запиту і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/)
 - [Залежності і `lifespan`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies/)
 - [OpenAPI](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/)
 

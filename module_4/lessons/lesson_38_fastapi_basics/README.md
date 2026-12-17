@@ -40,7 +40,7 @@
 | Тема | Де читати (книга FastAPI News Hub) |
 |---|---|
 | DRF і FastAPI на одній задачі | [FastAPI і Django REST Framework](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/fastapi_vs_drf/) |
-| Маршрути, параметри, 422 | [Маршрути, параметри і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routes_and_validation/) |
+| Маршрути, параметри, 422 | [Параметри шляху і запиту](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/), [Тіло запиту і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/) |
 | `/docs` і Postman | [OpenAPI: опис API з коду](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/), [OpenAPI і Postman](https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/openapi_and_postman/) |
 | Перший застосунок `news_hub` | [Застосунок FastAPI](https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/fastapi_app/) |
 

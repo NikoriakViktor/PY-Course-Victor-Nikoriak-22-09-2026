@@ -87,7 +87,7 @@
 | `/api/v1/` і перехід v1 → v2 | [Версіонування API](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/versioning/), [Кейс: API v1 → v2](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/legacy_case/) |
 | REST, RPC, GraphQL, gRPC, WebSocket, SSE, webhook | [Які бувають API](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/api_styles/) |
 | API, клієнт і карта погоди | [Архітектура: API, клієнт і карта](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/meteo_architecture/) |
-| Перший FastAPI-застосунок | [Що таке FastAPI](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/what_is_fastapi/), [Маршрути, параметри і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/routes_and_validation/) |
+| Перший FastAPI-застосунок | [Що таке FastAPI](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/what_is_fastapi/), [Параметри шляху і запиту](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/), [Тіло запиту і валідація](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/request_body/) |
 | `/docs`: `summary`, `description`, `responses` | [OpenAPI: опис API з коду](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/) |
 | Крок 0 маршруту книги: перший API | [Перший застосунок](https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/first_app/) |
 
