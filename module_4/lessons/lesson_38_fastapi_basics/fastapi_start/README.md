@@ -16,6 +16,7 @@
 - [Логи запитів: що бачить сервер](#логи-запитів-що-бачить-сервер)
 - [Тести](#тести)
 - [Типові помилки](#типові-помилки)
+- [Офіційна документація FastAPI](#офіційна-документація-fastapi)
 - [Книга: усі посилання](#книга-усі-посилання)
 - [Далі](#далі)
 
@@ -235,7 +236,7 @@ def get_note(note_id: int):
     ...
 ```
 
-`log_requests` — це middleware: функція, яку FastAPI викликає для кожного запиту до ендпоінта і після нього. Докладно — [Middleware](https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/middleware/) у книзі. Сторінки `/docs`, `/redoc` і `/openapi.json` не логуються, щоб не заважали.
+`log_requests` — це middleware: функція, яку FastAPI викликає для кожного запиту до ендпоінта і після нього. Докладно — [Middleware](https://nikoriakviktor.github.io/news_hub/06_middleware_cache_jobs/middleware/) у книзі та [Middleware](https://fastapi.tiangolo.com/uk/tutorial/middleware/) в офіційній документації ([до і після відповіді](https://fastapi.tiangolo.com/uk/tutorial/middleware/#before-and-after-the-response)). Сторінки `/docs`, `/redoc` і `/openapi.json` не логуються, щоб не заважали.
 
 ## Тести
 
@@ -277,6 +278,33 @@ for d in step_*/; do (cd "$d" && pytest -q); done
 | У консолі немає рядків `──►` / `◄──` | дивишся не в той термінал або відкриваєш лише `/docs` (його не логуємо) | лог друкує термінал, де запущено `uvicorn`; надішли запит через **Try it out** |
 
 Більше — [Типові помилки](https://nikoriakviktor.github.io/news_hub/reference/troubleshooting/) у довіднику книги.
+
+## Офіційна документація FastAPI
+
+Офіційна документація FastAPI — [fastapi.tiangolo.com/uk](https://fastapi.tiangolo.com/uk/) — є українською. Головна частина для початківця — [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/): кроки цієї папки йдуть у тому самому порядку.
+
+У README кожного кроку є розділ **«Документація FastAPI простими словами»**: що сказано на потрібних сторінках, коротко, з посиланнями просто на потрібний розділ. Зведено:
+
+| Крок | Сторінки офіційної документації |
+|---|---|
+| [1](step_01_hello/README.md#документація-fastapi-простими-словами) | [Перші кроки](https://fastapi.tiangolo.com/uk/tutorial/first-steps/), [Вступ до типів Python](https://fastapi.tiangolo.com/uk/python-types/) |
+| [2](step_02_more_endpoints/README.md#документація-fastapi-простими-словами) | [Перші кроки: операція шляху](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-3-create-a-path-operation), [Метадані](https://fastapi.tiangolo.com/uk/tutorial/metadata/) |
+| [3](step_03_path_params/README.md#документація-fastapi-простими-словами) | [Параметри шляху](https://fastapi.tiangolo.com/uk/tutorial/path-params/), [Валідація числових даних](https://fastapi.tiangolo.com/uk/tutorial/path-params-numeric-validations/) |
+| [4](step_04_not_found/README.md#документація-fastapi-простими-словами) | [Обробка помилок](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/), [Код статусу](https://fastapi.tiangolo.com/uk/tutorial/response-status-code/) |
+| [5](step_05_query_params/README.md#документація-fastapi-простими-словами) | [Параметри запиту](https://fastapi.tiangolo.com/uk/tutorial/query-params/) |
+| [6](step_06_create/README.md#документація-fastapi-простими-словами) | [Тіло запиту](https://fastapi.tiangolo.com/uk/tutorial/body/), [Код статусу](https://fastapi.tiangolo.com/uk/tutorial/response-status-code/) |
+| [7](step_07_response_model/README.md#документація-fastapi-простими-словами) | [Модель відповіді](https://fastapi.tiangolo.com/uk/tutorial/response-model/) |
+| [8](step_08_crud/README.md#документація-fastapi-простими-словами) | [Тіло — оновлення](https://fastapi.tiangolo.com/uk/tutorial/body-updates/) |
+| [9](step_09_validation_docs/README.md#документація-fastapi-простими-словами) | [Валідація рядків і Query](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/), [Тіло — поля](https://fastapi.tiangolo.com/uk/tutorial/body-fields/), [Налаштування операції шляху](https://fastapi.tiangolo.com/uk/tutorial/path-operation-configuration/), [Метадані](https://fastapi.tiangolo.com/uk/tutorial/metadata/) |
+| [10](step_10_depends/README.md#документація-fastapi-простими-словами) | [Залежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/), [Моделі параметрів запиту](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/), [Залежності в декораторах](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/) |
+| [11](step_11_depends_chain/README.md#документація-fastapi-простими-словами) | [Підзалежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/sub-dependencies/), [Залежності з yield](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/), [Тестування залежностей](https://fastapi.tiangolo.com/uk/advanced/testing-dependencies/) |
+| [12](step_12_project/README.md#документація-fastapi-простими-словами) | [Більші застосунки](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/), [Залежності тривалості життя](https://fastapi.tiangolo.com/uk/advanced/lifespan/), [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) |
+
+Як читати офіційну документацію разом із цією папкою:
+
+- спершу запусти крок і подивись у консоль — потім читай сторінку: приклади там короткі, а в нас ті самі ідеї на нотатках;
+- в офіційних прикладах запуск — `fastapi dev` ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)), у нас — `uvicorn main:app --reload`: це те саме;
+- англійська версія — та сама адреса без `/uk`, або перемикач мови вгорі сторінки.
 
 ## Книга: усі посилання
 

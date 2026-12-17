@@ -95,6 +95,31 @@ def create_note(note: NoteCreate):            # модель → з тіла
 - [Моделі Pydantic 2](https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/pydantic_models/)
 - [Коди успіху: 201 і 204](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#status-codes)
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Тіло запиту](https://fastapi.tiangolo.com/uk/tutorial/body/)
+
+- Тіло — дані, які клієнт надсилає в запиті (зазвичай JSON). Для `POST` — нормально, для `GET` — ні.
+- [Створи модель даних](https://fastapi.tiangolo.com/uk/tutorial/body/#create-your-data-model): клас від `BaseModel`. Поле без значення за замовчуванням — обов'язкове (`title: str`), зі значенням — ні (`done: bool = False`).
+- [Оголоси її як параметр](https://fastapi.tiangolo.com/uk/tutorial/body/#declare-it-as-a-parameter): `note: NoteCreate` — і FastAPI знає, що це тіло.
+- [Що FastAPI робить сам](https://fastapi.tiangolo.com/uk/tutorial/body/#results): читає JSON → перетворює типи → перевіряє (помилка → `422` з поясненням) → дає функції готовий об'єкт → додає схему в `/docs`.
+- [Використання моделі](https://fastapi.tiangolo.com/uk/tutorial/body/#use-the-model): у функції доступ до полів через крапку (`note.title`), `note.model_dump()` — словник.
+- [Тіло + шлях + запит](https://fastapi.tiangolo.com/uk/tutorial/body/#request-body-path-query-parameters) — правило, звідки береться параметр:
+
+| Параметр | Звідки |
+|---|---|
+| ім'я є в шляху | шлях |
+| простий тип (`int`, `str`, `bool`…) | рядок запиту |
+| модель Pydantic | тіло |
+
+### [Код статусу відповіді](https://fastapi.tiangolo.com/uk/tutorial/response-status-code/)
+
+- `@app.post(..., status_code=201)` — успішне створення відповідає `201 Created`, а не `200`. Статус видно і в `/docs`.
+
 ## Тести
 
 З папки цього кроку:
@@ -104,6 +129,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

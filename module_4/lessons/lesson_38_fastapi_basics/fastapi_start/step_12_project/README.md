@@ -215,6 +215,36 @@ def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bo
 - [Lifespan-залежності: `Depends(scope="lifespan")`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#lifespan-deps)
 - [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model): анотація `-> Модель` і `response_model`
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Більші застосунки — кілька файлів](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/)
+
+- [Приклад структури файлів](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#an-example-file-structure): пакет (папка з `__init__.py`), у ньому `main.py`, `dependencies.py`, папка `routers/`. Наш `notes_app` побудований так само.
+- [APIRouter](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#apirouter) — «міні-`FastAPI`» для однієї теми: [операції шляху з APIRouter](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#path-operations-with-apirouter) пишуться так само, лише `@router.get` замість `@app.get`.
+- [prefix, tags, dependencies](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#add-some-custom-tags-responses-and-dependencies) записують **один раз** у `APIRouter(...)` — вони діють на всі його ендпоінти.
+- [Як працює імпорт](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#how-the-importing-works): `from .schemas import ...` — з того самого пакета, `from ..dependencies import ...` — з батьківського. Тому запускаємо `uvicorn notes_app.main:app` з папки над пакетом.
+- [Підключи роутери](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#include-the-apirouters-for-users-and-items): `app.include_router(notes.router)` у `main.py`.
+- [Перевір документацію](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#check-the-automatic-api-docs): у `/docs` ендпоінти з усіх роутерів, згруповані за `tags`.
+
+### [Залежності тривалості життя](https://fastapi.tiangolo.com/uk/advanced/lifespan/)
+
+- [Спільний клієнт для всіх запитів](https://fastapi.tiangolo.com/uk/advanced/lifespan/#share-an-http-client-across-requests): ресурс, який дорого створювати (HTTP-клієнт, пул з'єднань з базою), створюють **один раз** — `Depends(..., scope="lifespan")`: код до `yield` — під час старту сервера, після — під час зупинки. Так зроблено `get_storage`.
+- [Залежність для всього застосунку](https://fastapi.tiangolo.com/uk/advanced/lifespan/#run-a-dependency-for-the-whole-application): `FastAPI(dependencies=[Depends(init, scope="lifespan")])` — щось виконати під час старту, навіть якщо ніхто не просить результат.
+- Про `scope` докладно — [Залежності з yield і scope](https://fastapi.tiangolo.com/uk/advanced/advanced-dependencies/#dependencies-with-yield-and-scope).
+
+### [Модель відповіді — тип, що повертається](https://fastapi.tiangolo.com/uk/tutorial/response-model/#return-type-and-data-filtering)
+
+- Коли функція повертає саму модель, тип відповіді пишуть анотацією: `def get_note(...) -> Note`. FastAPI за нею перевіряє, документує і перетворює відповідь, а редактор знає тип.
+
+### [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/)
+
+- [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient): викликає застосунок без сервера. [Розділення тестів](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests): тести — в окремому файлі, застосунок імпортують (`from notes_app.main import app`).
+- Lifespan-залежності створюються лише коли застосунок «запущено»: `with TestClient(app) as client:`.
+
 ## Тести
 
 З папки цього кроку:
@@ -224,6 +254,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

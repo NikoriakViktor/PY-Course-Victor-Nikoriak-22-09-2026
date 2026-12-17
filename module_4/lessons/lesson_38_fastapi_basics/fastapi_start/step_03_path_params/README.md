@@ -81,6 +81,24 @@ def get_note(note_id: int):        # "2" з адреси → число 2
 - [Параметр шляху](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#path) і [обмеження для шляху `Path`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#path-validation)
 - [Підпис функції — це бланк](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/what_is_fastapi/#signature): чому анотація типу стає перевіркою
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Параметри шляху](https://fastapi.tiangolo.com/uk/tutorial/path-params/)
+
+- [Параметр шляху з типом](https://fastapi.tiangolo.com/uk/tutorial/path-params/#path-parameters-with-types): `{note_id}` в адресі і `note_id: int` у функції — FastAPI передасть значення з адреси у функцію. Імена мають збігатися.
+- [Перетворення даних](https://fastapi.tiangolo.com/uk/tutorial/path-params/#data-conversion): в адресі все — текст. Завдяки `int` функція отримає число `2`, а не рядок `"2"`.
+- [Валідація даних](https://fastapi.tiangolo.com/uk/tutorial/path-params/#data-validation): `/notes/abc` → помилка `422` з поясненням, де і що не так. Перевірку робить [Pydantic](https://fastapi.tiangolo.com/uk/tutorial/path-params/#pydantic) — ти її не пишеш.
+- [Порядок має значення](https://fastapi.tiangolo.com/uk/tutorial/path-params/#order-matters): якщо є `/notes/today` і `/notes/{note_id}`, фіксована адреса має йти **першою**, інакше `today` спробують перетворити на число.
+- [Попередньо визначені значення](https://fastapi.tiangolo.com/uk/tutorial/path-params/#predefined-values): коли параметр може мати лише кілька значень, його тип — `Enum`. У `/docs` з'явиться випадний список.
+
+### [Параметри шляху та валідація числових даних](https://fastapi.tiangolo.com/uk/tutorial/path-params-numeric-validations/)
+
+- Окрім типу, можна задати межі: `note_id: Annotated[int, Path(ge=1)]` — id від 1. [Більше або дорівнює](https://fastapi.tiangolo.com/uk/tutorial/path-params-numeric-validations/#number-validations-greater-than-or-equal): `ge` (≥), `gt` (>), `le` (≤), `lt` (<). Цього в кроці немає — спробуй додати сам.
+
 ## Тести
 
 З папки цього кроку:
@@ -90,6 +108,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

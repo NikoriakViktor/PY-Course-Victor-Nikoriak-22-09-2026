@@ -75,6 +75,23 @@ return NOTES[note_id]
 - [Помилка — це `raise`, а не `return`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#http-exception)
 - [Коди відповідей](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/status_codes/) і [Формат помилок](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/errors/)
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Обробка помилок](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/)
+
+- [HTTPException](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/#use-httpexception) — спосіб сказати клієнту «помилка»: статус (`404`) і пояснення (`detail`).
+- [Підіймай, а не повертай](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/#raise-an-httpexception-in-your-code): `raise HTTPException(...)` одразу зупиняє функцію. Це спрацює навіть усередині іншої функції, яку викликає ендпоінт (так буде з `find_note` у кроці 8 і залежностями в кроці 10).
+- [Що отримає клієнт](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/#the-resulting-response): JSON `{"detail": "..."}`. У `detail` можна покласти не лише рядок, а й словник чи список.
+- [Власні заголовки](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/#add-custom-headers) і [власні обробники помилок](https://fastapi.tiangolo.com/uk/tutorial/handling-errors/#install-custom-exception-handlers) — коли стандартної відповіді мало. Для цього кроку не потрібно.
+
+### [Код статусу відповіді](https://fastapi.tiangolo.com/uk/tutorial/response-status-code/#about-http-status-codes)
+
+- Коди за першою цифрою: `2xx` — усе добре, `4xx` — помилка клієнта (не той запит), `5xx` — помилка сервера. `404` і `422` — це «клієнт попросив не те».
+
 ## Тести
 
 З папки цього кроку:
@@ -84,6 +101,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

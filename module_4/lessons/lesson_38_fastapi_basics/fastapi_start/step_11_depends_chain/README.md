@@ -287,6 +287,32 @@ client.get("/notes/1").status_code   # 404 — справжніх нотаток
 
 **У книзі:** [Залежності: час життя і ліміти](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/) — [коли виконується код після `yield`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#yield-timing), [ресурс на весь час роботи сервера: `lifespan`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#lifespan), [`Depends(scope="lifespan")`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#lifespan-deps).
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Підзалежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/sub-dependencies/)
+
+- [Друга залежність](https://fastapi.tiangolo.com/uk/tutorial/dependencies/sub-dependencies/#second-dependency-dependable-and-dependant): залежність може сама мати залежності — і бути одночасно «тим, хто залежить», і «тим, від кого залежать». Глибина — будь-яка.
+- [Використання](https://fastapi.tiangolo.com/uk/tutorial/dependencies/sub-dependencies/#use-the-dependency): ендпоінт оголошує лише верхню залежність; FastAPI сам розв'язує весь ланцюжок.
+- [Та сама залежність кілька разів](https://fastapi.tiangolo.com/uk/tutorial/dependencies/sub-dependencies/#using-the-same-dependency-multiple-times): у межах одного запиту FastAPI викликає її **один раз** і кешує результат. Вимкнути: `Depends(f, use_cache=False)`.
+
+### [Залежності з yield](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/)
+
+- [Залежність бази даних з yield](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#a-database-dependency-with-yield): код **до** `yield` — до відповіді (відкрити), значення `yield` — у ендпоінт, код **після** — потім (закрити).
+- [yield і try](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#a-dependency-with-yield-and-try): `try/finally` — щоб закрити ресурс навіть після помилки.
+- [Підзалежності з yield](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#sub-dependencies-with-yield): відкриваються від найглибшої, закриваються у зворотному порядку.
+- [yield і HTTPException](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#dependencies-with-yield-and-httpexception); [yield і except](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#always-raise-in-dependencies-with-yield-and-except): якщо ловиш виняток у `except`, **завжди** роби `raise` далі — інакше помилка «зникне».
+- [Як виконуються залежності з yield](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#execution-of-dependencies-with-yield): схема на сторінці — той самий порядок, що в нашому `/events`.
+- [Ранній вихід і scope](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#early-exit-and-scope): `scope="function"` — закрити до відповіді; за замовчуванням — після. [Залежності тривалості життя](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-with-yield/#lifespan-dependencies) (`scope="lifespan"`) — крок 12.
+
+### [Тестування залежностей з переписуваннями](https://fastapi.tiangolo.com/uk/advanced/testing-dependencies/)
+
+- [Навіщо](https://fastapi.tiangolo.com/uk/advanced/testing-dependencies/#use-cases-external-service): у тестах не можна ходити в справжню базу чи зовнішній сервіс.
+- [app.dependency_overrides](https://fastapi.tiangolo.com/uk/advanced/testing-dependencies/#use-the-app-dependency-overrides-attribute): словник «справжня залежність → заміна». Ключ — **сама функція** з `Depends(...)`. Після тесту — `app.dependency_overrides.clear()`.
+
 ## Тести
 
 З папки цього кроку:
@@ -296,6 +322,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

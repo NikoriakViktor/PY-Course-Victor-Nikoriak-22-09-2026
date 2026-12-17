@@ -88,6 +88,21 @@ def get_note(note_id: int) -> Note:      # FastAPI бере тип відпов�
 
 - [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model): історія [«зайве поле у відповіді»](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#story) і [що буде, коли функція повернула не те](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-validation)
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Модель відповіді — тип, що повертається](https://fastapi.tiangolo.com/uk/tutorial/response-model/)
+
+- Документація пропонує два способи сказати, що поверне ендпоінт: [тип повернення](https://fastapi.tiangolo.com/uk/tutorial/response-model/#return-type-and-data-filtering) в анотації (`def f() -> Note`) або [параметр response_model](https://fastapi.tiangolo.com/uk/tutorial/response-model/#response-model-parameter) у декораторі.
+- За цим типом FastAPI **перевіряє** відповідь, **відкидає** зайві поля, **документує** схему в `/docs` і **перетворює** в JSON.
+- [response_model або тип повернення](https://fastapi.tiangolo.com/uk/tutorial/response-model/#response-model-or-return-type): якщо функція повертає не те, що має бачити клієнт (як тут — словник з `secret`), пиши `response_model=Note`. Він [важливіший](https://fastapi.tiangolo.com/uk/tutorial/response-model/#response-model-priority) за анотацію.
+- [Фільтрація даних](https://fastapi.tiangolo.com/uk/tutorial/response-model/#fastapi-data-filtering): ти повертаєш «більше», клієнт отримує лише поля моделі. Так ховають паролі й службові поля.
+- [Подивитися в документації](https://fastapi.tiangolo.com/uk/tutorial/response-model/#see-it-in-the-docs): схема відповіді — у `/docs`, розділ **Schemas**.
+- [response_model_exclude_unset](https://fastapi.tiangolo.com/uk/tutorial/response-model/#use-the-response-model-exclude-unset-parameter): не віддавати поля, яких не задавали. Знадобиться рідко.
+
 ## Тести
 
 З папки цього кроку:
@@ -97,6 +112,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

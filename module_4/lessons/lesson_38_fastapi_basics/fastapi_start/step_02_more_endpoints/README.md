@@ -72,6 +72,22 @@ def list_notes():
 - [Методи HTTP](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/http_methods/): навіщо `GET`, `POST`, `PATCH`, `DELETE`
 - [Принципи REST](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/rest_principles/): чому адреса `/notes` — це іменник (колекція), а не дієслово
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Перші кроки: операція шляху](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-3-create-a-path-operation)
+
+- Метод HTTP документація називає **операцією**: `POST` — створити, `GET` — прочитати, `PUT` — замінити, `DELETE` — видалити. Кожна операція — свій декоратор: `@app.get`, `@app.post`, `@app.put`, `@app.delete`.
+- Застосунок може мати скільки завгодно операцій шляху: кожна — окрема функція з власним декоратором. Так у цьому кроці: `/`, `/about`, `/notes`.
+- [Що можна повертати](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-5-return-the-content): `list` словників → масив JSON `[...]`.
+
+### [Метадані API](https://fastapi.tiangolo.com/uk/tutorial/metadata/#metadata-for-api)
+
+- `FastAPI(title="Нотатки")` — назва API вгорі `/docs`. Там само можна задати `description` і `version` — це буде в кроці 9.
+
 ## Тести
 
 З папки цього кроку:
@@ -81,6 +97,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

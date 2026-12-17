@@ -213,6 +213,25 @@ curl.exe "http://127.0.0.1:8000/notes?done=false&limit=1"
 
 **У книзі:** [Параметри рядка запиту](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#query), [Обов'язковий, необов'язковий, так/ні](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#required), [Кілька значень одного параметра](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#list), [Багато параметрів — одна модель](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/path_and_query/#query-model), [Анатомія HTTP-запиту](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/http_anatomy/).
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Параметри запиту](https://fastapi.tiangolo.com/uk/tutorial/query-params/)
+
+- Параметр функції, якого **немає** в шляху, FastAPI бере з рядка запиту після `?`. Пари `ім'я=значення` розділяє `&`.
+- [Значення за замовчуванням](https://fastapi.tiangolo.com/uk/tutorial/query-params/#defaults): `limit: int = 10` — не прийшов `limit` в адресі → функція отримає `10`.
+- [Необов'язкові параметри](https://fastapi.tiangolo.com/uk/tutorial/query-params/#optional-parameters): `done: bool | None = None` — «не задано» (`None`) відрізняється від `False`.
+- [Перетворення типу](https://fastapi.tiangolo.com/uk/tutorial/query-params/#query-parameter-type-conversion): для `bool` підходять `true`, `1`, `on`, `yes` (і навпаки `false`, `0`, `off`, `no`) у будь-якому регістрі.
+- [Кілька параметрів шляху і запиту](https://fastapi.tiangolo.com/uk/tutorial/query-params/#multiple-path-and-query-parameters): порядок у функції не важливий — FastAPI розпізнає параметри за іменами.
+- [Обов'язкові параметри запиту](https://fastapi.tiangolo.com/uk/tutorial/query-params/#required-query-parameters): без значення за замовчуванням (`search: str`) параметр обов'язковий; немає в адресі → `422`.
+
+### [Моделі параметрів запиту](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/)
+
+- Коли параметрів запиту багато і вони однакові в кількох ендпоінтах, їх збирають в одну модель Pydantic. Так зробимо в кроці 10 з `skip` і `limit`.
+
 ## Тести
 
 З папки цього кроку:
@@ -222,6 +241,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

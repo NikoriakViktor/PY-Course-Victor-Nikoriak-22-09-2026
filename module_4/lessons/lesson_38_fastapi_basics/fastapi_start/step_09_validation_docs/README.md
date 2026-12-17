@@ -147,6 +147,37 @@ limit: Annotated[int, Query(ge=1, le=100, description="скільки нотат
 - [OpenAPI: опис API з коду](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/): [що звідки береться](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/#mapping) в `/docs`
 - [Валідатори і `computed_field`](https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/validators/): правила, складніші за `min_length`
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Параметри запиту та валідація рядків](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/)
+
+- [Query всередині Annotated](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#add-query-to-annotated-in-the-q-parameter): `q: Annotated[str | None, Query(max_length=50)] = None` — тип і правила в `Annotated`, значення за замовчуванням — після `=`.
+- [Старий спосіб: Query як значення за замовчуванням](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#alternative-old-query-as-the-default-value) — `q: str = Query(None, max_length=50)`. Документація радить новий запис і пояснює [переваги Annotated](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#advantages-of-annotated): функцію можна викликати як звичайну Python-функцію, значення за замовчуванням видно одразу.
+- [Більше правил](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#add-more-validations): `min_length`, `max_length`, [pattern](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#add-regular-expressions) (регулярний вираз).
+- [Обов'язкові параметри](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#required-parameters): просто не пиши значення за замовчуванням.
+- [Кілька значень](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#query-parameter-list-multiple-values): `tag: Annotated[list[str] | None, Query()] = None` → `?tag=a&tag=b`.
+- [Метадані](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#declare-more-metadata) (`title`, `description`), [псевдонім](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#alias-parameters) (`alias="item-query"`), [застарілий параметр](https://fastapi.tiangolo.com/uk/tutorial/query-params-str-validations/#deprecating-parameters) (`deprecated=True`).
+
+### [Параметри шляху та валідація числових даних](https://fastapi.tiangolo.com/uk/tutorial/path-params-numeric-validations/)
+
+- Числові межі однакові для `Query` і `Path`: `ge` (≥), `gt` (>), `le` (≤), `lt` (<). [Приклад](https://fastapi.tiangolo.com/uk/tutorial/path-params-numeric-validations/#number-validations-greater-than-and-less-than-or-equal): `limit` від 1 до 100 → `Query(ge=1, le=100)`.
+
+### [Тіло — поля](https://fastapi.tiangolo.com/uk/tutorial/body-fields/)
+
+- `Field(...)` — те саме, що `Query`, але для полів моделі: `title: str = Field(min_length=1, max_length=100)`. [Додаткова інформація](https://fastapi.tiangolo.com/uk/tutorial/body-fields/#add-extra-information): `description`, `examples` → у `/docs`.
+
+### [Налаштування операції шляху](https://fastapi.tiangolo.com/uk/tutorial/path-operation-configuration/)
+
+- [tags](https://fastapi.tiangolo.com/uk/tutorial/path-operation-configuration/#tags) — групи в `/docs`; [summary і description](https://fastapi.tiangolo.com/uk/tutorial/path-operation-configuration/#summary-and-description) — заголовок і опис ендпоінта; [опис з docstring](https://fastapi.tiangolo.com/uk/tutorial/path-operation-configuration/#description-from-docstring) — якщо `description` немає, FastAPI бере docstring функції; [deprecated](https://fastapi.tiangolo.com/uk/tutorial/path-operation-configuration/#deprecate-a-path-operation) — позначити ендпоінт застарілим.
+
+### [Метадані та URL документації](https://fastapi.tiangolo.com/uk/tutorial/metadata/)
+
+- [Метадані API](https://fastapi.tiangolo.com/uk/tutorial/metadata/#metadata-for-api): `FastAPI(title=..., description=..., version=...)` — шапка `/docs`. [Метадані тегів](https://fastapi.tiangolo.com/uk/tutorial/metadata/#metadata-for-tags): опис кожної групи. [URL документації](https://fastapi.tiangolo.com/uk/tutorial/metadata/#docs-urls): `/docs` і `/redoc` можна перенести або вимкнути.
+
 ## Тести
 
 З папки цього кроку:
@@ -156,6 +187,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

@@ -80,6 +80,30 @@ def hello():
 - [Перший API на 13 рядків](https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/first_app/)
 - [HTTP-запит і відповідь](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/http_anatomy/): що насправді передає браузер
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Перші кроки](https://fastapi.tiangolo.com/uk/tutorial/first-steps/)
+
+Сторінка розбирає найменший застосунок по кроках — той самий, що в `main.py`:
+
+| Крок у документації | Що це означає | У нашому коді |
+|---|---|---|
+| [Крок 1: імпорт FastAPI](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-1-import-fastapi) | `FastAPI` — клас, який дає все потрібне для API | `from fastapi import FastAPI` |
+| [Крок 2: екземпляр](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-2-create-a-fastapi-instance) | `app` — головний об'єкт: через нього описуєш усі адреси | `app = FastAPI()` |
+| [Крок 3: операція шляху](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-3-create-a-path-operation) | «шлях» — частина адреси після домену (`/`); «операція» — метод HTTP (`GET`). Разом — **операція шляху** | `@app.get("/")` |
+| [Крок 4: функція](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-4-define-the-path-operation-function) | функцію під декоратором FastAPI викликає, коли приходить запит. Може бути `def` або `async def` | `def hello():` |
+| [Крок 5: повернути вміст](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#step-5-return-the-content) | можна повернути `dict`, `list`, рядок, число, модель Pydantic — FastAPI сам зробить JSON | `return {"message": ...}` |
+
+Ще з цієї сторінки:
+
+- [Інтерактивна документація](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#interactive-api-docs) `/docs` і [альтернативна](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#alternative-api-docs) `/redoc` з'являються самі — ти їх не пишеш.
+- Обидві будуються з [OpenAPI](https://fastapi.tiangolo.com/uk/tutorial/first-steps/#openapi): це опис усього API у форматі JSON на адресі `/openapi.json`. З нього ж Postman робить колекції.
+- Чому всюди типи (`note_id: int`) — [Вступ до типів Python](https://fastapi.tiangolo.com/uk/python-types/): FastAPI за типами перевіряє і перетворює дані.
+
 ## Тести
 
 З папки цього кроку:
@@ -89,6 +113,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

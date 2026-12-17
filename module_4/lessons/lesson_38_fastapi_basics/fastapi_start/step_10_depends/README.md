@@ -383,6 +383,37 @@ def count(repo: RepoDep):
 
 **Коли залежність не потрібна:** якщо код потрібен лише одному ендпоінту і не бере нічого із запиту — це звичайна функція, яку ендпоінт викликає сам.
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Залежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/)
+
+- [Що таке «впровадження залежностей»](https://fastapi.tiangolo.com/uk/tutorial/dependencies/#what-is-dependency-injection): твій код (ендпоінт) **оголошує**, що йому потрібно, а FastAPI **готує** це і передає. Корисно для спільного коду, перевірок доступу, з'єднань з базою.
+- [Створи залежність](https://fastapi.tiangolo.com/uk/tutorial/dependencies/#create-a-dependency-or-dependable): звичайна функція з такими самими параметрами, як у ендпоінта.
+- [Оголоси залежність](https://fastapi.tiangolo.com/uk/tutorial/dependencies/#declare-the-dependency-in-the-dependant): `Depends(функція)` — передаєш **саму функцію**, не викликаєш її. На кожен запит FastAPI викликає залежність з потрібними параметрами і передає результат у ендпоінт.
+- [Спільні залежності з Annotated](https://fastapi.tiangolo.com/uk/tutorial/dependencies/#share-annotated-dependencies): `NoteDep = Annotated[dict, Depends(get_note_or_404)]` один раз — і `note: NoteDep` у кожному ендпоінті.
+- [async чи не async](https://fastapi.tiangolo.com/uk/tutorial/dependencies/#to-async-or-not-to-async): залежність може бути `def` або `async def` — незалежно від того, який ендпоінт.
+- [Інтеграція з OpenAPI](https://fastapi.tiangolo.com/uk/tutorial/dependencies/#integrated-with-openapi): параметри залежностей потрапляють у `/docs`.
+
+### [Моделі параметрів запиту](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/)
+
+- [Параметри запиту з моделлю Pydantic](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/#query-parameters-with-a-pydantic-model): `page: Annotated[Pagination, Query()]` — поля моделі приходять із рядка запиту. Так зроблено `Pagination` у цьому кроці.
+- [Перевір документацію](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/#check-the-docs): у `/docs` поля моделі показані як окремі параметри.
+- [Заборона зайвих параметрів](https://fastapi.tiangolo.com/uk/tutorial/query-param-models/#forbid-extra-query-parameters): `model_config = {"extra": "forbid"}` — невідомий параметр (`?serch=`) дасть помилку замість тиші.
+
+### [Залежності в декораторах](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/)
+
+- [dependencies у декораторі](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/#add-dependencies-to-the-path-operation-decorator): `@app.get(..., dependencies=[TokenDep])` — залежність виконається, але значення ендпоінт не отримає. Для перевірок.
+- [Можуть кидати помилки](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/#raise-exceptions) (`401`, `403`), а [повернене значення ігнорується](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/#return-values).
+- [Для групи ендпоінтів](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/#dependencies-for-a-group-of-path-operations) — у `APIRouter` (крок 12); [для всього застосунку](https://fastapi.tiangolo.com/uk/tutorial/dependencies/dependencies-in-path-operation-decorators/#global-dependencies) — `FastAPI(dependencies=[...])`.
+
+### [Класи як залежності](https://fastapi.tiangolo.com/uk/tutorial/dependencies/classes-as-dependencies/)
+
+- [Що робить об'єкт залежністю](https://fastapi.tiangolo.com/uk/tutorial/dependencies/classes-as-dependencies/#what-makes-a-dependency): усе, що можна викликати (функція, клас). Ми в README радимо функцію, яка створює об'єкт: так видно, звідки беруться аргументи.
+
 ## Тести
 
 З папки цього кроку:
@@ -392,6 +423,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 

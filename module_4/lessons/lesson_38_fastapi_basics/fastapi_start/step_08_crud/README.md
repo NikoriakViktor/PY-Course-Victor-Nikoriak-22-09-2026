@@ -84,6 +84,24 @@ note.update(changes.model_dump(exclude_unset=True))   # {"done": true} → зм�
 - [Коди успіху: 201 і 204](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#status-codes)
 - [Методи HTTP](https://nikoriakviktor.github.io/news_hub/01_http_and_rest/http_methods/): чим `PATCH` відрізняється від `PUT`
 
+## Документація FastAPI простими словами
+
+Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
+
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+
+### [Тіло — оновлення](https://fastapi.tiangolo.com/uk/tutorial/body-updates/)
+
+- [Оновлення з PUT](https://fastapi.tiangolo.com/uk/tutorial/body-updates/#update-replacing-with-put) — **заміна** всього об'єкта. [Попередження](https://fastapi.tiangolo.com/uk/tutorial/body-updates/#warning-about-replacing): поле, якого клієнт не надіслав, отримає значення за замовчуванням — і старе значення зітреться.
+- [Часткові оновлення з PATCH](https://fastapi.tiangolo.com/uk/tutorial/body-updates/#partial-updates-with-patch) — змінити лише надіслані поля. Тому модель для `PATCH` має всі поля необов'язкові.
+- [exclude_unset](https://fastapi.tiangolo.com/uk/tutorial/body-updates/#using-pydantics-exclude-unset-parameter): `changes.model_dump(exclude_unset=True)` — лише ті поля, які клієнт справді надіслав.
+- [update у Pydantic](https://fastapi.tiangolo.com/uk/tutorial/body-updates/#using-pydantics-update-parameter): `note.model_copy(update=changes)` — копія моделі зі зміненими полями. Так зроблено в кроці 12.
+- [Підсумок](https://fastapi.tiangolo.com/uk/tutorial/body-updates/#partial-updates-recap): дістати збережене → взяти лише надіслані поля → злити → зберегти → повернути.
+
+### [Код статусу відповіді](https://fastapi.tiangolo.com/uk/tutorial/response-status-code/#about-http-status-codes)
+
+- `204 No Content` — успіх без тіла відповіді. Підходить для `DELETE`.
+
 ## Тести
 
 З папки цього кроку:
@@ -93,6 +111,8 @@ pytest -q
 ```
 
 Тести в [`tests/test_main.py`](tests/test_main.py) перевіряють те, що обіцяє крок. Сервер для них не потрібен: `TestClient` викликає застосунок напряму.
+
+Офіційно про тести: [Тестування](https://fastapi.tiangolo.com/uk/tutorial/testing/) — [TestClient](https://fastapi.tiangolo.com/uk/tutorial/testing/#using-testclient), [тести в окремому файлі](https://fastapi.tiangolo.com/uk/tutorial/testing/#separating-tests).
 
 ## Далі
 
