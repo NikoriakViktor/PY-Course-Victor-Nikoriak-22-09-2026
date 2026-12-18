@@ -94,7 +94,7 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 **Redis.** Кроки 3–4 без змінної `REDIS_URL` працюють з `fakeredis` — Redis у пам'яті процесу, Docker не потрібен. Справжній Redis:
@@ -104,7 +104,7 @@ docker run -d --name notes-redis -p 6379:6379 redis:7-alpine
 ```
 
 ```bash
-REDIS_URL=redis://localhost:6379/0 uvicorn notes_app.main:app --reload
+REDIS_URL=redis://localhost:6379/0 fastapi dev
 ```
 
 Зазирнути в Redis: `docker exec notes-redis redis-cli KEYS "*"`. Зупинити: `docker stop notes-redis`, видалити: `docker rm notes-redis`.

@@ -17,7 +17,7 @@
                        └──────────────► schemas.py ◄────────┘
 
 Запуск (з папки step_12_project):
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 
 Ендпоінти ті самі, що в кроці 9 — відкрий http://127.0.0.1:8000/docs.
 Така сама будова — у news_hub: api.py, schemas.py, store.py.

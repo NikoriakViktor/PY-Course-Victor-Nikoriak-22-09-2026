@@ -41,7 +41,7 @@ cd step_12_project
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Відкрий http://127.0.0.1:8000/docs. Зупинити сервер — `Ctrl+C`.
@@ -240,14 +240,14 @@ def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bo
 
 Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
 
-> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `fastapi dev`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
 
 ### [Більші застосунки — кілька файлів](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/)
 
 - [Приклад структури файлів](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#an-example-file-structure): пакет (папка з `__init__.py`), у ньому `main.py`, `dependencies.py`, папка `routers/`. Наш `notes_app` побудований так само.
 - [APIRouter](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#apirouter) — «міні-`FastAPI`» для однієї теми: [операції шляху з APIRouter](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#path-operations-with-apirouter) пишуться так само, лише `@router.get` замість `@app.get`.
 - [prefix, tags, dependencies](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#add-some-custom-tags-responses-and-dependencies) записують **один раз** у `APIRouter(...)` — вони діють на всі його ендпоінти.
-- [Як працює імпорт](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#how-the-importing-works): `from .schemas import ...` — з того самого пакета, `from ..dependencies import ...` — з батьківського. Тому запускаємо `uvicorn notes_app.main:app` з папки над пакетом.
+- [Як працює імпорт](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#how-the-importing-works): `from .schemas import ...` — з того самого пакета, `from ..dependencies import ...` — з батьківського. Тому запускаємо `fastapi run` з папки над пакетом.
 - [Підключи роутери](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#include-the-apirouters-for-users-and-items): `app.include_router(notes.router)` у `main.py`.
 - [Перевір документацію](https://fastapi.tiangolo.com/uk/tutorial/bigger-applications/#check-the-automatic-api-docs): у `/docs` ендпоінти з усіх роутерів, згруповані за `tags`.
 

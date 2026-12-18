@@ -34,7 +34,7 @@
 З папки `step_03_orm` (бібліотеки ті самі, що в кроці 2):
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 ## 1. Клас = таблиця

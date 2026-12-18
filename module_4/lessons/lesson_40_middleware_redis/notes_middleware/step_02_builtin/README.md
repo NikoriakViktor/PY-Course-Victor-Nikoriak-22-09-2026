@@ -42,7 +42,7 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Дозволені сайти — у змінній `CORS_ORIGINS` (через кому). Не задана — лише `http://localhost:5173`.

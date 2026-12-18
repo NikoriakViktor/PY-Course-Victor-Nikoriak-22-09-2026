@@ -5,7 +5,7 @@
     - `raise` зупиняє функцію, і FastAPI сам перетворює виняток на JSON-відповідь.
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Що відкрити:
     http://127.0.0.1:8000/notes/2    → 200, нотатка

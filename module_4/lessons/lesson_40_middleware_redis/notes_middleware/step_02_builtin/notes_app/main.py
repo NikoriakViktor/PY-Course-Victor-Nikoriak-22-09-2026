@@ -20,7 +20,7 @@ CORS — окремий пакет django-cors-headers; GZip — django.middlewa
 
 Запуск (з папки step_02_builtin):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 """
 import os
 

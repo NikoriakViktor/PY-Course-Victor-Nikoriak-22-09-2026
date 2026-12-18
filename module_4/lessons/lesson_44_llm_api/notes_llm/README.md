@@ -135,7 +135,7 @@ set -a; source .env; set +a
 ```
 
 ```bash
-LLM_PROVIDER=claude uvicorn notes_app.main:app --reload
+LLM_PROVIDER=claude fastapi dev
 ```
 
 ## Типові помилки

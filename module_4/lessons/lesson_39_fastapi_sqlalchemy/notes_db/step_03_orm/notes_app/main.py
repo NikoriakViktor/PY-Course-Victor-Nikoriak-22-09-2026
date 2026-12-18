@@ -8,7 +8,7 @@
     - routers/notes.py — БЕЗ ЗМІН
 
 Запуск (з папки step_03_orm):
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 У консолі сервера видно кожен SQL-запит (рядки "SQL  ...").
 """
 from fastapi import FastAPI

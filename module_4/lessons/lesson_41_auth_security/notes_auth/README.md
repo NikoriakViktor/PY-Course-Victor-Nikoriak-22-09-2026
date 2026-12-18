@@ -124,7 +124,7 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Користувачі після міграцій: `olena` і `taras`, обидва з паролем `Sup3r-secret!`. З кроку 3 у Олени нотатки 1–3, у Тараса — нотатка 4.

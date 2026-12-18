@@ -8,7 +8,7 @@
     - `description=` у FastAPI(...) — опис усього API вгорі /docs.
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Як спробувати:
     POST /notes тіло {"title": ""}     → 422: String should have at least 1 character

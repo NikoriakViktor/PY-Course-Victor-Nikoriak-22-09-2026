@@ -15,7 +15,7 @@ Django: навпаки — ПЕРШИЙ у списку MIDDLEWARE найзов�
 
 Запуск (з папки step_01_middleware):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 """
 from fastapi import FastAPI
 

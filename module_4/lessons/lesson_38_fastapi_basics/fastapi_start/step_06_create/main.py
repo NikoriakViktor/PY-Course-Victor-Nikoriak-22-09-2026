@@ -8,7 +8,7 @@
     - `status_code=201` — «створено».
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Як спробувати:
     Відкрий http://127.0.0.1:8000/docs → POST /notes → Try it out → тіло:

@@ -34,13 +34,13 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Інші числа для експериментів:
 
 ```bash
-LOGIN_LIMIT=3 LOGIN_WINDOW=20 uvicorn notes_app.main:app --reload
+LOGIN_LIMIT=3 LOGIN_WINDOW=20 fastapi dev
 ```
 
 ## 1. Та сама залежність, інший префікс

@@ -12,8 +12,8 @@ Django-проєкт уроку: simplejwt, POST /api/token/; без токена
 
 Запуск (з папки step_02_token):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
-    SECRET_KEY=... uvicorn notes_app.main:app      у production — свій ключ: python -c "import secrets; print(secrets.token_hex(32))"
+    fastapi dev
+    SECRET_KEY=... fastapi run      у production — свій ключ: python -c "import secrets; print(secrets.token_hex(32))"
 """
 import os
 

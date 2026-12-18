@@ -9,8 +9,8 @@ Django-проєкт уроку: hello_app/auth_api.py — ScopedRateThrottle, "l
 
 Запуск (з папки step_04_login_limit):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
-    LOGIN_LIMIT=3 LOGIN_WINDOW=30 uvicorn notes_app.main:app --reload
+    fastapi dev
+    LOGIN_LIMIT=3 LOGIN_WINDOW=30 fastapi dev
 """
 import os
 

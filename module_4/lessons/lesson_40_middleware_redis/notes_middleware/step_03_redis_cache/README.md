@@ -42,7 +42,7 @@ alembic upgrade head
 **Варіант А — без Docker.** `REDIS_URL` не задано — Redis «у пам'яті процесу» (`fakeredis`): поводиться як Redis, але живе, доки живе сервер.
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 **Варіант Б — справжній Redis у Docker:**
@@ -52,7 +52,7 @@ docker run -d --name notes-redis -p 6379:6379 redis:7-alpine
 ```
 
 ```bash
-REDIS_URL=redis://localhost:6379/0 uvicorn notes_app.main:app --reload
+REDIS_URL=redis://localhost:6379/0 fastapi dev
 ```
 
 PowerShell: `$env:REDIS_URL="redis://localhost:6379/0"`, потім `uvicorn ...`.

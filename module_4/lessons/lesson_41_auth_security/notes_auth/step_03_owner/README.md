@@ -42,7 +42,7 @@ INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, add note owner
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 ## 1. Міграція: у кожної нотатки — власник

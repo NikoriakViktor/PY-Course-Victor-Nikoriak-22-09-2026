@@ -13,7 +13,7 @@ Django-проєкт уроку 41: python manage.py test — TestCase, Client, A
 
 Запуск (з папки step_02_overrides):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 """
 import os
 

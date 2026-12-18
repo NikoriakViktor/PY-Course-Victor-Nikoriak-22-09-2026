@@ -13,7 +13,7 @@ Django: модель User, таблиця auth_user, make_password/check_passwor
 
 Запуск (з папки step_01_users):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 """
 import os
 

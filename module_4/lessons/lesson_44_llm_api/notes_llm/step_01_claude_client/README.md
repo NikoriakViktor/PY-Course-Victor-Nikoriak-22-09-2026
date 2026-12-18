@@ -60,7 +60,7 @@ Required test coverage of 100.0% reached. Total coverage: 100.00%
 Тести модель не викликають. Справжню модель вмикає змінна `LLM_PROVIDER=claude` (ключ — у `.env`, див. [підготовку](../README.md#підготовка)):
 
 ```bash
-LLM_PROVIDER=claude uvicorn notes_app.main:app --reload
+LLM_PROVIDER=claude fastapi dev
 ```
 
 ## 1. Модель за інтерфейсом

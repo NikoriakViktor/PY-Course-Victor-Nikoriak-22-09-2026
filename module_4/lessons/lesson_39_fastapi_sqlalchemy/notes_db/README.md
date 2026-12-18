@@ -82,7 +82,7 @@ cd step_01_sqlite_raw
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 У кожному кроці з'являється свій файл `notes.db`. Видалив його — наступний старт (кроки 1–3) або `alembic upgrade head` (крок 4) створить базу заново з трьома нотатками.

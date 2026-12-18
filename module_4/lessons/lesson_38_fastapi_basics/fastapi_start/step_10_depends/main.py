@@ -29,7 +29,7 @@
     DELETE /notes/{id}  ← note ← get_note_or_404     ← note_id (зі шляху)
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Що спробувати:
     http://127.0.0.1:8000/notes?limit=2      → 2 нотатки

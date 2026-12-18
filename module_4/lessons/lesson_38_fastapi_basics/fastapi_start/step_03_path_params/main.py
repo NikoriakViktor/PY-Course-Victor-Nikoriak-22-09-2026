@@ -6,7 +6,7 @@
       а "abc" не пропустить: відповість 422 ще до виклику функції.
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Що відкрити:
     http://127.0.0.1:8000/notes/2     → {"id": 2, "title": "Вивчити FastAPI", "done": false}

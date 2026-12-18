@@ -49,7 +49,7 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 ## 1. Що таке middleware

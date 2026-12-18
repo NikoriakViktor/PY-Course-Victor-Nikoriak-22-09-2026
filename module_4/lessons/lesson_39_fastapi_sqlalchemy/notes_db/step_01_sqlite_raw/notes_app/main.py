@@ -9,7 +9,7 @@
 Нотатки тепер переживають перезапуск сервера: вони у файлі notes.db.
 
 Запуск (з папки step_01_sqlite_raw):
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 У консолі сервера видно кожен SQL-запит (рядки "SQL  ...").
 """
 from fastapi import FastAPI

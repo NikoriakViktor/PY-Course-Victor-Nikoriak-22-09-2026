@@ -12,7 +12,7 @@ Django-проєкт уроку: Note.objects.filter(owner=request.user); не-а
 
 Запуск (з папки step_03_owner):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 """
 import os
 

@@ -9,7 +9,7 @@
 
 Запуск (з папки step_04_alembic):
     alembic upgrade head                     спершу: створити / оновити таблиці (Django: migrate)
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 У консолі сервера видно кожен SQL-запит (рядки "SQL  ...").
 """
 from fastapi import FastAPI

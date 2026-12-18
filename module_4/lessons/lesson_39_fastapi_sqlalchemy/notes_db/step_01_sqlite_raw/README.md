@@ -44,7 +44,7 @@ cd step_01_sqlite_raw
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Відкрий http://127.0.0.1:8000/docs. Поруч з `notes_app/` з'явиться файл `notes.db` — це і є база.

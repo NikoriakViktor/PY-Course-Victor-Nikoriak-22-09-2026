@@ -15,7 +15,7 @@ CRUD = Create · Read · Update · Delete:
     DELETE /notes/{id}       видалити
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Як спробувати в /docs:
     PATCH /notes/1  тіло {"done": true}   → title лишився, done став true

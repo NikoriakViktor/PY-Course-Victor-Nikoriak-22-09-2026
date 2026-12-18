@@ -9,7 +9,7 @@
 Адреса бази — змінна DATABASE_URL (без неї — sqlite:///notes.db).
 
 Запуск (з папки step_02_engine_text):
-    uvicorn notes_app.main:app --reload
+    fastapi dev
 У консолі сервера видно кожен SQL-запит (рядки "SQL  ...").
 """
 from fastapi import FastAPI

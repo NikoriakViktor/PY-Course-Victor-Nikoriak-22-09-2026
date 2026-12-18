@@ -6,7 +6,7 @@
     - функція повертає словник — FastAPI сам робить з нього JSON.
 
 Запуск (з папки цього кроку):
-    uvicorn main:app --reload
+    fastapi dev
 
 Що відкрити:
     http://127.0.0.1:8000/       → {"message": "Привіт, FastAPI!"}

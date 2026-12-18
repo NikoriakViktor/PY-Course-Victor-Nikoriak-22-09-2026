@@ -34,13 +34,13 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Інший ліміт — змінними оточення:
 
 ```bash
-RATE_LIMIT=3 RATE_WINDOW=30 uvicorn notes_app.main:app --reload
+RATE_LIMIT=3 RATE_WINDOW=30 fastapi dev
 ```
 
 ## 1. Алгоритм: фіксоване вікно

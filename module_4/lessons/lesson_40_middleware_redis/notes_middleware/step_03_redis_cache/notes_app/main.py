@@ -14,9 +14,9 @@ UpdateCacheMiddleware + FetchFromCacheMiddleware (кешує цілі відпо
 
 Запуск (з папки step_03_redis_cache):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload                               Redis у пам'яті (fakeredis)
+    fastapi dev                               Redis у пам'яті (fakeredis)
     docker run -d --name notes-redis -p 6379:6379 redis:7-alpine        справжній Redis
-    REDIS_URL=redis://localhost:6379/0 uvicorn notes_app.main:app --reload
+    REDIS_URL=redis://localhost:6379/0 fastapi dev
 """
 import os
 

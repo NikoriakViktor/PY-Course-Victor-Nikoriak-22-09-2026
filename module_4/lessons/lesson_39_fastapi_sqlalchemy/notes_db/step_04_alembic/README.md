@@ -46,7 +46,7 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 Без `alembic upgrade head` сервер не стартує і підказує, що робити:

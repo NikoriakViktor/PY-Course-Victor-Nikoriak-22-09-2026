@@ -48,7 +48,7 @@ alembic upgrade head
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 У production ключ підпису — лише зі змінної середовища:
@@ -58,7 +58,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 ```bash
-SECRET_KEY=<те, що надрукувала попередня команда> uvicorn notes_app.main:app
+SECRET_KEY=<те, що надрукувала попередня команда> fastapi run
 ```
 
 ## 1. Каса: `POST /token`
@@ -252,7 +252,7 @@ curl -H "Authorization: Bearer $T" localhost:8000/users/me
 
 1. Відкрий `/docs`, натисни **Authorize**, введи `olena` / `Sup3r-secret!`. Тепер `GET /notes` у Swagger працює з токеном. Подивись у DevTools (F12 → Network), який заголовок додається до запиту.
 2. Скопіюй payload токена (друга частина між крапками) і розкодуй: `echo <payload> | base64 -d`. Що там видно? (Якщо `base64` скаржиться, допиши в кінець `=` або `==`.)
-3. `ACCESS_TOKEN_MINUTES=1 uvicorn notes_app.main:app` — увійди, зачекай хвилину, спробуй `GET /users/me`.
+3. `ACCESS_TOKEN_MINUTES=1 fastapi run` — увійди, зачекай хвилину, спробуй `GET /users/me`.
 4. Запусти сервер з `SECRET_KEY=short-key`. Що пише PyJWT у консоль під час входу?
 5. Перезапусти сервер з іншим `SECRET_KEY`. Чи працюють старі токени? Чому?
 

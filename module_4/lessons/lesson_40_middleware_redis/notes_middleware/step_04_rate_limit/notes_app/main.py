@@ -12,8 +12,8 @@ Django: rate limit немає; DRF — throttle_classes / DEFAULT_THROTTLE_RATES
 
 Запуск (з папки step_04_rate_limit):
     alembic upgrade head
-    uvicorn notes_app.main:app --reload
-    RATE_LIMIT=2 RATE_WINDOW=30 uvicorn notes_app.main:app --reload       інший ліміт
+    fastapi dev
+    RATE_LIMIT=2 RATE_WINDOW=30 fastapi dev       інший ліміт
 """
 import os
 

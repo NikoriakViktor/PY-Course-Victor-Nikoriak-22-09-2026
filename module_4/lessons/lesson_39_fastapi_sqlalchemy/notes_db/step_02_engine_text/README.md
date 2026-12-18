@@ -38,7 +38,7 @@ pip install -r requirements.txt
 ```
 
 ```bash
-uvicorn notes_app.main:app --reload
+fastapi dev
 ```
 
 ## 1. `engine`: одна адреса — і база будь-яка

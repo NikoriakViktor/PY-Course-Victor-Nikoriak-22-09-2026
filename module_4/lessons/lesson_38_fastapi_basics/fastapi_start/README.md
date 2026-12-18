@@ -86,7 +86,8 @@ step_03_path_params/
 ├── README.md          усе про крок: що нового, ендпоінти, запуск, що спробувати, консоль, книга
 ├── main.py            застосунок: app і ендпоінти; угорі docstring — коротко те саме, що в README
 ├── request_log.py     логи запитів у консоль (однаковий у всіх кроках)
-├── requirements.txt   fastapi, uvicorn, httpx2, pytest
+├── pyproject.toml     [tool.fastapi] entrypoint — що запускає `fastapi dev`
+├── requirements.txt   fastapi[standard], httpx2, pytest
 ├── pytest.ini         тести шукати в tests/, main імпортувати з цієї папки
 └── tests/
     └── test_main.py   тести: перевіряють те, що обіцяє крок
@@ -147,8 +148,7 @@ pip install -r step_01_hello/requirements.txt
 
 | Пакет | Навіщо |
 |---|---|
-| `fastapi` | сам фреймворк: маршрути, перевірка даних, `/docs` |
-| `uvicorn[standard]` | сервер: приймає HTTP-запити і передає їх застосунку FastAPI |
+| `fastapi[standard]` | сам фреймворк (маршрути, перевірка даних, `/docs`) + команда `fastapi dev` + сервер uvicorn, який приймає HTTP-запити і передає їх застосунку |
 | `httpx2` | потрібен `TestClient` у тестах |
 | `pytest` | запуск тестів |
 
@@ -165,10 +165,17 @@ cd step_01_hello
 ```
 
 ```bash
-uvicorn main:app --reload
+fastapi dev
 ```
 
-`main:app` читається так: «у файлі `main.py` візьми змінну `app`». Тому `uvicorn` запускаємо з папки кроку. Крок 12 — `uvicorn notes_app.main:app --reload` з папки `step_12_project`.
+Звідки `fastapi dev` знає, що запускати? З файлу `pyproject.toml` у папці кроку:
+
+```toml
+[tool.fastapi]
+entrypoint = "main:app"
+```
+
+`main:app` читається так: «у файлі `main.py` візьми змінну `app`» (у кроці 12 — `notes_app.main:app`). Тому команду запускаємо з папки кроку. У консолі видно, що він знайшов: `🐍 Using import string: main:app`.
 
 Зупинити сервер — `Ctrl+C`. Наступний крок:
 
@@ -178,7 +185,7 @@ cd ..\step_02_more_endpoints
 
 (Linux / macOS: `cd ../step_02_more_endpoints`.)
 
-`--reload` перезапускає сервер, коли ти зберігаєш файл: змінюй код і одразу дивись результат.
+`fastapi dev` перезапускає сервер, коли ти зберігаєш файл: змінюй код і одразу дивись результат. Для production є `fastapi run` — без перезапуску.
 
 | Адреса | Що там |
 |---|---|
@@ -189,7 +196,7 @@ cd ..\step_02_more_endpoints
 
 GET-запити можна відкривати прямо в браузері. Для `POST`, `PATCH` і `DELETE` користуйся `/docs` або Postman.
 
-> **У книзі** використовують команду `fastapi dev`: вона теж запускає uvicorn, лише сама знаходить `app`. Для неї потрібен пакет `fastapi[standard]`. Тут лишаємо `uvicorn main:app --reload`, бо так видно, що саме запускається. Детальніше — [Перший API на 13 рядків](https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/first_app/).
+> **Під капотом — uvicorn.** `fastapi dev` — це `uvicorn main:app --reload`, тільки адресу застосунку він бере з `pyproject.toml`, і команда однакова в кожному кроці. Так радить офіційна документація: [FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/). Команда `uvicorn main:app --reload` теж працює. Детальніше — [Перший API на 13 рядків](https://nikoriakviktor.github.io/news_hub/tutorials/00_first_api/first_app/).
 
 ## Логи запитів: що бачить сервер
 
@@ -268,8 +275,7 @@ for d in step_*/; do (cd "$d" && pytest -q); done
 
 | Що бачиш | Причина | Що зробити |
 |---|---|---|
-| `Error loading ASGI app. Could not import module "main"` | `uvicorn` запущено не з папки кроку | `cd step_NN_…` — туди, де лежить `main.py` |
-| `Could not import module "notes_app.main"` | крок 12 запущено не з його папки | `cd step_12_project` |
+| `Could not find a default file to run, please provide an explicit path` | `fastapi dev` запущено не з папки кроку: поруч немає `pyproject.toml` з `entrypoint` | `cd step_NN_…` — туди, де лежать `pyproject.toml` і `main.py` |
 | `[Errno 10048]` / `address already in use` | порт 8000 зайнятий іншим запущеним кроком | зупини той сервер (`Ctrl+C`) або додай `--port 8001` |
 | `running scripts is disabled on this system` (PowerShell) | заборонені скрипти, `Activate.ps1` не запускається | один раз: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | `ModuleNotFoundError: No module named 'fastapi'` | `.venv` не увімкнено або залежності не встановлено | кроки 3 і 4 з [Підготовки](#підготовка-один-раз) |
@@ -346,7 +352,7 @@ for d in step_*/; do (cd "$d" && pytest -q); done
 Як читати офіційну документацію разом із цією папкою:
 
 - спершу запусти крок і подивись у консоль — потім читай сторінку: приклади там короткі, а в нас ті самі ідеї на нотатках;
-- в офіційних прикладах запуск — `fastapi dev` ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)), у нас — `uvicorn main:app --reload`: це те саме;
+- запуск у нас такий самий, як в офіційних прикладах, — `fastapi dev` ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)), адреса застосунку — у `pyproject.toml`;
 - англійська версія — та сама адреса без `/uk`, або перемикач мови вгорі сторінки.
 
 ## Книга: усі посилання

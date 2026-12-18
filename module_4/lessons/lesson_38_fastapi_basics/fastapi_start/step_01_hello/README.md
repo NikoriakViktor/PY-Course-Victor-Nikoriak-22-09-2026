@@ -10,7 +10,8 @@
 |---|---|
 | `main.py` | застосунок цього кроку: `app` і ендпоінти. Угорі docstring — що нового, як запустити, що спробувати |
 | `request_log.py` | логи запитів у консоль uvicorn (однаковий у всіх кроках, розбирати не треба) |
-| `requirements.txt` | залежності: `fastapi`, `uvicorn`, `httpx2`, `pytest` |
+| `pyproject.toml` | `[tool.fastapi] entrypoint` — що запускає `fastapi dev` |
+| `requirements.txt` | залежності: `fastapi[standard]`, `httpx2`, `pytest` |
 | `pytest.ini` | налаштування тестів: шукати в `tests/`, імпортувати `main` з цієї папки |
 | `tests/test_main.py` | тести: перевіряють те, що обіцяє крок |
 
@@ -31,12 +32,12 @@ cd step_01_hello
 ```
 
 ```bash
-uvicorn main:app --reload
+fastapi dev
 ```
 
 Відкрий http://127.0.0.1:8000/docs. Зупинити сервер — `Ctrl+C`. Повернутись до карти — `cd ..`.
 
-`main:app` читається так: «у файлі `main.py` візьми змінну `app`». Тому `uvicorn` запускаємо з папки кроку, де лежить `main.py`.
+`fastapi dev` бере адресу застосунку з `pyproject.toml` цього кроку: `entrypoint = "main:app"` — «у файлі `main.py` візьми змінну `app`». Тому запускаємо з папки кроку.
 
 У терміналі сервера з'являться логи кожного запиту: що прийшло, які наші функції викликались, що пішло назад. Як їх читати — [Логи запитів](../README.md#логи-запитів-що-бачить-сервер).
 
@@ -84,7 +85,7 @@ def hello():
 
 Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.
 
-> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `uvicorn main:app --reload`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
+> В офіційних прикладах сервер запускають командою `fastapi dev`. У нас — `fastapi dev`: це те саме, лише видно, що саме запускається ([FastAPI CLI](https://fastapi.tiangolo.com/uk/fastapi-cli/)).
 
 ### [Перші кроки](https://fastapi.tiangolo.com/uk/tutorial/first-steps/)
 

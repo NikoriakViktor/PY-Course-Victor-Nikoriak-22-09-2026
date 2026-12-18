@@ -12,7 +12,7 @@
            └ ? — початок, один раз
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Що відкрити:
     http://127.0.0.1:8000/notes                   → усі 3

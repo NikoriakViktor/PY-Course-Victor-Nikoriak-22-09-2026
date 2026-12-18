@@ -28,7 +28,7 @@
     - підміна в тестах: `app.dependency_overrides[get_storage] = ...` (див. tests/test_main.py).
 
 Запуск:
-    uvicorn main:app --reload
+    fastapi dev
 
 Що спробувати:
     http://127.0.0.1:8000/notes/1      → нотатка; у консолі uvicorn — 4 рядки в порядку вище
