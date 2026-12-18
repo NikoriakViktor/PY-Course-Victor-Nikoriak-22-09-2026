@@ -22,4 +22,4 @@
 
 Презентація уроку: [`Як працює вхід і захист.html`](Як%20працює%20вхід%20і%20захист.html).
 
-Далі: [урок 42. Тестування API](../lesson_42_api_testing/note_lesson_42_testing.ipynb).
+Далі: [урок 42. Тестування API](../lesson_42_api_testing/README.md).

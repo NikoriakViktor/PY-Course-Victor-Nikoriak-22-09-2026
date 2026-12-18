@@ -189,6 +189,6 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 ## Далі
 
-- [Урок 42. Тестування API](../../lesson_42_api_testing/note_lesson_42_testing.ipynb) — як тестують API, зокрема те, що ти тут бачив у `tests/`: `TestClient`, фікстури з токеном, перевірка `401`/`404`/`429`.
+- [Урок 42: `notes_testing`](../../lesson_42_api_testing/notes_testing/README.md) — той самий API, але тепер про **тести**: шари unit та integration, `dependency_overrides` замість входу в кожному тесті, покриття 100 %, справжній Redis і GitHub Actions.
 - [Книга `news_hub`, частина VIII: безпека](https://nikoriakviktor.github.io/news_hub/08_security/) — **додатково**, складніше: ті самі ідеї в новинному агрегаторі — ролі, refresh-токени, async.
 - Що лишилось поза кроками: refresh-токени, ролі (`admin` / звичайний користувач), HTTPS (без нього токен читається в мережі), CORS з `allow_credentials` для фронтенду.
