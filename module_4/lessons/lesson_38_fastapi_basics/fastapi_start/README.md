@@ -60,7 +60,7 @@ fastapi_start/
 ├── step_09_validation_docs/   Правила і документація
 ├── step_10_depends/           Залежності
 ├── step_11_depends_chain/     Ланцюжок залежностей
-└── step_12_project/           Проєкт з файлів: notes_app/ з роутером
+└── step_12_project/           Проєкт з файлів: notes_app/ з роутером; requests_notes.ipynb — клієнт на requests
 ```
 
 Звідки FastAPI бере кожен параметр функції — головне правило всієї папки. Ти зустрінеш його в кроках 3, 5, 6 і 10:
@@ -373,4 +373,8 @@ for d in step_*/; do (cd "$d" && pytest -q); done
 
 ## Далі
 
-Пройшов усі 12 кроків — переходь до [`news_hub`](../news_hub/README.md): там ті самі ідеї (ендпоінти, моделі, `Depends`, `response_model`) на справжніх новинах з rbc.ua. У книзі це [Крок 2. Перший API на FastAPI](https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/).
+Пройшов усі 12 кроків:
+
+1. **Запити з Python.** Ноутбук [`step_12_project/requests_notes.ipynb`](step_12_project/requests_notes.ipynb): `POST`, `PATCH`, `DELETE` бібліотекою `requests` і чому дані для `POST` не передати в `?query`, як для `GET`.
+2. **База даних — урок 39.** [`notes_db`](../../lesson_39_fastapi_sqlalchemy/notes_db/README.md): ті самі нотатки в SQLite — сирий SQL, SQLAlchemy, ORM, міграції Alembic, з аналогіями з Django.
+3. **Додатково — [`news_hub`](../news_hub/README.md):** ті самі ідеї (ендпоінти, моделі, `Depends`, `response_model`) на справжніх новинах з rbc.ua — складніший проєкт. У книзі це [Крок 2. Перший API на FastAPI](https://nikoriakviktor.github.io/news_hub/tutorials/02_fastapi_basics/).

@@ -1,0 +1,5 @@
+fastapi>=0.167        # Depends(scope="lifespan")
+uvicorn[standard]>=0.30
+httpx2>=2.0            # TestClient у Starlette 1.x
+pytest>=8
+requests>=2.31         # ноутбук requests_notes_db.ipynb

@@ -1,0 +1,241 @@
+# Крок 3. ORM: таблиця — це клас, рядок — це об'єкт
+
+> Частина [`notes_db`](../README.md). [← Крок 2](../step_02_engine_text/README.md) · [Карта кроків](../README.md) · [Крок 4 →](../step_04_alembic/README.md)
+
+**Що нового порівняно з [кроком 2](../step_02_engine_text/README.md):** SQL більше не пишемо. Таблиця `notes` описана **класом** `NoteRow` (`tables.py`), запити — методами Python `select(...)`, рядки — **об'єктами**. Це **ORM** (Object-Relational Mapping) — те, що ти знаєш з Django: `models.py` і `Note.objects`.
+
+**Що не змінилось:** `routers/notes.py` — ні символу. У `schemas.py` — один рядок: `from_attributes=True`.
+
+## Проблема: рядки замість об'єктів
+
+У кроках 1–2 кожен метод сховища — це текст SQL, а кожен результат — рядок, який треба руками перекласти в `Note`. Додай нове поле — і переписуй `CREATE TABLE`, кожен `SELECT`, кожен `INSERT`, `row_to_note`.
+
+> **🔮 Подумай.** Ти вже бачив, як цю проблему розв'язує Django. Як там описують таблицю і як отримують нотатки?
+>
+> <details><summary>Відповідь</summary>
+>
+> Таблиця — клас у `models.py`: `class Note(models.Model): title = models.CharField(...)`. Нотатки — `Note.objects.filter(done=False)`, і повертаються не рядки, а **об'єкти** `Note` з атрибутами `note.title`. SQL Django складає сам.
+>
+> SQLAlchemy ORM — те саме для будь-якого Python-проєкту, не лише Django.
+> </details>
+
+## Файли
+
+| Файл | Що змінилось |
+|---|---|
+| `notes_app/tables.py` | **новий**: `Base` і `NoteRow` — таблиця `notes` як клас |
+| `notes_app/db.py` | `create_all` замість `CREATE TABLE`; `get_session` (сесія ORM) замість `get_connection` |
+| `notes_app/storage.py` | `select(NoteRow)`, `session.get/add/delete/commit` замість тексту SQL |
+| `notes_app/schemas.py` | `Note`: `model_config = ConfigDict(from_attributes=True)` |
+| `tests/test_main.py` | + тест `from_attributes` |
+
+## Запуск
+
+З папки `step_03_orm` (бібліотеки ті самі, що в кроці 2):
+
+```bash
+uvicorn notes_app.main:app --reload
+```
+
+## 1. Клас = таблиця
+
+```python
+# tables.py
+class Base(DeclarativeBase):
+    """Спільний предок усіх таблиць."""
+
+
+class NoteRow(Base):
+    __tablename__ = "notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(100))
+    done: Mapped[bool] = mapped_column(default=False)
+```
+
+Поруч — те саме в Django:
+
+```python
+# Django: hello_app/models.py (спрощено)
+class Note(models.Model):
+    title = models.CharField(max_length=100)
+    done = models.BooleanField(default=False)
+```
+
+| Що | Django | SQLAlchemy |
+|---|---|---|
+| предок | `models.Model` | свій `Base(DeclarativeBase)` |
+| назва таблиці | автоматично: `hello_app_note` | явно: `__tablename__ = "notes"` |
+| `id` | додається сам | пишемо явно: `primary_key=True` |
+| рядок до 100 символів | `CharField(max_length=100)` | `Mapped[str]` + `String(100)` |
+| bool з замовчуванням | `BooleanField(default=False)` | `Mapped[bool]` + `default=False` |
+| може бути порожнім | `null=True` | `Mapped[str \| None]` — тип вирішує `NULL` / `NOT NULL` |
+
+`Mapped[...]` — анотація типу, як у Pydantic: SQLAlchemy з неї бере тип колонки і чи може вона бути `NULL`. А редактор знає, що `row.title` — це `str`.
+
+**`NoteRow` ≠ `Note`.** Це два різні класи з різною роботою:
+
+| | `NoteRow` (`tables.py`) | `Note` (`schemas.py`) |
+|---|---|---|
+| бібліотека | SQLAlchemy | Pydantic |
+| описує | як дані **лежать у базі** | що клієнт **отримує в JSON** |
+| Django-аналог | модель `models.Model` | серіалізатор DRF |
+
+Сьогодні поля однакові. Завтра в таблиці з'явиться `user_id` чи `password_hash`, якого клієнт бачити не повинен, — і саме тому класів два.
+
+## 2. Таблиця з класу: `create_all`
+
+```python
+Base.metadata.create_all(engine)       # CREATE TABLE для кожного класу, якого ще немає в базі
+```
+
+У консолі видно, який SQL склав SQLAlchemy з класу (справжній лог):
+
+```text
+    SQL  PRAGMA main.table_info("notes")
+    SQL  PRAGMA temp.table_info("notes")
+    SQL  CREATE TABLE notes ( id INTEGER NOT NULL, title VARCHAR(100) NOT NULL, done BOOLEAN NOT NULL, PRIMARY KEY (id) )
+    SQL  COMMIT
+```
+
+Спершу SQLAlchemy перевіряє, чи таблиця вже є (`PRAGMA table_info`), і лише тоді створює.
+
+> **🔮 Подумай.** Таблиця вже є, а ти додав у `NoteRow` нове поле. Що зробить `create_all`?
+>
+> <details><summary>Відповідь</summary>
+>
+> **Нічого.** `create_all` створює лише таблиці, яких немає; змінювати існуючі він не вміє. Нова колонка в базі не з'явиться, і перший же `SELECT` впаде з помилкою «no such column». Для змін схеми потрібні **міграції** — [крок 4](../step_04_alembic/README.md). Як `makemigrations` / `migrate` у Django.
+> </details>
+
+## 3. Сесія: робоче місце з об'єктами
+
+```python
+def get_session(engine: EngineDep) -> Iterator[Session]:      # НА КОЖЕН запит
+    with Session(engine) as session:
+        yield session
+
+SessionDep = Annotated[Session, Depends(get_session)]
+```
+
+Так само це зроблено в [офіційному туторіалі FastAPI](https://fastapi.tiangolo.com/tutorial/sql-databases/#create-a-session-dependency): engine один, сесія — залежність з `yield` на кожен запит.
+
+**Сесія** (`Session`) — «робоче місце»: ти кладеш у неї нові об'єкти (`add`), змінюєш атрибути завантажених, позначаєш на видалення (`delete`), а `commit()` перетворює все це на `INSERT`, `UPDATE`, `DELETE` і зберігає однією транзакцією. Закрив сесію без `commit()` — зміни відкотились.
+
+## 4. Запити: методи замість тексту
+
+| Дія | Крок 2: SQL | Крок 3: ORM | Django ORM |
+|---|---|---|---|
+| список з пошуком | `SELECT ... WHERE title LIKE :pattern` | `select(NoteRow).where(NoteRow.title.contains(search))` | `Note.objects.filter(title__contains=search)` |
+| фільтр | `AND done = :done` | `.where(NoteRow.done == done)` | `.filter(done=done)` |
+| порядок, сторінка | `ORDER BY id LIMIT :limit OFFSET :skip` | `.order_by(NoteRow.id).offset(skip).limit(limit)` | `.order_by("id")[skip:skip + limit]` |
+| одна за id | `SELECT ... WHERE id = :id` | `session.get(NoteRow, note_id)` | `Note.objects.get(pk=note_id)` |
+| створити | `INSERT ... RETURNING` | `session.add(NoteRow(...))` + `commit()` | `Note.objects.create(...)` |
+| змінити | `UPDATE notes SET ...` | `row.done = True` + `commit()` | `note.done = True; note.save()` |
+| видалити | `DELETE FROM notes WHERE id = :id` | `session.delete(row)` + `commit()` | `note.delete()` |
+
+Метод `list` (`storage.py`) — той самий «запит по шматку», що в кроках 1–2:
+
+```python
+query = select(NoteRow).where(NoteRow.title.contains(search))
+if done is not None:
+    query = query.where(NoteRow.done == done)
+query = query.order_by(NoteRow.id).offset(skip).limit(limit)
+return [Note.model_validate(row) for row in self.session.scalars(query)]
+```
+
+`NoteRow.title.contains(search)` — це **не** перевірка в Python, а шматок SQL. Ось що з нього склав SQLAlchemy (справжній лог):
+
+```text
+──► GET /notes?search=мол
+    залежність get_session: відкрили сесію
+    ендпоінт list_notes(page=Pagination(skip=0, limit=10), search='мол', done=None)
+    SQL  SELECT notes.id, notes.title, notes.done FROM notes WHERE (notes.title LIKE '%' || ? || '%') ORDER BY notes.id LIMIT ? OFFSET ?   параметри: ('мол', 10, 0)
+◄── 200 GET /notes?search=мол · 14.1 мс
+    залежність get_session: закриваємо сесію
+```
+
+Значення `'мол'` знову пішло **параметром** — ORM захищає від ін'єкції сам, як і Django ORM.
+
+`update` — змінюємо атрибути, а SQL складає SQLAlchemy, і **лише для змінених колонок**:
+
+```python
+row = self.session.get(NoteRow, note_id)
+for field, value in changes.items():          # changes = {"done": True} — лише те, що надіслав клієнт
+    setattr(row, field, value)                # row.done = True
+self.session.commit()
+```
+
+```text
+──► PATCH /notes/4   тіло: {"done": true}
+    ...
+    SQL  UPDATE notes SET done=? WHERE notes.id = ?   параметри: (1, 4)
+    SQL  COMMIT
+```
+
+У кроках 1–2 ми переписували обидві колонки (`SET title = ?, done = ?`). Тепер — лише `done`.
+
+## 5. Об'єкт ORM → модель Pydantic: `from_attributes`
+
+Сховище, як і раніше, віддає `Note`, а з бази тепер приходить `NoteRow`. Pydantic за замовчуванням читає поля зі **словника** (`data["title"]`). Щоб він читав їх з **атрибутів об'єкта** (`row.title`), у моделі вмикаємо `from_attributes`:
+
+```python
+class Note(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    done: bool
+
+Note.model_validate(row)        # row — об'єкт NoteRow → модель Note
+```
+
+Детально — у довіднику [Pydantic докладно, §12](../../../lesson_38_fastapi_basics/fastapi_start/PYDANTIC.md#12-словник--json--обєкт--модель). **DRF:** це робить `ModelSerializer` — читає поля з об'єкта моделі Django.
+
+## Що спробувати
+
+1. Порівняй `storage.py` кроків 2 і 3: де зник SQL? Що стало замість `row_to_note`?
+2. Дивись у консоль: SQL тепер пише SQLAlchemy (`notes.id, notes.title, ...`). Порівняй з SQL кроку 2.
+3. `PATCH` лише `title` — у консолі `UPDATE notes SET title=?`.
+4. Додай у `NoteRow` поле `content: Mapped[str] = mapped_column(default="")`, перезапусти сервер з **тим самим** `notes.db` і відкрий `GET /notes`. Прочитай помилку — і поверни як було. Це проблема кроку 4.
+5. У Python-консолі з папки кроку:
+
+   ```python
+   from sqlalchemy import select
+   from notes_app.tables import NoteRow
+   print(select(NoteRow).where(NoteRow.done == False).order_by(NoteRow.id))
+   ```
+
+   `print` запиту показує SQL, який він дасть, — як `print(queryset.query)` у Django.
+
+## Django ↔ FastAPI
+
+| Що | Django | Тут |
+|---|---|---|
+| опис таблиці | `models.py`, `class Note(models.Model)` | `tables.py`, `class NoteRow(Base)` |
+| хто відкриває сесію | Django сам | `get_session` з `yield` |
+| вибірка | `Note.objects.filter(...)` — ледача, `QuerySet` | `select(NoteRow).where(...)` — запит; виконує `session.scalars(...)` |
+| зберегти | `note.save()` — одразу в базу | `session.add(row)` + `session.commit()` — коли скажеш |
+| модель → JSON | `ModelSerializer` (DRF) | `Note.model_validate(row)` (`from_attributes`) |
+| створити таблиці | `migrate` | `create_all` (лише нові таблиці) → міграції в кроці 4 |
+
+## Документація простими словами
+
+- SQLAlchemy ORM (англійською): [швидкий старт ORM](https://docs.sqlalchemy.org/en/20/orm/quickstart.html) — клас-таблиця, `Session`, `select`, `add`, `commit`; [опис таблиць класами](https://docs.sqlalchemy.org/en/20/tutorial/metadata.html#declaring-mapped-classes) — `DeclarativeBase`, `Mapped`, `mapped_column`; [`select`, `where`, `order_by`](https://docs.sqlalchemy.org/en/20/tutorial/data_select.html); [зміна і видалення через ORM](https://docs.sqlalchemy.org/en/20/tutorial/orm_data_manipulation.html).
+- FastAPI: [SQL (реляційні) бази даних](https://fastapi.tiangolo.com/tutorial/sql-databases/) — та сама будова: engine, `SessionDep`, `session.add/commit/refresh/get/delete` (на SQLModel).
+- Pydantic: [`from_attributes`](https://docs.pydantic.dev/latest/concepts/models/#arbitrary-class-instances).
+- Django: [моделі](https://docs.djangoproject.com/en/5.2/topics/db/models/), [запити](https://docs.djangoproject.com/en/5.2/topics/db/queries/) — для порівняння.
+
+## Тести
+
+```bash
+pytest -q
+```
+
+Ті самі тести + `test_note_from_orm_object`: `Note.model_validate(NoteRow(...))` дає ту саму модель.
+
+## У книзі
+
+[10. ORM: клас = таблиця](https://nikoriakviktor.github.io/news_hub/notes_tutorial/10_orm/) — цей крок як історія: проблема, ідея, повна теорія, питання «Подумай».
+
+## Далі
+
+[Крок 4](../step_04_alembic/README.md): нове поле `content` — і міграції Alembic, які змінюють таблицю, не втрачаючи нотаток.

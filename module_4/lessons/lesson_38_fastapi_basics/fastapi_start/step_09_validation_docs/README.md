@@ -147,6 +147,30 @@ limit: Annotated[int, Query(ge=1, le=100, description="скільки нотат
 - [OpenAPI: опис API з коду](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/): [що звідки береться](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/openapi/#mapping) в `/docs`
 - [Валідатори і `computed_field`](https://nikoriakviktor.github.io/news_hub/02_typing_and_pydantic/validators/): правила, складніші за `min_length`
 
+### `PATCH` з `null`: валідатор `not_null`
+
+Раніше (крок 8) тіло `PATCH {"title": null}` проходило перевірку — `title: str | None` дозволяє `None`, — а потім сервер падав з `500`. `None` у `NoteUpdate` означав і «поле не надіслали», і «надіслали `null`».
+
+Тепер у `NoteUpdate` є **валідатор** — власна перевірка поля:
+
+```python
+@field_validator("title", "done")
+@classmethod
+def not_null(cls, value):
+    if value is None:
+        raise ValueError("не може бути null; щоб не змінювати поле, просто не надсилай його")
+    return value
+```
+
+Якщо поле не надіслали, Pydantic бере значення за замовчуванням і валідатор **не викликає**. Якщо `null` прийшов у тілі — валідатор бачить `None` і відповідає `422` (перевірено, тест `test_step_09_patch_null_is_422`):
+
+```text
+{"title": null} → 422  loc: ['body', 'title']  msg: Value error, не може бути null; щоб не змінювати поле, просто не надсилай його
+{"done": true}  → 200
+```
+
+Детально про валідатори — [довідник, §10](../PYDANTIC.md#10-власні-перевірки-валідатори).
+
 ## Документація FastAPI простими словами
 
 Офіційна документація FastAPI є українською: [Навчальний посібник](https://fastapi.tiangolo.com/uk/tutorial/). Нижче — сторінки, які стосуються цього кроку, і що на них сказано, коротко і простою мовою. Посилання ведуть просто на потрібний розділ сторінки.

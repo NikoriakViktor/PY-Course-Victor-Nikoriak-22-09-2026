@@ -205,7 +205,7 @@ def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bo
 
 Та сама будова — у [`news_hub`](../../news_hub/README.md): `api.py` ↔ `routers/notes.py`, `schemas.py` ↔ `schemas.py`, `store.py` ↔ `storage.py`; там залежності `get_store` і `get_scrapers` теж підмінюються в тестах.
 
-У уроці 39 сховище в пам'яті заміниться на базу даних: `get_storage` з `scope="lifespan"` триматиме пул з'єднань, а окрема залежність на кожен запит (як у кроці 11) відкриватиме сесію. Роутер не зміниться.
+У уроці 39 сховище в пам'яті заміниться на базу даних: `get_engine` з `scope="lifespan"` триматиме пул з'єднань, а окрема залежність на кожен запит (як у кроці 11) відкриватиме сесію. Роутер не зміниться — ні символу. Як саме — у [`notes_db`](../../../lesson_39_fastapi_sqlalchemy/notes_db/README.md): 4 кроки від сирого SQL до SQLAlchemy і Alembic.
 
 **У книзі:**
 
@@ -214,6 +214,27 @@ def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bo
 - [Архітектура News Hub](https://nikoriakviktor.github.io/news_hub/deep_dive/architecture/): та сама будова на більшому проєкті
 - [Lifespan-залежності: `Depends(scope="lifespan")`](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/dependencies_lifecycle/#lifespan-deps)
 - [Модель відповіді](https://nikoriakviktor.github.io/news_hub/03_fastapi_core/responses_and_errors/#response-model): анотація `-> Модель` і `response_model`
+
+### 5. Клієнт з Python: ноутбук `requests`
+
+[`requests_notes.ipynb`](requests_notes.ipynb) — ті самі запити, що в `/docs`, але з програми на Python (бібліотека `requests`), до сервера, запущеного в терміналі:
+
+| Аргумент `requests` | Куди кладе дані | Приклад |
+|---|---|---|
+| `params={...}` | в адресу: `?search=мол&limit=5` | `requests.get(url, params={"search": "мол"})` |
+| `json={...}` | у тіло, JSON | `requests.post(url, json={"title": "Купити хліб"})` |
+
+І чому «створити нотатку GET-запитом з `?title=`» не вийде (перевірено в ноутбуці):
+
+| Спроба | Статус | Чому |
+|---|---|---|
+| `GET /notes?title=...` | `200`, нічого не створено | `GET` веде до `list_notes`, яка лише читає |
+| `POST /notes?title=...` (`params=`) | `422`, `loc: ['body']`, `missing` | модель `NoteCreate` береться **з тіла** |
+| `POST` з `data=` (форма) | `422`, `model_attributes_type` | чекали JSON, прийшла форма |
+| `PUT /notes/1` | `405` | для `PUT` функції немає |
+| `POST` з `json=` | `201` | так і задумано |
+
+Там само — `PATCH` одного поля, `DELETE` з порожньою відповіддю `204`, `raise_for_status()` і таблиця «Django `request.GET` / `request.POST` ↔ FastAPI».
 
 ## Документація FastAPI простими словами
 
@@ -268,4 +289,4 @@ pytest -q
 
 ## Далі
 
-[`news_hub`](../../news_hub/README.md) — ті самі ідеї на справжніх новинах. Карта всіх кроків — [`fastapi_start/README.md`](../README.md).
+[`notes_db`](../../../lesson_39_fastapi_sqlalchemy/notes_db/README.md) (урок 39) — ті самі нотатки в базі даних: від сирого SQL до SQLAlchemy. Потім, як додатковий складніший проєкт, — [`news_hub`](../../news_hub/README.md). Карта всіх кроків — [`fastapi_start/README.md`](../README.md).

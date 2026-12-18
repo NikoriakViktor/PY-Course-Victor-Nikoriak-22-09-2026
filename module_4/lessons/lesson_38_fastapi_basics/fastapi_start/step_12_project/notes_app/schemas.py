@@ -6,7 +6,7 @@ Pagination — модель параметрів рядка запиту з кр
 from typing import Annotated
 
 from fastapi import Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class NoteCreate(BaseModel):
@@ -19,6 +19,14 @@ class NoteUpdate(BaseModel):
     """Вхід для PATCH /notes/{id}: надсилаєш лише те, що міняєш."""
     title: str | None = Field(None, min_length=1, max_length=100)
     done: bool | None = None
+
+    @field_validator("title", "done")
+    @classmethod
+    def not_null(cls, value):
+        """None означає «поле не надіслали». Явний null у тілі — помилка 422, а не «стерти поле»."""
+        if value is None:
+            raise ValueError("не може бути null; щоб не змінювати поле, просто не надсилай його")
+        return value
 
 
 class Note(BaseModel):
