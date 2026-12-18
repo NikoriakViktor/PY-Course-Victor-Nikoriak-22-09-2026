@@ -6,7 +6,7 @@
 
 Цей файл — **карта**: обираєш крок і переходиш у його README.
 
-**Книга:** [Zero to Hero: нотатки](https://nikoriakviktor.github.io/news_hub/notes_tutorial/) — той самий шлях як історія, з поясненнями й питаннями «Подумай»: розділи [8. Сирий SQL](https://nikoriakviktor.github.io/news_hub/notes_tutorial/08_raw_sql/), [9. SQLAlchemy](https://nikoriakviktor.github.io/news_hub/notes_tutorial/09_engine/), [10. ORM](https://nikoriakviktor.github.io/news_hub/notes_tutorial/10_orm/), [11. Міграції](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11_migrations/), [12. Django чи FastAPI](https://nikoriakviktor.github.io/news_hub/notes_tutorial/12_django_or_fastapi/).
+**Книга:** [Zero to Hero: нотатки](https://nikoriakviktor.github.io/news_hub/notes_tutorial/) — той самий шлях як історія, з поясненнями й питаннями «Подумай»: розділи [8. Сирий SQL](https://nikoriakviktor.github.io/news_hub/notes_tutorial/08_raw_sql/), [9. SQLAlchemy](https://nikoriakviktor.github.io/news_hub/notes_tutorial/09_engine/), [10. ORM](https://nikoriakviktor.github.io/news_hub/notes_tutorial/10_orm/), [11. Міграції](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11_migrations/), [15. Django чи FastAPI](https://nikoriakviktor.github.io/news_hub/notes_tutorial/15_django_or_fastapi/).
 
 ## Зміст
 
@@ -169,6 +169,10 @@ uvicorn notes_app.main:app --reload
 | `alembic revision --autogenerate` створює порожню міграцію | `target_metadata` у `env.py` не вказує на `Base.metadata`, або класи не імпортовано | `from notes_app.tables import Base`; `target_metadata = Base.metadata` |
 | `Cannot add a NOT NULL column with default value NULL` | нова колонка `NOT NULL` без `server_default` | `server_default=""` у `mapped_column` |
 | `Note` не читає `NoteRow`: `Input should be a valid dictionary or instance of Note` | у `Note` немає `from_attributes=True` | `model_config = ConfigDict(from_attributes=True)` |
+
+## Наступний урок: middleware і Redis
+
+Урок 40 продовжує ці самі нотатки (від `step_04_alembic`): власні middleware, CORS і GZip, кеш у Redis, rate limit — і ті самі middleware у Django для порівняння: [`lesson_40_middleware_redis/notes_middleware`](../../lesson_40_middleware_redis/notes_middleware/README.md).
 
 ## Далі: `news_hub`
 

@@ -249,3 +249,5 @@ pytest -q
 ## Далі
 
 Ти пройшов шлях від словника до бази з міграціями. Та сама будова у більшому проєкті — [`news_hub`](../../news_hub/README.md): асинхронний SQLAlchemy, PostgreSQL, `ON CONFLICT`, сесія і транзакція на запит. Як читати його після нотаток — на [карті](../README.md#далі-news_hub).
+
+**Наступний урок:** ті самі нотатки обростають тим, що обгортає кожен запит, — middleware, кеш у Redis і rate limit, з порівнянням з Django: [`lesson_40_middleware_redis/notes_middleware`](../../../lesson_40_middleware_redis/notes_middleware/README.md).
