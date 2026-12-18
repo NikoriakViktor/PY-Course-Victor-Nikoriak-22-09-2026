@@ -32,8 +32,24 @@ NOTES = {
     1: {"id": 1, "title": "Купити молоко", "done": False},
     2: {"id": 2, "title": "Вивчити FastAPI", "done": False},
     3: {"id": 3, "title": "Подзвонити мамі", "done": True},
+    4: {"id": 4, "title": "Прочитати книгу", "done": False},
+    5: {"id": 5, "title": "Приготувати вечерю", "done": True},
+    6: {"id": 6, "title": "Вивчити SQLAlchemy", "done": False},
+    7: {"id": 7, "title": "Оплатити інтернет", "done": True},
+    8: {"id": 8, "title": "Зробити домашнє завдання", "done": False},
+    9: {"id": 9, "title": "Написати REST API", "done": False},
+    10: {"id": 10, "title": "Прибрати кімнату", "done": True},
+    11: {"id": 11, "title": "Повторити Python", "done": False},
+    12: {"id": 12, "title": "Створити Git-репозиторій", "done": True},
+    13: {"id": 13, "title": "Вивчити PostgreSQL", "done": False},
+    14: {"id": 14, "title": "Купити продукти", "done": True},
+    15: {"id": 15, "title": "Написати тести", "done": False},
+    16: {"id": 16, "title": "Оновити документацію", "done": False},
+    17: {"id": 17, "title": "Перевірити електронну пошту", "done": True},
+    18: {"id": 18, "title": "Вивчити Docker", "done": False},
+    19: {"id": 19, "title": "Зустрітися з друзями", "done": False},
+    20: {"id": 20, "title": "Запланувати наступний тиждень", "done": True},
 }
-
 
 @app.get("/notes")
 def list_notes(search: str = "", done: bool | None = None, limit: int = 10):

@@ -45,7 +45,7 @@ def about():
 
 
 @app.get("/notes")
-def list_notes():
+def list_notes() -> dict:
     """Усі нотатки списком."""
     log_step("ендпоінт list_notes")
-    return list(NOTES.values())          # dict.values() → список словників → JSON-масив
+    return NOTES          # dict.values() → список словників → JSON-масив

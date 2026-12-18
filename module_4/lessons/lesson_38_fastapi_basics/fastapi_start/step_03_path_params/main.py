@@ -26,6 +26,11 @@ NOTES = {
     3: {"id": 3, "title": "Подзвонити мамі", "done": True},
 }
 
+@app.get("/")
+def hello():
+    """Привітання. Docstring функції FastAPI показує в /docs як опис ендпоінта."""
+    log_step("ендпоінт hello")
+    return {"message": "Привіт, FastAPI!"}
 
 @app.get("/notes")
 def list_notes():

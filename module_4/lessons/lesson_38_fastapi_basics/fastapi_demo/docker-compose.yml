@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: fastapi-asyncio-demo
     ports:
-      - "8001:8000"       # хост:контейнер
+      - "8021:8021"       # хост:контейнер
     environment:
       - PYTHONUNBUFFERED=1
       - PYTHONASYNCIODEBUG=1
