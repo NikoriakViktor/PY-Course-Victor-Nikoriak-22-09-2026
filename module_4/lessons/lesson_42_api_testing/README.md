@@ -27,4 +27,4 @@
 
 Презентація уроку: [`Як тестують API.html`](Як%20тестують%20API.html).
 
-Далі: [урок 43. AI-асистент у проєкті](../lesson_43_ai_dev_tools/note_lesson_43_ai_review.ipynb).
+Далі: [урок 43. AI-асистент у проєкті](../lesson_43_ai_dev_tools/README.md) — почни з [`notes_ai`](../lesson_43_ai_dev_tools/notes_ai/README.md).

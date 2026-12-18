@@ -160,6 +160,7 @@ REDIS_URL=redis://localhost:6390/15 pytest --cov -q
 
 ## Далі
 
+- **[Урок 43: `notes_ai`](../../lesson_43_ai_dev_tools/notes_ai/README.md)** — AI-агент у проєкті нотаток: `CLAUDE.md`, дозволи, hook з `pytest -m unit`; агент пише `GET /notes/stats` за тестами-специфікацією, а ми перевіряємо рецензією й мутаціями.
 - [Урок 42, ноутбук](../note_lesson_42_testing.ipynb) — тести з ноутбука.
 - [`news_hub` уроку 42](../news_hub/README.md) — **додатково**, складніше: ті самі шари на новинному агрегаторі, плюс async (`httpx.AsyncClient`), збережені HTML-сторінки, мок мережі й фейковий HTTP-сервер. У книзі — [туторіал «Тестування API»](https://nikoriakviktor.github.io/news_hub/tutorials/05_api_testing/) і [частина VII: тестування](https://nikoriakviktor.github.io/news_hub/07_testing/).
 - Що лишилось поза кроками: тести продуктивності (скільки запитів за секунду), контрактні тести (клієнт і сервер погоджують схему OpenAPI), мутаційне тестування інструментом (`mutmut` робить автоматично те, що ми робили руками в кроці 3), тести на PostgreSQL замість SQLite.
