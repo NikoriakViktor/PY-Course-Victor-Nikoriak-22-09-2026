@@ -477,7 +477,7 @@ NoteDrafts [NoteDraft(title='Оплатити інтернет', done=True), Not
 
 `messages.parse(..., output_format=МодельPydantic)` перетворює модель на JSON-схему, надсилає її і повертає готовий об'єкт у `parsed_output`. Опис формату з промпту тоді можна прибрати. Те саме без Pydantic: `output_config={"format": {"type": "json_schema", "schema": {...}}}` у `messages.create`.
 
-Ціна: схема — це додаткові вхідні токени. У наших замірах промпт з тими самими правилами й прикладами коштував 783 вхідні токени без схеми і 1795 зі схемою ([summary.md](notes_llm/step_02_prompt_variants/evals/results/summary.md)).
+Ціна: схема — це додаткові вхідні токени. У наших замірах промпт з тими самими правилами й прикладами коштував 782 вхідні токени без схеми і 1794 зі схемою ([summary.md](notes_llm/step_02_prompt_variants/evals/results/summary.md)).
 
 ## 12. `effort` і міркування (thinking)
 
@@ -586,8 +586,8 @@ for text in ["Купити молоко", "Buy milk", "Купити молоко
     print(f"{count.input_tokens:3} токенів  {text!r}")
 
 PRICE_IN, PRICE_OUT = 4.00, 20.00                    # $ за 1 млн токенів, claude-opus-5-5
-cost = (1795 * PRICE_IN + 39 * PRICE_OUT) / 1_000_000
-print(f"\nзапит 1795 → 39 токенів коштує ${cost:.5f}; 10 000 таких — ${cost * 10_000:.2f}")
+cost = (1794 * PRICE_IN + 47 * PRICE_OUT) / 1_000_000
+print(f"\nзапит 1794 → 47 токенів коштує ${cost:.5f}; 10 000 таких — ${cost * 10_000:.2f}")
 ```
 
 **Вивід**
@@ -597,7 +597,7 @@ print(f"\nзапит 1795 → 39 токенів коштує ${cost:.5f}; 10 000
  13 токенів  'Buy milk'
  38 токенів  'Купити молоко, хліб, сир, яйця і подзвонити мамі ввечері'
 
-запит 1795 → 39 токенів коштує $0.00796; 10 000 таких — $79.60
+запит 1794 → 47 токенів коштує $0.00812; 10 000 таких — $81.16
 ```
 
 Ціни за 1 мільйон токенів ([актуальні](https://platform.claude.com/docs/en/about-claude/pricing)):

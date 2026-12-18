@@ -35,7 +35,8 @@ Telegram-бот → Docker. Кожен урок — рефакторинг пр�
 |---|---|
 | `CLAUDE.md` (новий) | інструкції для агента: команди (`pytest -m unit`, `mypy --strict`), структура, правила проєкту (домени — лише точний збіг або піддомен; тести не ходять у мережу; не змінювати тести, щоб вони пройшли; секрети — лише з env) |
 | `.claude/settings.json` (новий) | дозволи: `allow` — pytest, mypy, `git diff/status`; `ask` — правка `tests/`; `deny` — читання `.env`, `pip install`, `git push`, `alembic downgrade`, WebFetch; hook `PostToolUse` |
-| `.claude/hooks/unit_tests.py` (новий) | після кожної зміни `.py` — `pytest -m unit`; впав → код виходу 2, агент бачить хвіст виводу й мусить виправити |
+| `.claude/hooks/unit_tests.py` (новий) | після кожної зміни `.py` — `pytest -m unit` у теці проєкту (`$CLAUDE_PROJECT_DIR`); впав → код виходу 2, агент бачить хвіст stdout **і** stderr pytest (помилка імпорту в `conftest.py` йде саме в stderr) і мусить виправити |
+| `tests/integration/test_agent_setup.py` (новий) | hook запускається так, як його запускає Claude Code: зелений, червоний, помилка імпорту |
 | `.claude/skills/add-news-source/SKILL.md` (новий) | skill `/add-news-source` — порядок роботи з новим джерелом |
 | `news_hub/rss.py` (новий) | `parse_pravda_rss`: RSS 2.0 «Української правди» → `list[RawNews]`, час у Києві (`ZoneInfo("Europe/Kyiv")`), лише stdlib |
 | `news_hub/models.py` | `ALLOWED_DOMAINS` і `is_allowed_host` (rbc.ua, pravda.com.ua, epravda.com.ua); новини правди — `lang = "uk"`; категорія з першого сегмента шляху (виправлення з рецензії: агент брав другий і отримував «2026»); валідатор `only_allowed` замість `only_rbc` |
