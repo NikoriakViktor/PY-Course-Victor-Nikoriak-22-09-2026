@@ -1,0 +1,47 @@
+
+{% extends "tracker/base.html" %}
+
+{% block title %}Task list{% endblock %}
+
+{% block content %}
+
+<h2>Tasks: {{ project.name }}</h2>
+
+<a href="{% url 'task_create' project.slug %}">
+    Create task
+</a>
+
+<h3>Search tasks</h3>
+
+<form method="get">
+    {% with form=search_form %}
+        {% include "tracker/_form_fields.html" %}
+    {% endwith %}
+
+    <button type="submit">Search</button>
+</form>
+
+<h3>Task list</h3>
+
+{% for task in tasks %}
+    <article>
+        <h3>{{ task.title }}</h3>
+
+        <p>{{ task.description }}</p>
+        <p>Status: {{ task.get_status_display }}</p>
+        <p>Priority: {{ task.get_priority_display }}</p>
+        <p>Due date: {{ task.due_date|default:"Not set" }}</p>
+
+        <a href="{% url 'task_detail' task.id %}">
+            Details
+        </a>
+
+        <a href="{% url 'task_edit' task.id %}">
+            Edit
+        </a>
+    </article>
+{% empty %}
+    <p>No tasks found.</p>
+{% endfor %}
+
+{% endblock %}

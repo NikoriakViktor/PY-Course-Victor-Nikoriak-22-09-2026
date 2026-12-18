@@ -1,0 +1,40 @@
+
+{% extends "tracker/base.html" %}
+
+{% block title %}
+    {% if task %}Edit task{% else %}Create task{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<h2>
+    {% if task %}
+        Edit task
+    {% else %}
+        Create task
+    {% endif %}
+</h2>
+
+<p>Project: {{ project.name }}</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% include "tracker/_form_fields.html" %}
+
+    {% if form.non_field_errors %}
+        <ul class="errorlist">
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <button type="submit">Save</button>
+</form>
+
+<a href="{% url 'project_tasks' project.slug %}">
+    Back to tasks
+</a>
+
+{% endblock %}
