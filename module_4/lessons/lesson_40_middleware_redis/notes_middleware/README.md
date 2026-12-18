@@ -19,6 +19,7 @@
 - [Django ↔ FastAPI: middleware](#django--fastapi-middleware)
 - [Middleware чи залежність: що куди](#middleware-чи-залежність-що-куди)
 - [Типові помилки](#типові-помилки)
+- [Далі: урок 41 — `notes_auth`](#далі-урок-41--notes_auth)
 - [Далі: `news_hub`](#далі-news_hub)
 
 ## Карта кроків
@@ -157,6 +158,10 @@ REDIS_URL=redis://localhost:6379/0 uvicorn notes_app.main:app --reload
 | зміна в базі не видна в списку | кеш ще живий (60 с), зміна пройшла повз API | міняй через API або зачекай TTL |
 | клієнт заблокований назавжди | ключ ліміту без TTL (`INCR` і `EXPIRE` окремо) | одна транзакція з `EXPIRE ... NX` |
 | `429` на `GET` | ліміт стоїть на всіх методах | у `limit_writes` — `if request.method == "GET": return` |
+
+## Далі: урок 41 — `notes_auth`
+
+У цій папці будь-хто читає, змінює й видаляє **будь-яку** нотатку. [`notes_auth`](../../lesson_41_auth_security/notes_auth/README.md) додає користувачів, хеш пароля, вхід з JWT, правило «лише свої нотатки» і ліміт спроб входу. Він бере крок 4 звідси й використовує `RateLimiter` ще раз, тепер на `POST /token`.
 
 ## Далі: `news_hub`
 

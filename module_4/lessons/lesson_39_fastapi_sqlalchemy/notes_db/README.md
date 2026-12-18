@@ -6,7 +6,7 @@
 
 Цей файл — **карта**: обираєш крок і переходиш у його README.
 
-**Книга:** [Zero to Hero: нотатки](https://nikoriakviktor.github.io/news_hub/notes_tutorial/) — той самий шлях як історія, з поясненнями й питаннями «Подумай»: розділи [8. Сирий SQL](https://nikoriakviktor.github.io/news_hub/notes_tutorial/08_raw_sql/), [9. SQLAlchemy](https://nikoriakviktor.github.io/news_hub/notes_tutorial/09_engine/), [10. ORM](https://nikoriakviktor.github.io/news_hub/notes_tutorial/10_orm/), [11. Міграції](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11_migrations/), [15. Django чи FastAPI](https://nikoriakviktor.github.io/news_hub/notes_tutorial/15_django_or_fastapi/).
+**Книга:** [Zero to Hero: нотатки](https://nikoriakviktor.github.io/news_hub/notes_tutorial/) — той самий шлях як історія, з поясненнями й питаннями «Подумай»: розділи [8. Сирий SQL](https://nikoriakviktor.github.io/news_hub/notes_tutorial/08_raw_sql/), [9. SQLAlchemy](https://nikoriakviktor.github.io/news_hub/notes_tutorial/09_engine/), [10. ORM](https://nikoriakviktor.github.io/news_hub/notes_tutorial/10_orm/), [11. Міграції](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11_migrations/), [17. Django чи FastAPI](https://nikoriakviktor.github.io/news_hub/notes_tutorial/django_or_fastapi/).
 
 ## Зміст
 

@@ -219,5 +219,6 @@ pytest -q
 
 ## Далі
 
+- [Урок 41: `notes_auth`](../../../lesson_41_auth_security/notes_auth/README.md) — **наступний крок**: хто надсилає запит (паролі, JWT), лише свої нотатки, і той самий `RateLimiter` на `POST /token` проти перебору паролів.
 - [`django_compare/`](../django_compare/README.md) — ті самі middleware і кеш у Django, поруч.
 - [`news_hub`](../../news_hub/README.md) — **додатково**: ті самі ідеї в новинному агрегаторі — rate limit як middleware на `redis.asyncio`, кеш стрічки, фонові задачі.
