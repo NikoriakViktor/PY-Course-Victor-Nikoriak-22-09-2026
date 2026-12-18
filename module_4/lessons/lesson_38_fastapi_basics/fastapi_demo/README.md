@@ -41,10 +41,10 @@
 | `app/main.py` | FastAPI-застосунок: 8 ендпоінтів, модель відповіді `ResponseModel` (час на сервері, PID, попередження) |
 | `app/requirements.txt` | fastapi, uvicorn, pydantic, httpx — для сервера |
 | `app/Dockerfile` | Образ сервера: **один** worker uvicorn, щоб блокування було видно |
-| `load_test.py` | Консольний бенчмарк: 5 тестів, Enter між ними; адреса — `http://localhost:8001` |
+| `load_test.py` | Консольний бенчмарк: 5 тестів, Enter між ними; адреса — `http://localhost:8021` |
 | `streamlit_demo.py` | Streamlit-панель: надсилає N запитів і малює, коли кожен почався й закінчився |
 | `streamlit/requirements.txt`, `streamlit/Dockerfile` | Залежності й образ панелі |
-| `docker-compose.yml` | Сервер (порт 8001) + панель (порт 8534); панель чекає, доки `/health` сервера стане здоровим |
+| `docker-compose.yml` | Сервер (порт 8021) + панель (порт 8534); панель чекає, доки `/health` сервера стане здоровим |
 
 ## Книга
 
@@ -96,10 +96,10 @@ pip install -r app/requirements.txt
 pip install aiohttp
 ```
 
-**6. Запусти сервер** — один процес, порт 8001 (саме його чекають `load_test.py` і панель):
+**6. Запусти сервер** — один процес, порт 8021 (саме його чекають `load_test.py` і панель):
 
 ```bash
-uvicorn app.main:app --port 8001
+uvicorn app.main:app --port 8021
 ```
 
 **7. У другому терміналі** (теж з увімкненим `.venv`) — бенчмарк, Enter між тестами:
@@ -130,8 +130,8 @@ docker compose up --build
 
 | Адреса | Що спробувати |
 |---|---|
-| http://localhost:8001/docs | Swagger UI: ендпоінти згруповані за поведінкою, у кожного — опис. Виконай `GET /sync-broken`, а поки він чекає — `GET /health` в іншій вкладці: `/health` теж чекатиме. Повтори з `/async-correct` — `/health` відповідає одразу |
-| http://localhost:8001/redoc | Та сама документація як довідник |
+| http://localhost:8021/docs | Swagger UI: ендпоінти згруповані за поведінкою, у кожного — опис. Виконай `GET /sync-broken`, а поки він чекає — `GET /health` в іншій вкладці: `/health` теж чекатиме. Повтори з `/async-correct` — `/health` відповідає одразу |
+| http://localhost:8021/redoc | Та сама документація як довідник |
 | http://localhost:8534 | Streamlit-панель у Docker (локально — адреса, яку надрукує `streamlit run`, зазвичай http://localhost:8501): обери ендпоінт і кількість запитів — діаграма покаже, йдуть вони разом чи по черзі |
 
 Сервер навмисно запущено **одним** процесом: з `--workers 4` блокування сховається за іншими процесами, але не зникне.
