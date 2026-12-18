@@ -80,6 +80,12 @@ class ClaudeClient:
             )
         except anthropic.APIError as error:
             raise LLMError(f"Claude: {type(error).__name__}: {error}") from error
+        except TypeError as error:
+            # Немає ні ANTHROPIC_API_KEY, ні входу `ant auth login`: SDK кидає TypeError ще до запиту.
+            # Без цього рядка клієнт отримав би 500, а не зрозумілий 503.
+            if "authentication" not in str(error):
+                raise
+            raise LLMError("Claude: немає облікових даних (ANTHROPIC_API_KEY або `ant auth login`)") from error
         if response.stop_reason == "refusal":
             raise LLMError("Claude відмовився відповідати на цей запит")
         if response.stop_reason == "max_tokens":

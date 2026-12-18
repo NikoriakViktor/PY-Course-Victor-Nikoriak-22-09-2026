@@ -68,6 +68,30 @@ def test_api_error_is_llm_error(claude, monkeypatch) -> None:
         client.complete(messages=[{"role": "user", "content": "x"}])
 
 
+def test_no_credentials_is_llm_error(claude, monkeypatch) -> None:
+    """Без ANTHROPIC_API_KEY і без `ant auth login` SDK кидає TypeError ще до запиту. Текст — справжній, з SDK 2.22."""
+    client, _ = claude
+
+    def no_credentials(**kwargs):
+        raise TypeError('"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials '
+                        'to be set. Or for the `Authorization` header to be explicitly omitted"')
+
+    monkeypatch.setattr(client._client.beta.messages, "create", no_credentials)
+    with pytest.raises(LLMError, match="немає облікових даних"):             # ендпоінт → 503, а не 500
+        client.complete(messages=[{"role": "user", "content": "x"}])
+
+
+def test_other_type_error_is_not_hidden(claude, monkeypatch) -> None:
+    client, _ = claude
+
+    def broken(**kwargs):
+        raise TypeError("unexpected keyword argument 'temperature'")
+
+    monkeypatch.setattr(client._client.beta.messages, "create", broken)
+    with pytest.raises(TypeError, match="temperature"):                     # помилка в нашому коді — не ховаємо
+        client.complete(messages=[{"role": "user", "content": "x"}])
+
+
 def test_fake_llm_remembers_calls() -> None:
     fake = FakeLLM(["перша", "друга"])
     assert [fake.complete(messages=[]).text for _ in range(3)] == ["перша", "друга", "друга"]

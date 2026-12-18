@@ -29,4 +29,4 @@ overrides, покриття 100 %, CI          тести на hook і дозв�
 
 Презентація уроку: [`Як працювати з AI-асистентом.html`](Як%20працювати%20з%20AI-асистентом.html).
 
-Далі: [урок 44. LLM API](../lesson_44_llm_api/note_lesson_44_llm.ipynb) — AI не пише код, а працює всередині застосунку.
+Далі: [урок 44. LLM API](../lesson_44_llm_api/README.md) — AI не пише код, а працює всередині застосунку: [`notes_llm`](../lesson_44_llm_api/notes_llm/README.md), промпт-інжиніринг і eval.
