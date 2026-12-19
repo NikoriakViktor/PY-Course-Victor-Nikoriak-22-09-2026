@@ -311,6 +311,16 @@ session.execute(select(Notebook).options(joinedload(Notebook.notes))).unique().s
 
 Без `unique=True` «один до одного» є лише в Python: база прийме два профілі, а SQLAlchemy попередить `SAWarning: Multiple rows returned with uselist=False`.
 
+`back_populates` пов'язує два боки одного зв'язку ([`../engine_basics/13_back_populates.py`](../engine_basics/13_back_populates.py)). Після `work.notes.append(draft)`:
+
+```text
+back_populates з обох боків   до commit: draft.notebook → Робота
+без back_populates            до commit: draft.notebook → None   + SAWarning: … conflicts with relationship(s): 'Notebook.notes'
+backref="notebook"            до commit: draft.notebook → Робота  (Note.notebook створено автоматично, у класі його не видно)
+```
+
+У Django обидва боки дає один `ForeignKey(related_name="notes")`.
+
 | Запит | Django | SQLAlchemy | Результат |
 |---|---|---|---|
 | нотатки з тегом «дім» | `filter(tags__name="дім")` | `select(Note).join(Note.tags).where(Tag.name == "дім")` | `['Купити молоко', 'Полити квіти', 'Звіт']` |
