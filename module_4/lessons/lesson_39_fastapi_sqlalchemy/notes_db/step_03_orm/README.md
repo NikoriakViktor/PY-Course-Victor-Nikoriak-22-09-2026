@@ -35,6 +35,17 @@
 
 З папки `step_03_orm` (бібліотеки ті самі, що в кроці 2):
 
+
+2. Перейти у WSL:  
+```bash
+cd /mnt/c/Users/victo/PycharmProjects/PY-Course-Victor-Nikoriak-22-09-2026/module_4/lessons/lesson_39_fastapi_sqlalchemy/notes_db/step_03_orm                                                    
+python3 -m venv ~/.venvs/notes                                                                                                                                                                   
+source ~/.venvs/notes/bin/activate                                                                                                                                                               
+pip install -r requirements.txt                                                                                                                                                                  
+fastapi dev --port 8001 
+```
+                                                                                                                                                                         
+
 ```bash
 fastapi dev
 ```

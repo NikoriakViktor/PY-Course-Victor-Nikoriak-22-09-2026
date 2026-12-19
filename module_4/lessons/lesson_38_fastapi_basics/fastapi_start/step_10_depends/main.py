@@ -49,8 +49,8 @@ log_requests(app)                    # друкує кожен запит у к�
 
 NOTES = {
     1: {"id": 1, "title": "Купити молоко", "done": False},
-    2: {"id": 2, "title": "Вивчити FastAPI", "done": False},
-    3: {"id": 3, "title": "Подзвонити мамі", "done": True},
+    2: {"id": 2, "title": "Вивчити FastAPI", "done": True},
+    3: {"id": 3, "title": "Подзвонити мамі", "done": False},
 }
 
 

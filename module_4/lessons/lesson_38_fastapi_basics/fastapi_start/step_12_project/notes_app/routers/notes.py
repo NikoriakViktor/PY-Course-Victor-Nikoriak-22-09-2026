@@ -20,7 +20,10 @@ router = APIRouter(prefix="/notes", tags=["notes"])
 
 
 @router.get("", summary="Список нотаток")
-def list_notes(storage: StorageDep, page: PageParams, search: str = "", done: bool | None = None) -> list[Note]:
+def list_notes(storage: StorageDep,
+               page: PageParams,
+               search: str = "",
+               done: bool | None = None) -> list[Note]:
     """Нотатки з пошуком, фільтром і сторінкою. Залежить від: get_storage. skip/limit — модель Pagination."""
     log_step("ендпоінт list_notes", page=page, search=search, done=done)
     return storage.list(search=search, done=done, skip=page.skip, limit=page.limit)
