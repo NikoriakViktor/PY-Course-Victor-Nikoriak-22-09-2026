@@ -41,6 +41,8 @@
 notes_db/
 ├── README.md                  ← ти тут: карта
 ├── requests_notes_db.ipynb    клієнт: requests до запущеного сервера + погляд у таблицю
+├── dto_pydantic.ipynb         об'єкт ORM → Pydantic DTO → JSON (без сервера)
+├── dto_api/                   те саме живим FastAPI + сторінка / з JSON і лічильником SQL
 ├── step_01_sqlite_raw/        sqlite3, SQL руками, sql_injection_demo.py
 ├── step_02_engine_text/       SQLAlchemy engine + text()
 ├── step_03_orm/               ORM: tables.py, select(), Session
@@ -93,6 +95,10 @@ fastapi dev
 ## Клієнт з Python: ноутбук `requests`
 
 [`requests_notes_db.ipynb`](requests_notes_db.ipynb) — запити до запущеного сервера з Python (`requests`): `POST`, `PATCH`, `DELETE`, а після кожного — погляд прямо в таблицю `notes`. Плюс «перезапусти сервер — нотатки на місці».
+
+[`dto_pydantic.ipynb`](dto_pydantic.ipynb) — як вивести результат запиту в Pydantic і JSON: DTO з `from_attributes`, `model_dump` / `model_dump_json`, вкладені DTO для зв'язків (і чому не по колу), N+1 і `DetachedInstanceError` при перетворенні, DTO для рядка з агрегатом (`label`, `cast`), той самий результат через `response_model` у FastAPI. Самодостатній: SQLite в пам'яті, сервер не потрібен.
+
+[`dto_api/`](dto_api/) — ті самі DTO у FastAPI-проєкті: `fastapi dev` і http://127.0.0.1:8000/ — сторінка з кнопками запитів (`/api/notebooks`, `/api/notes`, `/api/stats`, …), JSON деревом і кількістю SQL на кожну відповідь. У README — що там покращено порівняно з поширеним прикладом `index.html` + `/workers` і готові інструменти (`/docs`, SQLModel, SQLAdmin, fastapi-pagination).
 
 Чому `POST` не можна передати як `GET` з `?title=...` — докладно в ноутбуці кроку 12: [`requests_notes.ipynb`](../../lesson_38_fastapi_basics/fastapi_start/step_12_project/requests_notes.ipynb).
 

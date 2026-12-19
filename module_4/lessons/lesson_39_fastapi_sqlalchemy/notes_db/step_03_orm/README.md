@@ -457,6 +457,8 @@ Note.model_validate(row)        # row — об'єкт NoteRow → модель N
 
 Детально — у довіднику [Pydantic докладно, §12](../../../lesson_38_fastapi_basics/fastapi_start/PYDANTIC.md#12-словник--json--обєкт--модель). **DRF:** це робить `ModelSerializer` — читає поля з об'єкта моделі Django.
 
+Увесь шлях «об'єкт ORM → DTO → JSON» з виводами, вкладеними DTO, DTO для агрегатів і пастками — у ноутбуці [`../dto_pydantic.ipynb`](../dto_pydantic.ipynb).
+
 ## Що спробувати
 
 1. Порівняй `storage.py` кроків 2 і 3: де зник SQL? Що стало замість `row_to_note`?
