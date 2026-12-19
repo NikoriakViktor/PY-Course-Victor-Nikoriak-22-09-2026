@@ -197,6 +197,32 @@ class Note(Base):
 
 Докладно, з питаннями «Подумай», — у [книзі, розділ 11+](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11b_whole_project/#enum).
 
+### `__table_args__`: індекси й обмеження
+
+[`../engine_basics/17_table_args.py`](../engine_basics/17_table_args.py) — аналог Django `class Meta: indexes / constraints`:
+
+```python
+__table_args__ = (
+    Index("ix_notes_title", "title"),
+    CheckConstraint("priority > 0", name="ck_notes_priority_positive"),
+    UniqueConstraint("notebook_id", "title", name="uq_notes_notebook_title"),
+    {"comment": "нотатки користувача"},          # словник — лише останнім
+)
+```
+
+| Вставка | SQLite | PostgreSQL |
+|---|---|---|
+| `priority=-1` | `CHECK constraint failed: ck_notes_priority_positive` | `violates check constraint "ck_notes_priority_positive"` |
+| `priority=None` | записано | записано |
+| дубль `title` у записнику | `UNIQUE constraint failed: notes.notebook_id, notes.title` | `violates unique constraint "uq_notes_notebook_title"` |
+
+`EXPLAIN` показує, що індекс працює: `SEARCH notes USING COVERING INDEX ix_notes_title` (SQLite), `Index Scan using ix_notes_title` (PostgreSQL).
+
+> 🔮 **Подумай:** чому `priority=None` пройшов `CHECK (priority > 0)`?
+> <details><summary>Відповідь</summary>
+> `NULL > 0` дає `NULL` («невідомо»), а `CHECK` відкидає лише `False`. Тому `compensation: Mapped[Optional[int]]` з `CHECK (compensation > 0)` пропускає резюме без зарплати. Заборонити: колонка без `| None` або `IS NOT NULL AND …`.
+> </details>
+
 ## 4. Запити: методи замість тексту
 
 | Дія | Крок 2: SQL | Крок 3: ORM | Django ORM |
