@@ -271,6 +271,83 @@ scalars(select(NoteRow.id, NoteRow.title)).all()   [1, 2, 3]
 | `session.get(NoteRow, id)` | `None` | — (за первинним ключем) | `.filter(pk=id).first()` |
 | `session.scalar(select(func.count())…)` | — | — | `.count()` |
 
+### N+1, `joinedload` і `selectinload`
+
+[`../engine_basics/09_loading.py`](../engine_basics/09_loading.py): три записники, шість нотаток, `Notebook.notes` — колекція.
+
+```text
+--- 1. lazy (за замовчуванням): N+1: запитів 4
+--- 2. joinedload на колекції БЕЗ .unique(): InvalidRequestError
+    The unique() method must be invoked on this Result, as it contains results that include joined eager loads against collections
+--- 3. joinedload на колекції з .unique(): запитів 1        ... LEFT OUTER JOIN notes ...
+--- 5. selectinload на колекції — другий запит з IN (…): запитів 2
+--- 6. joinedload на «один» (Note.notebook) — unique не потрібен: запитів 1
+```
+
+`joinedload` на колекції повторює батьківський рядок для кожного дочірнього, тому SQLAlchemy 2 вимагає `.unique()`:
+
+```python
+session.execute(select(Notebook).options(joinedload(Notebook.notes))).unique().scalars().all()
+```
+
+| | Запитів | Django |
+|---|---|---|
+| lazy | 1 + N | без `select_related` / `prefetch_related` |
+| `joinedload` на «один» | 1 | `select_related("notebook")` |
+| `selectinload` на колекції | 2 | `prefetch_related("notes")` |
+
+Правило: `joinedload` — для зв'язку «до одного», `selectinload` — для колекцій. В `AsyncSession` lazy-завантаження не працює: `MissingGreenlet`.
+
+### Чотири види зв'язків і SELECT до кожного
+
+[`../engine_basics/10_relationships.py`](../engine_basics/10_relationships.py) — як оголосити, [`11_relationship_selects.py`](../engine_basics/11_relationship_selects.py) — як запитувати. Усі результати — справжній вивід.
+
+| Вид | Django | SQLAlchemy |
+|---|---|---|
+| один до одного (`User` ── `UserProfile`) | `OneToOneField` | `ForeignKey(..., unique=True)` + `Mapped["UserProfile \| None"]` |
+| багато до одного (`Note` → `Notebook`) | `ForeignKey` | `ForeignKey(...)` + `Mapped[Notebook \| None]` |
+| один до багатьох (`Notebook` → `notes`) | `related_name` | та сама FK, `Mapped[list["Note"]]` |
+| багато до багатьох (`Note` ── `Tag`) | `ManyToManyField` | `Table("note_tags", …)` + `relationship(secondary=note_tags)` |
+
+Без `unique=True` «один до одного» є лише в Python: база прийме два профілі, а SQLAlchemy попередить `SAWarning: Multiple rows returned with uselist=False`.
+
+| Запит | Django | SQLAlchemy | Результат |
+|---|---|---|---|
+| нотатки з тегом «дім» | `filter(tags__name="дім")` | `select(Note).join(Note.tags).where(Tag.name == "дім")` | `['Купити молоко', 'Полити квіти', 'Звіт']` |
+| те саме без повторів | — | `select(Note).where(Note.tags.any(Tag.name == "дім"))` | `EXISTS (SELECT 1 …)` |
+| з обома тегами | `.filter(tags__name="дім").filter(tags__name="покупки")` | `.where(Tag.name.in_([...])).group_by(Note.id).having(func.count(Tag.id) == 2)` | `['Купити молоко']` |
+| без тегів | `filter(tags__isnull=True)` | `.where(~Note.tags.any())` | `['Чернетка', 'Біг']` |
+| нотатки Олени | `filter(notebook__user__username="olena")` | `.join(Note.notebook).join(Notebook.user).where(User.username == "olena")` | 4 нотатки |
+| нотаток у записнику | `annotate(n=Count("notes"))` | `func.count(Note.id)` + `outerjoin(Notebook.notes)` + `group_by` | `[('Ідеї', 0), ('Спорт', 1), ('Робота', 3), ('Дім', 1)]` |
+| прибрати / додати тег | `milk.tags.remove(buy)`, `.add(buy)` | `milk.tags.remove(buy)`, `.append(buy)` | `DELETE FROM note_tags …`, `INSERT INTO note_tags …` |
+
+Правило завантаження: `joinedload` — для «один до одного» й «багато до одного», `selectinload` — для «один до багатьох» і «багато до багатьох». `.unique()` потрібен лише `joinedload` на колекції.
+
+### `__repr__` в `Base`
+
+[`../engine_basics/12_repr.py`](../engine_basics/12_repr.py): `__repr__` пишуть один раз у `Base`, і його отримують усі моделі. Це аналог `__str__` у Django-моделях.
+
+```python
+class Base(DeclarativeBase):
+    repr_cols_num = 3
+    repr_cols: tuple[str, ...] = ()
+
+    def __repr__(self) -> str:
+        cols = [f"{col}={getattr(self, col)!r}"
+                for idx, col in enumerate(self.__table__.columns.keys())
+                if col in self.repr_cols or idx < self.repr_cols_num]
+        return f"<{self.__class__.__name__} {', '.join(cols)}>"
+```
+
+```text
+без __repr__:  <__main__.NoReprNote object at 0x…>
+з Base:        [<Note id=1, title='Звіт', done=False>, <Note id=2, title='Дзвінок', done=True>]
+```
+
+Тільки колонки, без `relationship`: `note.notebook` у `repr` дає зайвий `SELECT`, а після закриття сесії — `DetachedInstanceError: … lazy load operation of attribute 'notebook' cannot proceed`.
+
+Там само показано `str_256 = Annotated[str, 256]` + `type_annotation_map = {str_256: String(256)}` → `title VARCHAR(256) NOT NULL`.
+
 ## 5. Об'єкт ORM → модель Pydantic: `from_attributes`
 
 Сховище, як і раніше, віддає `Note`, а з бази тепер приходить `NoteRow`. Pydantic за замовчуванням читає поля зі **словника** (`data["title"]`). Щоб він читав їх з **атрибутів об'єкта** (`row.title`), у моделі вмикаємо `from_attributes`:
