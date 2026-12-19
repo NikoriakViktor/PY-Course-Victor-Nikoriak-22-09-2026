@@ -325,6 +325,28 @@ select(Notebook).join(Notebook.notes).where(Note.is_pinned).options(contains_eag
 > Нічого не зміниться: колекція лишиться повною. Перезаписати її можна через `execution_options(populate_existing=True)`, але тоді в сесії лежить «обрізана» колекція. Тому `contains_eager` з фільтром — лише для читання.
 > </details>
 
+#### По 2 останні нотатки в кожному записнику
+
+[`../engine_basics/16_eager_limit.py`](../engine_basics/16_eager_limit.py): `.limit(2)` у головному запиті обрізає записники, тому ліміт ставлять у корельований підзапит:
+
+```python
+subq = (select(Note.id).where(Note.notebook_id == Notebook.id)
+        .order_by(Note.id.desc()).limit(2)
+        .scalar_subquery().correlate(Notebook))
+select(Notebook).join(Note, Note.id.in_(subq)).options(contains_eager(Notebook.notes))
+```
+
+```text
+→ [('Робота', [(2, 'Дзвінок'), (3, 'План')]), ('Дім', [(6, 'Сир'), (7, 'Ремонт')])]   1 запит, SQLite і PostgreSQL
+```
+
+> 🔮 **Подумай:** а якщо в підзапиті написати `order_by(Notebook.id.desc())`?
+> <details><summary>Відповідь</summary>
+> У межах одного записника `Notebook.id` однаковий, тож нотатки не відсортовано. PostgreSQL повернув перші: `[(1, 'Звіт'), (2, 'Дзвінок')]`, а SQLite відповів `no such column: notebooks.id`. Сортуй те, що обмежуєш: `Note.id.desc()`.
+> </details>
+
+Там само: `joinedload(Notebook.notes).joinedload(Note.tags)` завантажує три рівні одним запитом (Django: `prefetch_related("notes__tags")`), а `select_from(Notebook, Note)` без умови дає 14 рядків замість 7 і `SAWarning: … cartesian product`.
+
 ### Чотири види зв'язків і SELECT до кожного
 
 [`../engine_basics/10_relationships.py`](../engine_basics/10_relationships.py) — як оголосити, [`11_relationship_selects.py`](../engine_basics/11_relationship_selects.py) — як запитувати. Усі результати — справжній вивід.
