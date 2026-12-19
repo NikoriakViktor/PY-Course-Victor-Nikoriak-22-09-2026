@@ -92,6 +92,31 @@ fastapi dev
 
 У консолі сервера тепер видно не лише запити, а й **кожен SQL**, який пішов у базу (рядки `SQL  ...`).
 
+### Якщо Windows блокує SQLAlchemy
+
+На деяких Windows (Smart App Control або інша політика безпеки) `fastapi dev` падає вже на `from sqlalchemy import ...`:
+
+```text
+ImportError: DLL load failed while importing _cache_key_cy: An Application Control policy has blocked this file.
+```
+
+Код уроку тут ні до чого. SQLAlchemy має скомпільовані модулі (`.pyd`) для швидкості, і Windows не дає Python їх завантажити. Поруч лежать ті самі модулі на чистому Python, але Python бере `.pyd` першим. Рішення — один раз перевстановити SQLAlchemy **без** скомпільованих модулів (компілятор не потрібен). PowerShell, у своєму `.venv`:
+
+```powershell
+$env:DISABLE_SQLALCHEMY_CEXT = "1"
+pip install --force-reinstall --no-deps --no-binary sqlalchemy sqlalchemy
+```
+
+Перевірка: має надрукувати `False` (скомпільованих модулів немає), і тоді `fastapi dev` запуститься.
+
+```powershell
+python -c "from sqlalchemy.util import has_compiled_ext; print(has_compiled_ext())"
+```
+
+Для навчального проєкту різниці в швидкості не помітиш. Smart App Control заради цього не вимикай: увімкнути його знову можна лише перевстановленням Windows.
+
+Ще одна причина помилок імпорту — запуск не з тієї папки. `fastapi dev` запускай з папки кроку (там `pyproject.toml`), а не з `notes_app`.
+
 ## Клієнт з Python: ноутбук `requests`
 
 [`requests_notes_db.ipynb`](requests_notes_db.ipynb) — запити до запущеного сервера з Python (`requests`): `POST`, `PATCH`, `DELETE`, а після кожного — погляд прямо в таблицю `notes`. Плюс «перезапусти сервер — нотатки на місці».
@@ -185,6 +210,7 @@ fastapi dev
 | нотатка з лапкою в тексті ламає запит або видаляє зайве | SQL складено f-рядком — ін'єкція | лише параметри: `?`, `:name`, ORM |
 | `alembic revision --autogenerate` створює порожню міграцію | `target_metadata` у `env.py` не вказує на `Base.metadata`, або класи не імпортовано | `from notes_app.tables import Base`; `target_metadata = Base.metadata` |
 | `Cannot add a NOT NULL column with default value NULL` | нова колонка `NOT NULL` без `server_default` | `server_default=""` у `mapped_column` |
+| `ImportError: DLL load failed while importing _cache_key_cy: An Application Control policy has blocked this file` | Windows блокує скомпільовані модулі SQLAlchemy | перевстановити без них — [Якщо Windows блокує SQLAlchemy](#якщо-windows-блокує-sqlalchemy) |
 | `Note` не читає `NoteRow`: `Input should be a valid dictionary or instance of Note` | у `Note` немає `from_attributes=True` | `model_config = ConfigDict(from_attributes=True)` |
 
 ## Наступний урок: middleware і Redis
