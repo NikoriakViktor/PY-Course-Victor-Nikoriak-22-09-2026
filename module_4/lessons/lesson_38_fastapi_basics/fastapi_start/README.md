@@ -106,7 +106,7 @@ step_03_path_params/
 
 ## Підготовка (один раз)
 
-Потрібен Python 3.10 або новіший: у коді є записи `bool | None`. Залежності в усіх кроках однакові, тому **одне віртуальне середовище на всі 12 кроків** — у папці `fastapi_start`.
+Потрібен Python 3.11 або новіший: FastAPI 0.162.6+ на 3.10 не встановлюється (`Requires-Python >=3.11`). Залежності в усіх кроках однакові, тому **одне віртуальне середовище на всі 12 кроків** — у папці `fastapi_start`.
 
 **1. Перейди в папку** (з кореня репозиторію):
 
@@ -117,7 +117,7 @@ cd module_4/lessons/lesson_38_fastapi_basics/fastapi_start
 **2. Створи віртуальне середовище.** Windows PowerShell:
 
 ```powershell
-python -m venv .venv
+py -m venv .venv
 ```
 
 Linux / macOS:
@@ -137,6 +137,8 @@ Linux / macOS:
 ```bash
 source .venv/bin/activate
 ```
+
+Python 3.11+; macOS, WSL і типові помилки (`py` / `python3`, «running scripts is disabled», Windows блокує бібліотеку): [Запуск на Windows, Linux, macOS](../../RUNNING.md).
 
 На початку рядка терміналу з'явиться `(.venv)`. Якщо PowerShell пише «running scripts is disabled» — дивись [Типові помилки](#типові-помилки).
 

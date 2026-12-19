@@ -35,6 +35,8 @@
 
 ## Запуск
 
+Команди для Windows, Linux і macOS (середовище, змінні, типові помилки) — [Запуск на Windows, Linux, macOS](../../../RUNNING.md).
+
 З папки `step_04_alembic`:
 
 ```bash

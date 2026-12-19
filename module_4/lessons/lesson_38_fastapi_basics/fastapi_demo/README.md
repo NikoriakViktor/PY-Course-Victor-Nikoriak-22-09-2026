@@ -66,10 +66,16 @@
 cd module_4/lessons/lesson_38_fastapi_basics/fastapi_demo
 ```
 
-**2. Створи віртуальне середовище:**
+**2. Створи віртуальне середовище.** Windows PowerShell:
+
+```powershell
+py -m venv .venv
+```
+
+Linux / macOS:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 ```
 
 **3. Увімкни його.** Windows PowerShell:
@@ -83,6 +89,8 @@ Linux / macOS:
 ```bash
 source .venv/bin/activate
 ```
+
+Python 3.11+; macOS, WSL і типові помилки (`py` / `python3`, «running scripts is disabled», Windows блокує бібліотеку): [Запуск на Windows, Linux, macOS](../../RUNNING.md).
 
 **4. Встанови залежності сервера:**
 

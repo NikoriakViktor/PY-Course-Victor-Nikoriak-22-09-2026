@@ -105,7 +105,7 @@ cd module_4/lessons/lesson_39_fastapi_sqlalchemy/news_hub
 **2. Створи віртуальне середовище.** Windows PowerShell:
 
 ```powershell
-python -m venv .venv
+py -m venv .venv
 ```
 
 Linux / macOS:
@@ -125,6 +125,8 @@ Linux / macOS:
 ```bash
 source .venv/bin/activate
 ```
+
+Python 3.11+; macOS, WSL і типові помилки (`py` / `python3`, «running scripts is disabled», Windows блокує бібліотеку): [Запуск на Windows, Linux, macOS](../../RUNNING.md).
 
 **4. Встанови залежності:**
 

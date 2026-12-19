@@ -37,6 +37,8 @@
 
 ## Запуск
 
+Команди для Windows, Linux і macOS (середовище, змінні, типові помилки) — [Запуск на Windows, Linux, macOS](../../../RUNNING.md).
+
 Середовище — те саме, що для `fastapi_start` ([Підготовка](../../../lesson_38_fastapi_basics/fastapi_start/README.md#підготовка-один-раз)); для цього кроку нових бібліотек не потрібно. З папки `notes_db`:
 
 ```bash
