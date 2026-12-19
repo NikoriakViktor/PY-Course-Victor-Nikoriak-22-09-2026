@@ -12,7 +12,7 @@
 
 - [Карта кроків](#карта-кроків)
 - [Що міняється від кроку до кроку](#що-міняється-від-кроку-до-кроку)
-- [Підготовка](#підготовка)
+- [Підготовка](#підготовка) · [Якщо Windows блокує SQLAlchemy](#якщо-windows-блокує-sqlalchemy) · [Запуск через WSL](#запуск-через-wsl)
 - [Клієнт з Python: ноутбук `requests`](#клієнт-з-python-ноутбук-requests)
 - [Django ORM ↔ SQLAlchemy](#django-orm--sqlalchemy)
 - [Django чи FastAPI: що обрати](#django-чи-fastapi-що-обрати)
@@ -118,6 +118,53 @@ python -c "from sqlalchemy.util import has_compiled_ext; print(has_compiled_ext(
 Для навчального проєкту різниці в швидкості не помітиш. Smart App Control заради цього не вимикай: увімкнути його знову можна лише перевстановленням Windows.
 
 Ще одна причина помилок імпорту — запуск не з тієї папки. `fastapi dev` запускай з папки кроку (там `pyproject.toml`), а не з `notes_app`.
+
+### Запуск через WSL
+
+Другий шлях, якщо Windows блокує SQLAlchemy: запускати кроки в WSL (Linux усередині Windows). Політика Windows там не діє, а браузер на Windows однаково відкриває сервер за адресою `127.0.0.1`.
+
+Windows-середовище `.venv` у WSL не працює: там `.pyd` і `python.exe`, а WSL потрібні Linux-пакети. Тому в WSL — окреме середовище; створи його один раз:
+
+```bash
+python3 -m venv ~/.venvs/notes
+```
+
+Далі — три кроки.
+
+**1.** Відкрий термінал WSL (Ubuntu) і перейди в папку кроку. Диск `C:` у WSL — це `/mnt/c`, тому шлях повний:
+
+```bash
+cd /mnt/c/Users/<твоє_ім'я>/PycharmProjects/PY-Course-Victor-Nikoriak-22-09-2026/module_4/lessons/lesson_39_fastapi_sqlalchemy/notes_db/step_03_orm
+```
+
+**2.** Увімкни середовище і постав бібліотеки кроку (`pip install` — один раз на крок):
+
+```bash
+source ~/.venvs/notes/bin/activate
+```
+
+```bash
+pip install -r requirements.txt
+```
+
+**3.** Запусти сервер:
+
+```bash
+fastapi dev --port 8001
+```
+
+У браузері на Windows: http://127.0.0.1:8001/ — нотатки і шлях кожного запиту, http://127.0.0.1:8001/docs — API.
+
+Чому так:
+
+| Що | Навіщо |
+|---|---|
+| `cd /mnt/c/...` повним шляхом | після відкриття WSL ти в домашній папці `~`; відносний шлях `module_4/...` звідти не знайдеться |
+| середовище в `~/.venvs`, а не в папці проєкту | файли на `/mnt/c` з WSL читаються повільно; встановлення туди займає в рази довше |
+| запуск з папки кроку, а не з `notes_app` | там `pyproject.toml`, з якого `fastapi dev` бере застосунок |
+| `--port 8001` | якщо 8000 уже зайнятий (наприклад, сервером з Windows), буде `Address already in use` |
+
+Наступного разу — лише `cd` до потрібного кроку, `source ~/.venvs/notes/bin/activate` і `fastapi dev --port 8001`. Для кроку 4 (Alembic) спершу `pip install -r requirements.txt` у його папці.
 
 ## Клієнт з Python: ноутбук `requests`
 
