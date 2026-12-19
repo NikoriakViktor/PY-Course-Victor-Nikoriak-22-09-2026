@@ -100,12 +100,14 @@ fastapi dev
 ImportError: DLL load failed while importing _cache_key_cy: An Application Control policy has blocked this file.
 ```
 
-Код уроку тут ні до чого. SQLAlchemy має скомпільовані модулі (`.pyd`) для швидкості, і Windows не дає Python їх завантажити. Поруч лежать ті самі модулі на чистому Python, але Python бере `.pyd` першим. Рішення — один раз перевстановити SQLAlchemy **без** скомпільованих модулів (компілятор не потрібен). PowerShell, у своєму `.venv`:
+Код уроку тут ні до чого. SQLAlchemy має скомпільовані модулі (`.pyd`) для швидкості, і Windows не дає Python їх завантажити. Поруч лежать ті самі модулі на чистому Python, але Python бере `.pyd` першим. Рішення — один раз поставити офіційну збірку SQLAlchemy **на чистому Python**: на PyPI вона лежить поруч зі звичайною, файл `sqlalchemy-…-py3-none-any.whl`. PowerShell, у своєму `.venv`:
 
 ```powershell
-$env:DISABLE_SQLALCHEMY_CEXT = "1"
-pip install --force-reinstall --no-deps --no-binary sqlalchemy sqlalchemy
+pip download sqlalchemy --no-deps --only-binary :all: --platform any -d $env:TEMP\sa_wheel
+pip install --force-reinstall --no-deps (Get-ChildItem $env:TEMP\sa_wheel\sqlalchemy-*-py3-none-any.whl).FullName
 ```
+
+Перша команда лише завантажує файл (`--platform any` — збірку без `.pyd`), друга ставить його замість звичайної. Збирати SQLAlchemy з вихідного коду (`--no-binary sqlalchemy`) не допоможе: якщо на комп'ютері є компілятор, збірка знову створить ті самі `.pyd`.
 
 Перевірка: має надрукувати `False` (скомпільованих модулів немає), і тоді `fastapi dev` запуститься.
 
@@ -210,7 +212,7 @@ python -c "from sqlalchemy.util import has_compiled_ext; print(has_compiled_ext(
 | нотатка з лапкою в тексті ламає запит або видаляє зайве | SQL складено f-рядком — ін'єкція | лише параметри: `?`, `:name`, ORM |
 | `alembic revision --autogenerate` створює порожню міграцію | `target_metadata` у `env.py` не вказує на `Base.metadata`, або класи не імпортовано | `from notes_app.tables import Base`; `target_metadata = Base.metadata` |
 | `Cannot add a NOT NULL column with default value NULL` | нова колонка `NOT NULL` без `server_default` | `server_default=""` у `mapped_column` |
-| `ImportError: DLL load failed while importing _cache_key_cy: An Application Control policy has blocked this file` | Windows блокує скомпільовані модулі SQLAlchemy | перевстановити без них — [Якщо Windows блокує SQLAlchemy](#якщо-windows-блокує-sqlalchemy) |
+| `ImportError: DLL load failed while importing _cache_key_cy: An Application Control policy has blocked this file` | Windows блокує скомпільовані модулі SQLAlchemy | поставити збірку на чистому Python — [Якщо Windows блокує SQLAlchemy](#якщо-windows-блокує-sqlalchemy) |
 | `Note` не читає `NoteRow`: `Input should be a valid dictionary or instance of Note` | у `Note` немає `from_attributes=True` | `model_config = ConfigDict(from_attributes=True)` |
 
 ## Наступний урок: middleware і Redis
