@@ -8,6 +8,17 @@
 - ✅ практичні завдання й домашні роботи
 - ✅ workflow роботи через GitHub (як у реальній IT-команді)
 
+## 📚 Відкриті книги
+
+Книги автора на [nikoriak.dev](https://nikoriak.dev/books/): безкоштовно, українською, з ноутбуками Google Colab.
+
+| Книга | Про що |
+|---|---|
+| [Основи Python](https://nikoriak.dev/python-fundamentals/) | від першої програми до ООП, алгоритмів і конкурентності |
+| [Data Science і візуалізація](https://nikoriak.dev/data-science-visualization/) | pandas, Matplotlib, Seaborn, Plotly, DuckDB, дашборди на Streamlit і Dash |
+| [Notes Chat App — книга Django](https://nikoriak.dev/notes_chat_app/) | Django від основ до production: ORM, REST API, WebSocket-чат, Celery, Docker |
+| [News Hub — книга FastAPI](https://nikoriak.dev/news_hub/) | FastAPI від типів і Pydantic до Docker, Compose і CI/CD |
+
 ## 📖 Книга курсу
 
 Повна теорія, довідники та інструкції — у [книзі курсу на GitHub Pages](https://nikoriakviktor.github.io/PY-Course-Victor-Nikoriak-22-09-2026/).
