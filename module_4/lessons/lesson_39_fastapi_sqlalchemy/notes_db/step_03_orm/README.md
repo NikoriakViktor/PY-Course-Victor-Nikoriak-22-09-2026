@@ -250,6 +250,27 @@ self.session.commit()
 
 У кроках 1–2 ми переписували обидві колонки (`SET title = ?, done = ?`). Тепер — лише `done`.
 
+### `execute` чи `scalars`
+
+[`../engine_basics/08_results.py`](../engine_basics/08_results.py), три нотатки:
+
+```text
+execute(select(NoteRow)).all()      [(NoteRow(id=1, title='Купити молоко'),), (NoteRow(id=2, …),), (NoteRow(id=3, …),)]
+scalars(select(NoteRow)).all()      [NoteRow(id=1, title='Купити молоко'), NoteRow(id=2, …), NoteRow(id=3, …)]
+execute(select(NoteRow.id, NoteRow.title)).all()   [(1, 'Купити молоко'), (2, 'Вивчити FastAPI'), (3, 'Подзвонити мамі')]
+scalars(select(NoteRow.id, NoteRow.title)).all()   [1, 2, 3]
+```
+
+`execute` завжди дає рядки `Row`, тобто кортежі, навіть з одним елементом. `scalars()` бере з кожного рядка **перший** елемент. Тому для одного класу чи однієї колонки — `scalars`, для кількох колонок — `execute` або `.mappings()`.
+
+| Метод | Нуль рядків | Кілька рядків | Django |
+|---|---|---|---|
+| `.first()` | `None` | перший | `.first()` |
+| `.one()` | `NoResultFound` | `MultipleResultsFound` | `.get()` → `DoesNotExist` / `MultipleObjectsReturned` |
+| `.one_or_none()` | `None` | `MultipleResultsFound` | — |
+| `session.get(NoteRow, id)` | `None` | — (за первинним ключем) | `.filter(pk=id).first()` |
+| `session.scalar(select(func.count())…)` | — | — | `.count()` |
+
 ## 5. Об'єкт ORM → модель Pydantic: `from_attributes`
 
 Сховище, як і раніше, віддає `Note`, а з бази тепер приходить `NoteRow`. Pydantic за замовчуванням читає поля зі **словника** (`data["title"]`). Щоб він читав їх з **атрибутів об'єкта** (`row.title`), у моделі вмикаємо `from_attributes`:
