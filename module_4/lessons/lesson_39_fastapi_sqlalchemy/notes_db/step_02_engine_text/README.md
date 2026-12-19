@@ -150,7 +150,153 @@ INFO:     Waiting for application shutdown.
 > SQLAlchemy. Він знає, який формат параметрів чекає драйвер конкретної бази: `sqlite3` — `?`, `psycopg` для PostgreSQL — `%(title)s`. Ти пишеш `:title` один раз, а SQLAlchemy перекладає для бази з `DATABASE_URL`.
 > </details>
 
-Офіційний спосіб побачити SQL — `create_engine(url, echo=True)`: SQLAlchemy друкує те саме, але довше. У `request_log.py` ми підписались на подію `before_cursor_execute`, щоб вивід був коротким і поруч з логами запитів.
+Офіційний спосіб побачити SQL — `create_engine(url, echo=True)`: SQLAlchemy друкує те саме, але довше (розділ 4 нижче). У `request_log.py` ми підписались на подію `before_cursor_execute`, щоб вивід був коротким і поруч з логами запитів.
+
+## 4. Що всередині engine: шари, `echo=True`, `MetaData`, sync і async
+
+Скрипти без FastAPI — лише engine і SQL: [`../engine_basics/`](../engine_basics/README.md). Кожен працює на SQLite одразу, а з `DATABASE_URL` — на PostgreSQL. Усі виводи нижче — з реального запуску (`engine_basics/expected_output/`).
+
+### Шари SQLAlchemy
+
+```text
+SQLAlchemy ORM        Session, класи-моделі                 ← крок 3
+─────────────────────────────────────────────────────────────────────
+SQLAlchemy Core       Schema/Types       Table, Column, String
+                      SQL Expression     select(), text()
+                      Engine             create_engine(url)
+                        ├─ Pool          QueuePool: тримає з'єднання
+                        └─ Dialect       sqlite / postgresql: як писати SQL
+─────────────────────────────────────────────────────────────────────
+DBAPI (драйвер)       sqlite3 · psycopg · aiosqlite · asyncpg
+```
+
+`python 03_layers.py` — шари в живому engine і той самий `select().ilike()` для двох баз:
+
+```text
+Dialect           sqlite
+DBAPI (драйвер)   pysqlite → модуль sqlite3.dbapi2
+Connection Pool   QueuePool
+
+SQLite:     ... WHERE lower(notes.title) LIKE lower(?)
+PostgreSQL: ... WHERE notes.title ILIKE %(title_1)s::VARCHAR
+```
+
+> **🔮 Подумай.** Чому для SQLite вийшло `lower(...) LIKE lower(?)`?
+>
+> <details><summary>Відповідь</summary>
+>
+> У SQLite немає `ILIKE`. Діалект знає, що вміє конкретна база, і перекладає `.ilike()` відповідно.
+> </details>
+
+### `echo=True`
+
+```python
+engine = create_engine(
+    url,
+    echo=True,           # друкувати SQL; у продакшні — False
+    # pool_size=5,       # скільки з'єднань пул тримає відкритими
+    # max_overflow=10,   # скільки ще можна відкрити понад pool_size у пік
+)
+
+with engine.connect() as conn:
+    res = conn.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
+    print(f"{res.all()=}")
+```
+
+`python 01_sync_echo.py` (дату й час на початку рядків прибрано):
+
+```text
+INFO sqlalchemy.engine.Engine BEGIN (implicit)
+INFO sqlalchemy.engine.Engine SELECT 1, 2, 3 UNION SELECT 4, 5, 6
+INFO sqlalchemy.engine.Engine [generated in 0.00017s] ()
+res.all()=[(1, 2, 3), (4, 5, 6)]
+INFO sqlalchemy.engine.Engine ROLLBACK
+...
+INFO sqlalchemy.engine.Engine INSERT INTO demo_notes (title) VALUES (?)
+INFO sqlalchemy.engine.Engine [generated in 0.00006s] ('Купити молоко',)
+```
+
+На PostgreSQL той самий `INSERT` — `VALUES (%(title)s)` з `{'title': 'Купити молоко'}`, а на першому з'єднанні ще три службові запити (`select pg_catalog.version()` …); на наступних їх немає.
+
+> **🔮 Подумай.** Ми лише читали. Звідки `ROLLBACK`?
+>
+> <details><summary>Відповідь</summary>
+>
+> З'єднання завжди в транзакції (`BEGIN (implicit)`). Блок закінчився без `conn.commit()` — engine відкотив транзакцію. Записане без `commit()` теж пропало б.
+> </details>
+
+У кроці `echo` не ввімкнено: `log_sql` у `request_log.py` друкує той самий SQL одним рядком поруч з логами запиту (розділ 3 вище).
+
+### `MetaData` і `Table`: таблиця як об'єкт
+
+У `db.py` таблиця — рядок `CREATE TABLE` у `text()`. Core вміє описати її об'єктом (`python 04_metadata.py`):
+
+```python
+metadata_obj = MetaData()                 # каталог таблиць
+
+notes_table = Table(
+    "notes",
+    metadata_obj,
+    Column("id", Integer, primary_key=True),
+    Column("title", String(200), nullable=False),
+    Column("done", Boolean, nullable=False, default=False),
+)
+
+metadata_obj.create_all(engine)           # CREATE TABLE для кожної таблиці каталогу, якої ще немає
+```
+
+```text
+INFO sqlalchemy.engine.Engine PRAGMA main.table_info("notes")
+INFO sqlalchemy.engine.Engine 
+CREATE TABLE notes (
+	id INTEGER NOT NULL, 
+	title VARCHAR(200) NOT NULL, 
+	done BOOLEAN NOT NULL, 
+	PRIMARY KEY (id)
+)
+INFO sqlalchemy.engine.Engine COMMIT
+```
+
+Пастка, яку показав запуск: у `insert(notes_table)` зі списком словників колонки беруться з **першого** словника. `[{"a": "x"}, {"a": "y", "b": True}]` записує `b = False` для обох рядків. Тому в кожному словнику — однакові ключі.
+
+| | `text()` (цей крок) | `MetaData` + `Table` | ORM (крок 3) |
+|---|---|---|---|
+| таблиця | рядок `CREATE TABLE` | `Table("notes", metadata_obj, Column(...))` | `class NoteRow(Base)` |
+| каталог | — | `metadata_obj` | `Base.metadata` — той самий `MetaData` |
+| створити | `conn.execute(text("CREATE …"))` | `metadata_obj.create_all(engine)` | `Base.metadata.create_all(engine)` |
+
+### Синхронний і асинхронний engine
+
+```python
+async_engine = create_async_engine("postgresql+asyncpg://…", echo=True)
+
+
+async def get_123():
+    async with async_engine.connect() as conn:
+        res = await conn.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
+        print(f"{res.all()=}")
+
+
+asyncio.run(get_123())
+```
+
+`python 02_async_engine.py` — журнал той самий, що в синхронного. А без `await`:
+
+```text
+без await: <coroutine object AsyncConnection.execute at 0x…>
+AttributeError: 'coroutine' object has no attribute 'first'
+```
+
+| | Синхронний | Асинхронний |
+|---|---|---|
+| створити | `create_engine(url)` | `create_async_engine(url)` |
+| драйвер в адресі | `sqlite://`, `postgresql+psycopg://` | `sqlite+aiosqlite://`, `postgresql+asyncpg://` |
+| з'єднання | `with engine.connect()` | `async with engine.connect()` |
+| SQL | `conn.execute(...)` | `await conn.execute(...)` |
+| закрити пул | `engine.dispose()` | `await engine.dispose()` |
+| ендпоінт FastAPI | `def` — FastAPI запускає в окремому потоці | `async def` |
+
+Нотатки лишаються синхронними: асинхронним мав би бути весь ланцюжок (ендпоінт, драйвер, `await` на кожному кроці). Async — у `news_hub`.
 
 ## Що спробувати
 
@@ -159,6 +305,8 @@ INFO:     Waiting for application shutdown.
 3. Запусти з іншою базою (PowerShell: `$env:DATABASE_URL="sqlite:///other.db"`, bash: `DATABASE_URL=sqlite:///other.db uvicorn ...`) — з'явиться новий файл з трьома нотатками.
 4. Створи кілька нотаток підряд і подивись: «взяли з'єднання з пулу» — нового підключення до файлу немає.
 5. Зупини сервер (`Ctrl+C`) — останній рядок: «закрили з'єднання пулу».
+6. У `create_engine(url)` у `db.py` додай `echo=True` і створи нотатку: що показує `echo`, чого немає в `log_sql`?
+7. Запусти `../engine_basics/02_async_engine.py`, прибери `await` перед `conn.execute` — подивись на помилку.
 
 ## Django ↔ FastAPI
 

@@ -44,7 +44,8 @@ notes_db/
 ├── step_01_sqlite_raw/        sqlite3, SQL руками, sql_injection_demo.py
 ├── step_02_engine_text/       SQLAlchemy engine + text()
 ├── step_03_orm/               ORM: tables.py, select(), Session
-└── step_04_alembic/           Alembic: alembic.ini, migrations/, поле content
+├── step_04_alembic/           Alembic: alembic.ini, migrations/, поле content
+└── engine_basics/             без FastAPI: echo=True, шари Core, MetaData/Table, sync і async engine, sessionmaker
 ```
 
 ## Що міняється від кроку до кроку

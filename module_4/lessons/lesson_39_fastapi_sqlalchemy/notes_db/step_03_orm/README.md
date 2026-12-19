@@ -121,6 +121,41 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 **Сесія** (`Session`) — «робоче місце»: ти кладеш у неї нові об'єкти (`add`), змінюєш атрибути завантажених, позначаєш на видалення (`delete`), а `commit()` перетворює все це на `INSERT`, `UPDATE`, `DELETE` і зберігає однією транзакцією. Закрив сесію без `commit()` — зміни відкотились.
 
+### `sessionmaker`: фабрика сесій
+
+Коли налаштувань сесії стає більше, їх задають один раз у фабриці ([`../engine_basics/05_sessionmaker.py`](../engine_basics/05_sessionmaker.py)):
+
+```python
+SessionLocal = sessionmaker(sync_engine, expire_on_commit=False)            # один раз
+AsyncSessionLocal = async_sessionmaker(async_engine, expire_on_commit=False)
+
+with SessionLocal() as session:
+    res = session.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
+
+async with AsyncSessionLocal() as session:
+    res = await session.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
+```
+
+```text
+Session(engine): Session | SessionLocal(): Session
+expire_on_commit: True проти False
+```
+
+Пастка — одне ім'я для фабрики і сесії:
+
+```python
+session = sessionmaker(sync_engine)
+with session() as session:          # тепер session — сесія, а не фабрика
+    ...
+session()
+```
+
+```text
+TypeError: 'Session' object is not callable
+```
+
+Фабрику називають `SessionLocal` або `session_factory`.
+
 ## 4. Запити: методи замість тексту
 
 | Дія | Крок 2: SQL | Крок 3: ORM | Django ORM |
