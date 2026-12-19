@@ -156,6 +156,47 @@ TypeError: 'Session' object is not callable
 
 Фабрику називають `SessionLocal` або `session_factory`.
 
+### Варіанти колонок: `Enum`, час, `NULL`, `Annotated`
+
+Скрипти [`../engine_basics/06_column_variants.py`](../engine_basics/06_column_variants.py) і [`07_annotated.py`](../engine_basics/07_annotated.py) запущено на PostgreSQL 16 і SQLite. Виводи лежать у `engine_basics/expected_output/`.
+
+**`choices` → чотири варіанти** на `repeat_pattern` з Django-моделі `Reminder`:
+
+| | Django `choices` | `String` + `CHECK` | `Mapped[Enum]` | `Enum` + `values_callable` | `Enum(native_enum=False, create_constraint=True)` |
+|---|---|---|---|---|---|
+| у базі після `DAILY` | `'daily'` | `'daily'` | **`'DAILY'`** (ім'я) | `'daily'` | `'daily'` |
+| PostgreSQL не прийме `'yearly'` | ні | так | так (`CREATE TYPE … AS ENUM`) | так | так |
+| SQLite не прийме `'yearly'` | ні | так | **ні** — падає читання: `LookupError` | **ні** | так |
+
+Нове значення (`'monthly'`) Alembic autogenerate **не бачить** (`autogenerate бачить змін: 0 []`) ні в `Enum`, ні в `CHECK`. Міграцію пишуть руками: `op.execute("ALTER TYPE … ADD VALUE 'monthly'")`.
+
+**`created_at` — п'ять варіантів**, PostgreSQL, пояс сесії `Europe/Kyiv`:
+
+```text
+T1 TIMEZONE('utc', now())                → datetime(2026, 12, 19, 5, 49, 10, 670830)              без поясу, UTC
+T2 func.now()                            → datetime(2026, 12, 19, 7, 49, 10, 663433)              без поясу, Київ
+T3 DateTime(timezone=True) + func.now()  → datetime(2026, 12, 19, 7, 49, 10, 663433, tzinfo=ZoneInfo('Europe/Kyiv'))
+```
+
+T3 — як Django з `USE_TZ = True`. На SQLite `TIMEZONE()` падає: `OperationalError: unknown function: TIMEZONE()`. А `now()` у PostgreSQL — час **початку транзакції**.
+
+**`NULL`:** `Mapped[Optional[int]]`, `Mapped[int | None]` і `mapped_column(nullable=True)` дають однакову колонку `INTEGER`; без них — `INTEGER NOT NULL`.
+
+**`Annotated` для колонок** — той самий, що в FastAPI:
+
+```python
+intpk = Annotated[int, mapped_column(primary_key=True)]
+created_at = Annotated[datetime.datetime, mapped_column(server_default=func.now())]
+
+class Note(Base):
+    id: Mapped[intpk]
+    created_at: Mapped[created_at]
+```
+
+`datetime.datetime.utcnow` у шаблонах на Python 3.12 дає `DeprecationWarning: datetime.datetime.utcnow() is deprecated…` і час без поясу. Замість нього пиши `datetime.datetime.now(datetime.UTC)` або `func.now()`.
+
+Докладно, з питаннями «Подумай», — у [книзі, розділ 11+](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11b_whole_project/#enum).
+
 ## 4. Запити: методи замість тексту
 
 | Дія | Крок 2: SQL | Крок 3: ORM | Django ORM |
