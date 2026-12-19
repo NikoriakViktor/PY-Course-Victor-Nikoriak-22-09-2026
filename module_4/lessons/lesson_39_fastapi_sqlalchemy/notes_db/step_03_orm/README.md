@@ -321,6 +321,14 @@ backref="notebook"            до commit: draft.notebook → Робота  (Not
 
 У Django обидва боки дає один `ForeignKey(related_name="notes")`.
 
+Фільтрований зв'язок «лише закріплені нотатки» через `primaryjoin` ([`../engine_basics/14_primaryjoin.py`](../engine_basics/14_primaryjoin.py)):
+
+| Варіант | Результат запуску |
+|---|---|
+| `primaryjoin` + `back_populates="notebook"` | читання працює, але `append` → `ValueError: Bidirectional attribute conflict detected` + `SAWarning` |
+| `primaryjoin` + `viewonly=True` + `order_by` | `['План', 'Звіт']`; `append` мовчки не записується — пиши через `notes` |
+| `selectinload(Notebook.notes.and_(Note.is_pinned))` | фільтр лише в цьому запиті; Django: `Prefetch("notes", queryset=Note.objects.filter(is_pinned=True))` |
+
 | Запит | Django | SQLAlchemy | Результат |
 |---|---|---|---|
 | нотатки з тегом «дім» | `filter(tags__name="дім")` | `select(Note).join(Note.tags).where(Tag.name == "дім")` | `['Купити молоко', 'Полити квіти', 'Звіт']` |
