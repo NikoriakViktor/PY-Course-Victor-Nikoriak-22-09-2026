@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | 1 | [`step_01_sqlite_raw/`](step_01_sqlite_raw/README.md) | Сирий SQL | `sqlite3`, `CREATE TABLE`, `SELECT/INSERT/UPDATE/DELETE` з `?`, з'єднання на запит, SQL-ін'єкція | `db.sqlite3`, `connection.cursor()` |
 | 2 | [`step_02_engine_text/`](step_02_engine_text/README.md) | SQLAlchemy: `engine` | `DATABASE_URL`, пул з'єднань (`scope="lifespan"`), `text()`, параметри `:name`, `RETURNING` | `DATABASES` у `settings.py` |
-| 3 | [`step_03_orm/`](step_03_orm/README.md) | ORM | клас `NoteRow` = таблиця, `select()`, `Session`, `from_attributes` | `models.py`, `Note.objects`, `ModelSerializer` |
+| 3 | [`step_03_orm/`](step_03_orm/README.md) | ORM | клас `NoteRow` = таблиця, `select()`, `Session`, `from_attributes`; сторінка `/` — нотатки і шлях кожного запиту | `models.py`, `Note.objects`, `ModelSerializer` |
 | 4 | [`step_04_alembic/`](step_04_alembic/README.md) | Міграції | Alembic, нове поле `content`, `upgrade` / `downgrade` | `makemigrations`, `migrate` |
 
 ```text
