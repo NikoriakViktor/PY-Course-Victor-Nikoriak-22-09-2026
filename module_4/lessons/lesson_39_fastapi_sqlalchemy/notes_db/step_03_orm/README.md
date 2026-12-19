@@ -298,6 +298,33 @@ session.execute(select(Notebook).options(joinedload(Notebook.notes))).unique().s
 
 Правило: `joinedload` — для зв'язку «до одного», `selectinload` — для колекцій. В `AsyncSession` lazy-завантаження не працює: `MissingGreenlet`.
 
+#### `lazy=` у моделі і `contains_eager`
+
+[`../engine_basics/15_lazy_contains_eager.py`](../engine_basics/15_lazy_contains_eager.py): два записники, просто `select(Notebook)` і звертання до `nb.notes`.
+
+| `relationship(lazy=…)` | Запитів | Результат |
+|---|---|---|
+| `"select"` (за замовчуванням) | 3 | N+1 |
+| `"selectin"` | 2 | `WHERE notes.notebook_id IN (?, ?)` без `options()` у запиті |
+| `"joined"` | 1 | без `.unique()` → `InvalidRequestError` |
+| `"raise"` | 0 | `'Notebook.notes' is not available due to lazy='raise'` — зручно для async |
+
+`contains_eager` заповнює колекцію з **твого** `join` разом з фільтром:
+
+```python
+select(Notebook).join(Notebook.notes).where(Note.is_pinned).options(contains_eager(Notebook.notes))
+```
+
+```text
+з contains_eager:   1 запит  → [('Робота', ['Звіт', 'План'])]
+без нього:          2 запити → [('Робота', ['Звіт', 'Дзвінок', 'План'])]
+```
+
+> 🔮 **Подумай:** що буде, якщо `notes` цього записника вже завантажені в сесії?
+> <details><summary>Відповідь</summary>
+> Нічого не зміниться: колекція лишиться повною. Перезаписати її можна через `execution_options(populate_existing=True)`, але тоді в сесії лежить «обрізана» колекція. Тому `contains_eager` з фільтром — лише для читання.
+> </details>
+
 ### Чотири види зв'язків і SELECT до кожного
 
 [`../engine_basics/10_relationships.py`](../engine_basics/10_relationships.py) — як оголосити, [`11_relationship_selects.py`](../engine_basics/11_relationship_selects.py) — як запитувати. Усі результати — справжній вивід.
