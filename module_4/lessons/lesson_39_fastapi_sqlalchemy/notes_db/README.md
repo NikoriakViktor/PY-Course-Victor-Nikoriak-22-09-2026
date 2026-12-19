@@ -117,6 +117,16 @@ fastapi dev
 
 Головна різниця в характері: Django ORM **зберігає одразу** (`save()`), SQLAlchemy — **коли скажеш** (`commit()` для всієї сесії). Тому в SQLAlchemy кілька змін легко зробити однією транзакцією, але легко й забути `commit()`.
 
+Як називаються ці два підходи:
+
+| | Django ORM | SQLAlchemy |
+|---|---|---|
+| патерн | **Active Record**: об'єкт сам себе зберігає — `note.save()`, `note.delete()` | **Data Mapper + Unit of Work**: об'єкт лише дані, зберігає окрема `Session` — `session.add(row)`, `session.commit()` |
+| коли SQL іде в базу | одразу, на кожен `save()` | на `commit()`, усі зміни сесії однією транзакцією |
+| кілька змін «все або нічого» | `with transaction.atomic():` | так працює кожна сесія |
+
+Це саме порівняння на **всіх** таблицях Django-проєкту нотаток (записники, теги, M:N, нагадування, списки), за п'ятьма підмовами SQL і з міграціями Django ↔ Alembic — у [`../orm_compare/`](../orm_compare/README.md) та інфографіці [`Django ORM і SQLAlchemy.html`](../orm_compare/Django%20ORM%20і%20SQLAlchemy.html).
+
 ## Django чи FastAPI: що обрати
 
 Ти зробив той самий застосунок нотаток двічі. Ось що вийшло.
