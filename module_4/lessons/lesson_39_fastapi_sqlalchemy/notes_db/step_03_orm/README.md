@@ -139,39 +139,81 @@ SessionDep = Annotated[Session, Depends(get_session)]
 Коли налаштувань сесії стає більше, їх задають один раз у фабриці ([`../engine_basics/05_sessionmaker.py`](../engine_basics/05_sessionmaker.py)):
 
 ```python
-SessionLocal = sessionmaker(sync_engine, expire_on_commit=False)            # один раз
+SessionLocal = sessionmaker(sync_engine, expire_on_commit=False)          # фабрика: створюється один раз
 AsyncSessionLocal = async_sessionmaker(async_engine, expire_on_commit=False)
 
-with SessionLocal() as session:
-    res = session.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
 
-async with AsyncSessionLocal() as session:
-    res = await session.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
+def get_session() -> Iterator[Session]:
+    with SessionLocal() as session:          # нова сесія на кожен запит
+        yield session
 ```
 
+Ендпоінт `GET /factory` показує, що фабрика дає ту саму `Session`, лише з іншими налаштуваннями ([`sessionmaker_sqlite.txt`](../engine_basics/expected_output/sessionmaker_sqlite.txt)):
+
 ```text
-Session(engine): Session | SessionLocal(): Session
-expire_on_commit: True проти False
+──► GET /factory
+◄── 200 · SQL-запитів: 0
+    {
+      "Session(engine)": "Session",
+      "SessionLocal()": "Session",
+      "expire_on_commit": {"Session(engine)": true, "SessionLocal()": false}
+    }
+```
+
+Різниця видно в журналі: `POST /notes` через `SessionLocal` — 1 SQL, а `POST /notes/plain` через `Session(engine)` після `commit()` ще раз читає нотатку (`expire_on_commit=True`) — 2 SQL:
+
+```text
+──► POST /notes/plain   тіло: {"title": "Вивчити FastAPI"}
+    SQL  BEGIN (implicit)
+    SQL  INSERT INTO notes (title) VALUES (?)
+    SQL  [cached since 0.02641s ago] ('Вивчити FastAPI',)
+    SQL  COMMIT
+    SQL  BEGIN (implicit)
+    SQL  SELECT notes.id, notes.title 
+         FROM notes 
+         WHERE notes.id = ?
+    SQL  [generated in 0.00024s] (2,)
+    SQL  ROLLBACK
+◄── 201 · SQL-запитів: 2
 ```
 
 Пастка — одне ім'я для фабрики і сесії:
 
 ```python
 session = sessionmaker(sync_engine)
-with session() as session:          # тепер session — сесія, а не фабрика
-    ...
-session()
+with session() as session:              # після цього рядка session — вже сесія, а не фабрика
+    pass
+
+
+def get_session_module_name() -> Iterator[Session]:
+    with session() as s:                # session тут — сесія з рядка вище, а не фабрика
+        yield s
+
+
+def get_session_same_name() -> Iterator[Session]:
+    with session() as session:          # Python бачить присвоєння → session у функції локальна, ще порожня
+        yield session
 ```
 
 ```text
-TypeError: 'Session' object is not callable
+──► GET /a
+    помилка в ендпоінті: TypeError: 'Session' object is not callable
+◄── 500 · SQL-запитів: 0
+    Internal Server Error
+
+──► GET /b
+    помилка в ендпоінті: UnboundLocalError: cannot access local variable 'session' where it is not associated with a value
+◄── 500 · SQL-запитів: 0
+    Internal Server Error
 ```
+
+Залежність ламається на кожному запиті, а не один раз під час старту.
 
 Фабрику називають `SessionLocal` або `session_factory`.
 
 ### Варіанти колонок: `Enum`, час, `NULL`, `Annotated`
 
-Скрипти [`../engine_basics/06_column_variants.py`](../engine_basics/06_column_variants.py) і [`07_annotated.py`](../engine_basics/07_annotated.py) запущено на PostgreSQL 16 і SQLite. Виводи лежать у `engine_basics/expected_output/`.
+Скрипти [`../engine_basics/06_column_variants.py`](../engine_basics/06_column_variants.py) і [`07_annotated.py`](../engine_basics/07_annotated.py) запущено на PostgreSQL 16 і SQLite. Кожен варіант колонки — окремий ендпоінт, і в журналі видно, хто відмовляє погане значення: Pydantic, база чи ніхто. Виводи: [`column_variants_pg.txt`](../engine_basics/expected_output/column_variants_pg.txt), [`column_variants_sqlite.txt`](../engine_basics/expected_output/column_variants_sqlite.txt), [`annotated_pg.txt`](../engine_basics/expected_output/annotated_pg.txt), [`annotated_sqlite.txt`](../engine_basics/expected_output/annotated_sqlite.txt).
 
 **`choices` → чотири варіанти** на `repeat_pattern` з Django-моделі `Reminder`:
 
@@ -181,17 +223,52 @@ TypeError: 'Session' object is not callable
 | PostgreSQL не прийме `'yearly'` | ні | так | так (`CREATE TYPE … AS ENUM`) | так | так |
 | SQLite не прийме `'yearly'` | ні | так | **ні** — падає читання: `LookupError` | **ні** | так |
 
-Нове значення (`'monthly'`) Alembic autogenerate **не бачить** (`autogenerate бачить змін: 0 []`) ні в `Enum`, ні в `CHECK`. Міграцію пишуть руками: `op.execute("ALTER TYPE … ADD VALUE 'monthly'")`.
-
-**`created_at` — п'ять варіантів**, PostgreSQL, пояс сесії `Europe/Kyiv`:
+У FastAPI перший шар захисту — схема: `repeat_pattern: RepeatPattern` у Pydantic-моделі відповідає 422 ще до бази. Схема без `Enum` пропускає `'yearly'` до `INSERT`, і тоді відмовляє база (застосунок ловить `IntegrityError` / `DataError` і відповідає 422). А сирий SQL на SQLite проходить, і падає вже наступний `GET`:
 
 ```text
-T1 TIMEZONE('utc', now())                → datetime(2026, 12, 19, 5, 49, 10, 670830)              без поясу, UTC
-T2 func.now()                            → datetime(2026, 12, 19, 7, 49, 10, 663433)              без поясу, Київ
-T3 DateTime(timezone=True) + func.now()  → datetime(2026, 12, 19, 7, 49, 10, 663433, tzinfo=ZoneInfo('Europe/Kyiv'))
+──► POST /reminders/r2/raw-sql
+    SQL  BEGIN (implicit)
+    SQL  INSERT INTO r2_enum (repeat_pattern) VALUES ('yearly')
+    SQL  [generated in 0.00017s] ()
+    SQL  COMMIT
+◄── 201 · SQL-запитів: 1
+    {"записано": "yearly"}
+
+──► GET /reminders/r2
+    SQL  BEGIN (implicit)
+    SQL  SELECT r2_enum.id, r2_enum.repeat_pattern 
+         FROM r2_enum ORDER BY r2_enum.id
+    SQL  [generated in 0.00020s] ()
+    SQL  ROLLBACK
+    помилка в ендпоінті: LookupError: 'yearly' is not among the defined enum values. Enum name: repeatpattern. Possible values: NONE, DAILY, WEEKLY
+◄── 500 · SQL-запитів: 1
+    Internal Server Error
 ```
 
-T3 — як Django з `USE_TZ = True`. На SQLite `TIMEZONE()` падає: `OperationalError: unknown function: TIMEZONE()`. А `now()` у PostgreSQL — час **початку транзакції**.
+На PostgreSQL той самий `POST /reminders/r2/raw-sql` отримує 422 з `"InvalidTextRepresentation: invalid input value for enum repeatpattern: \"yearly\""`.
+
+Нове значення (`'monthly'`) Alembic autogenerate **не бачить** (`autogenerate бачить змін: 0 []`) ні в `Enum`, ні в `CHECK`. Міграцію пишуть руками: `op.execute("ALTER TYPE … ADD VALUE 'monthly'")`.
+
+**`created_at` — п'ять варіантів**, PostgreSQL, пояс сесії `Europe/Kyiv` (T1 — `TIMEZONE('utc', now())`, T2 — `func.now()` без поясу, T3 — `DateTime(timezone=True)` + `func.now()`):
+
+```text
+──► POST /times/t1
+◄── 201 · SQL-запитів: 2
+    {"created_at": "2026-12-20T21:09:41.114618", "repr": "datetime.datetime(2026, 12, 20, 21, 9, 41, 114618)"}
+
+──► POST /times/t2
+◄── 201 · SQL-запитів: 2
+    {"created_at": "2026-12-20T23:09:41.123792", "repr": "datetime.datetime(2026, 12, 20, 23, 9, 41, 123792)"}
+
+──► POST /times/t3
+◄── 201 · SQL-запитів: 2
+    {
+      "created_at": "2026-12-20T23:09:41.132795+02:00",
+      "repr": "datetime.datetime(2026, 12, 20, 23, 9, 41, 132795, tzinfo=zoneinfo.ZoneInfo(key='Europe/Kyiv'))"
+    }
+```
+
+(рядки `SQL` між запитом і відповіддю тут прибрано). T1 — UTC без поясу, T2 — київський час без поясу: у JSON обидва без `+02:00`, і клієнт не знає, який це час. T3 — як Django з `USE_TZ = True`. На SQLite `POST /times/t1` дає 500: `OperationalError: (sqlite3.OperationalError) unknown function: TIMEZONE()`. А `now()` у PostgreSQL — час **початку транзакції**.
 
 **`NULL`:** `Mapped[Optional[int]]`, `Mapped[int | None]` і `mapped_column(nullable=True)` дають однакову колонку `INTEGER`; без них — `INTEGER NOT NULL`.
 
@@ -206,7 +283,17 @@ class Note(Base):
     created_at: Mapped[created_at]
 ```
 
-`datetime.datetime.utcnow` у шаблонах на Python 3.12 дає `DeprecationWarning: datetime.datetime.utcnow() is deprecated…` і час без поясу. Замість нього пиши `datetime.datetime.now(datetime.UTC)` або `func.now()`.
+`datetime.datetime.utcnow` у шаблонах на Python 3.12 дає попередження і час без поясу:
+
+```text
+──► POST /reminders
+    ...
+◄── 201 · SQL-запитів: 1
+    {"remind_at": "2026-12-20T21:09:44.140834", "repr": "datetime.datetime(2026, 12, 20, 21, 9, 44, 140834)"}
+    DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+```
+
+Замість нього пиши `datetime.datetime.now(datetime.UTC)` (з `DateTime(timezone=True)`) або `func.now()`.
 
 Докладно, з питаннями «Подумай», — у [книзі, розділ 11+](https://nikoriakviktor.github.io/news_hub/notes_tutorial/11b_whole_project/#enum).
 
@@ -223,13 +310,15 @@ __table_args__ = (
 )
 ```
 
-| Вставка | SQLite | PostgreSQL |
-|---|---|---|
-| `priority=-1` | `CHECK constraint failed: ck_notes_priority_positive` | `violates check constraint "ck_notes_priority_positive"` |
-| `priority=None` | записано | записано |
-| дубль `title` у записнику | `UNIQUE constraint failed: notes.notebook_id, notes.title` | `violates unique constraint "uq_notes_notebook_title"` |
+Ендпоінт `POST /notes` ловить `IntegrityError` і перекладає його на HTTP-статус ([`table_args_sqlite.txt`](../engine_basics/expected_output/table_args_sqlite.txt), [`table_args_pg.txt`](../engine_basics/expected_output/table_args_pg.txt)):
 
-`EXPLAIN` показує, що індекс працює: `SEARCH notes USING COVERING INDEX ix_notes_title` (SQLite), `Index Scan using ix_notes_title` (PostgreSQL).
+| `POST /notes` | Статус | SQLite (`detail`) | PostgreSQL (`detail`) |
+|---|---|---|---|
+| `{"title": "План", "priority": -1}` | 422 | `CHECK constraint failed: ck_notes_priority_positive` | `new row for relation "notes" violates check constraint "ck_notes_priority_positive"` |
+| `{"title": "Дзвінок", "priority": null}` | 201 | записано | записано |
+| `{"title": "Звіт", "priority": 1}` — дубль у записнику | 409 | `UNIQUE constraint failed: notes.notebook_id, notes.title` | `duplicate key value violates unique constraint "uq_notes_notebook_title"` |
+
+`GET /debug/explain` показує, що індекс працює: `SEARCH notes USING COVERING INDEX ix_notes_title (title=?)` (SQLite), `Index Scan using ix_notes_title on notes` (PostgreSQL).
 
 > 🔮 **Подумай:** чому `priority=None` пройшов `CHECK (priority > 0)`?
 > <details><summary>Відповідь</summary>
@@ -291,16 +380,28 @@ self.session.commit()
 
 ### `execute` чи `scalars`
 
-[`../engine_basics/08_results.py`](../engine_basics/08_results.py), три нотатки:
+[`../engine_basics/08_results.py`](../engine_basics/08_results.py), три нотатки; ендпоінти друкують, що повернув кожен метод ([`results_sqlite.txt`](../engine_basics/expected_output/results_sqlite.txt)):
 
 ```text
-execute(select(NoteRow)).all()      [(NoteRow(id=1, title='Купити молоко'),), (NoteRow(id=2, …),), (NoteRow(id=3, …),)]
-scalars(select(NoteRow)).all()      [NoteRow(id=1, title='Купити молоко'), NoteRow(id=2, …), NoteRow(id=3, …)]
-execute(select(NoteRow.id, NoteRow.title)).all()   [(1, 'Купити молоко'), (2, 'Вивчити FastAPI'), (3, 'Подзвонити мамі')]
-scalars(select(NoteRow.id, NoteRow.title)).all()   [1, 2, 3]
+    у Python (execute().all()): [(NoteRow(id=1, title='Купити молоко'),), (NoteRow(id=2, title='Вивчити FastAPI'),), (NoteRow(id=3, title='Подзвонити мамі'),)]
+    у Python (session.scalars(...).all()): [NoteRow(id=1, title='Купити молоко'), NoteRow(id=2, title='Вивчити FastAPI'), NoteRow(id=3, title='Подзвонити мамі')]
+    у Python (execute(select(id, title))): [(1, 'Купити молоко'), (2, 'Вивчити FastAPI'), (3, 'Подзвонити мамі')]
+    у Python (scalars(select(id, title))): [1, 2, 3]
 ```
 
 `execute` завжди дає рядки `Row`, тобто кортежі, навіть з одним елементом. `scalars()` бере з кожного рядка **перший** елемент. Тому для одного класу чи однієї колонки — `scalars`, для кількох колонок — `execute` або `.mappings()`.
+
+У FastAPI помилка з `Row` видно одразу: ендпоінт з `response_model=list[NoteOut]` повертає `execute(select(NoteRow)).all()`, і відповідь не проходить перевірку:
+
+```text
+──► GET /notes/rows
+    ...
+    помилка в ендпоінті: ResponseValidationError: 6 validation errors:
+        перша: missing ('response', 0, 'id') — Field required
+◄── 500 · SQL-запитів: 1
+```
+
+А `.one()` без рядка — теж 500 (`NoResultFound: No row was found when one was required`), тому для «немає такого id → 404» беруть `one_or_none()` або `session.get()`. Два `get()` в одній сесії — один `SELECT` (identity map); наступний HTTP-запит отримує нову сесію, і `SELECT` іде знову.
 
 | Метод | Нуль рядків | Кілька рядків | Django |
 |---|---|---|---|
@@ -314,14 +415,32 @@ scalars(select(NoteRow.id, NoteRow.title)).all()   [1, 2, 3]
 
 [`../engine_basics/09_loading.py`](../engine_basics/09_loading.py): три записники, шість нотаток, `Notebook.notes` — колекція.
 
+Кожен спосіб — свій ендпоінт; у журналі видно, скільки SQL пішло на один HTTP-запит ([`loading_sqlite.txt`](../engine_basics/expected_output/loading_sqlite.txt), [`loading_pg.txt`](../engine_basics/expected_output/loading_pg.txt)):
+
 ```text
---- 1. lazy (за замовчуванням): N+1: запитів 4
---- 2. joinedload на колекції БЕЗ .unique(): InvalidRequestError
-    The unique() method must be invoked on this Result, as it contains results that include joined eager loads against collections
---- 3. joinedload на колекції з .unique(): запитів 1        ... LEFT OUTER JOIN notes ...
---- 5. selectinload на колекції — другий запит з IN (…): запитів 2
---- 6. joinedload на «один» (Note.notebook) — unique не потрібен: запитів 1
+=== 1. lazy (за замовчуванням): N+1 — 1 SELECT записників + по SELECT на кожен
+──► GET /notebooks/lazy
+◄── 200 · SQL-запитів: 4
+
+=== 2. joinedload на колекції БЕЗ .unique()
+──► GET /notebooks/joined-no-unique
+    помилка в ендпоінті: InvalidRequestError: The unique() method must be invoked on this Result, as it contains results that include joined eager loads against collections
+◄── 500 · SQL-запитів: 1
+
+=== 3. joinedload на колекції з .unique() — один запит
+──► GET /notebooks/joined
+◄── 200 · SQL-запитів: 1
+
+=== 5. selectinload на колекції — другий запит з IN (…)
+──► GET /notebooks
+◄── 200 · SQL-запитів: 2
+
+=== 6. joinedload на «один» (Note.notebook) — unique не потрібен
+──► GET /notes
+◄── 200 · SQL-запитів: 1
 ```
+
+(тут лишено заголовки й рядки запиту та відповіді; SQL і JSON — у файлі виводу).
 
 `joinedload` на колекції повторює батьківський рядок для кожного дочірнього, тому SQLAlchemy 2 вимагає `.unique()`:
 
@@ -335,18 +454,36 @@ session.execute(select(Notebook).options(joinedload(Notebook.notes))).unique().s
 | `joinedload` на «один» | 1 | `select_related("notebook")` |
 | `selectinload` на колекції | 2 | `prefetch_related("notes")` |
 
-Правило: `joinedload` — для зв'язку «до одного», `selectinload` — для колекцій. В `AsyncSession` lazy-завантаження не працює: `MissingGreenlet`.
+Правило: `joinedload` — для зв'язку «до одного», `selectinload` — для колекцій. В `AsyncSession` lazy-завантаження не працює: `MissingGreenlet` (нижче, у `15_lazy_contains_eager.py`).
 
 #### `lazy=` у моделі і `contains_eager`
 
-[`../engine_basics/15_lazy_contains_eager.py`](../engine_basics/15_lazy_contains_eager.py): два записники, просто `select(Notebook)` і звертання до `nb.notes`.
+[`../engine_basics/15_lazy_contains_eager.py`](../engine_basics/15_lazy_contains_eager.py): два записники; ендпоінт `GET /notebooks` робить просто `select(Notebook)`, а `nb.notes` читає вже FastAPI, коли серіалізує відповідь за `response_model` ([`lazy_contains_eager_sqlite.txt`](../engine_basics/expected_output/lazy_contains_eager_sqlite.txt), [`lazy_contains_eager_pg.txt`](../engine_basics/expected_output/lazy_contains_eager_pg.txt)).
 
-| `relationship(lazy=…)` | Запитів | Результат |
+| `relationship(lazy=…)` | SQL на запит | Відповідь |
 |---|---|---|
-| `"select"` (за замовчуванням) | 3 | N+1 |
-| `"selectin"` | 2 | `WHERE notes.notebook_id IN (?, ?)` без `options()` у запиті |
-| `"joined"` | 1 | без `.unique()` → `InvalidRequestError` |
-| `"raise"` | 0 | `'Notebook.notes' is not available due to lazy='raise'` — зручно для async |
+| `"select"` (за замовчуванням) | 3 | 200, N+1 |
+| `"selectin"` | 2 | 200, `WHERE notes.notebook_id IN (?, ?)` без `options()` у запиті |
+| `"joined"` | 1 | 500: без `.unique()` → `InvalidRequestError` |
+| `"raise"` | 1 | 500: `'Notebook.notes' is not available due to lazy='raise'` — жодного зайвого SQL, зручно для async |
+
+Помилка під час серіалізації приходить від FastAPI як `ResponseValidationError`, а справжня причина — у тексті першої помилки:
+
+```text
+──► GET /notebooks
+    помилка в ендпоінті: ResponseValidationError: 2 validation errors:
+        перша: get_attribute_error ('response', 0, 'notes') — Error extracting attribute: InvalidRequestError: 'Notebook.notes' is not available due to lazy='raise'
+◄── 500 · SQL-запитів: 1
+```
+
+`async def` ендпоінт з `AsyncSession` і тим самим `select(Notebook)` (модель з `lazy="select"`) на PostgreSQL:
+
+```text
+    помилка в ендпоінті: ResponseValidationError: 2 validation errors:
+        перша: get_attribute_error ('response', 0, 'notes') — Error extracting attribute: MissingGreenlet: greenlet_spawn has not been called; can't call await_() here. Was IO attempted in an unexpected place?
+```
+
+На SQLite (aiosqlite) та сама причина загорнута в `StatementError: (sqlalchemy.exc.MissingGreenlet) …`. Рятує `selectinload` у запиті: `GET /notebooks/selectin` — 200, 2 SQL.
 
 `contains_eager` заповнює колекцію з **твого** `join` разом з фільтром:
 
@@ -355,13 +492,18 @@ select(Notebook).join(Notebook.notes).where(Note.is_pinned).options(contains_eag
 ```
 
 ```text
-з contains_eager:   1 запит  → [('Робота', ['Звіт', 'План'])]
-без нього:          2 запити → [('Робота', ['Звіт', 'Дзвінок', 'План'])]
+──► GET /notebooks/pinned
+◄── 200 · SQL-запитів: 1
+    [{"title": "Робота", "notes": [{"title": "Звіт"}, {"title": "План"}]}]
+
+──► GET /notebooks/pinned-no-contains-eager
+◄── 200 · SQL-запитів: 2
+    [{"title": "Робота", "notes": [{"title": "Звіт"}, {"title": "Дзвінок"}, {"title": "План"}]}]
 ```
 
 > 🔮 **Подумай:** що буде, якщо `notes` цього записника вже завантажені в сесії?
 > <details><summary>Відповідь</summary>
-> Нічого не зміниться: колекція лишиться повною. Перезаписати її можна через `execution_options(populate_existing=True)`, але тоді в сесії лежить «обрізана» колекція. Тому `contains_eager` з фільтром — лише для читання.
+> Нічого не зміниться: колекція лишиться повною (`GET /notebooks/1/pinned-after-full` → `"після contains_eager з фільтром": ["Звіт", "Дзвінок", "План"]`). Перезаписати її можна через `execution_options(populate_existing=True)` (`?populate_existing=true` → `["Звіт", "План"]`), але тоді в сесії лежить «обрізана» колекція. Тому `contains_eager` з фільтром — лише для читання.
 > </details>
 
 #### По 2 останні нотатки в кожному записнику
@@ -376,19 +518,34 @@ select(Notebook).join(Note, Note.id.in_(subq)).options(contains_eager(Notebook.n
 ```
 
 ```text
-→ [('Робота', [(2, 'Дзвінок'), (3, 'План')]), ('Дім', [(6, 'Сир'), (7, 'Ремонт')])]   1 запит, SQLite і PostgreSQL
+──► GET /notebooks/last-notes?limit=2
+    SQL  BEGIN (implicit)
+    SQL  SELECT notes.id, notes.title, notes.notebook_id, notebooks.id AS id_1, notebooks.title AS title_1 
+         FROM notebooks JOIN notes ON notes.id IN (SELECT notes.id 
+         FROM notes 
+         WHERE notes.notebook_id = notebooks.id ORDER BY notes.id DESC
+          LIMIT ? OFFSET ?) ORDER BY notebooks.id
+    SQL  [generated in 0.00016s] (2, 0)
+    SQL  ROLLBACK
+◄── 200 · SQL-запитів: 1
+    [
+      {"title": "Робота", "notes": [[2, "Дзвінок"], [3, "План"]]},
+      {"title": "Дім", "notes": [[6, "Сир"], [7, "Ремонт"]]}
+    ]
 ```
+
+Той самий результат, 1 SQL, і на PostgreSQL ([`eager_limit_sqlite.txt`](../engine_basics/expected_output/eager_limit_sqlite.txt), [`eager_limit_pg.txt`](../engine_basics/expected_output/eager_limit_pg.txt)).
 
 > 🔮 **Подумай:** а якщо в підзапиті написати `order_by(Notebook.id.desc())`?
 > <details><summary>Відповідь</summary>
-> У межах одного записника `Notebook.id` однаковий, тож нотатки не відсортовано. PostgreSQL повернув перші: `[(1, 'Звіт'), (2, 'Дзвінок')]`, а SQLite відповів `no such column: notebooks.id`. Сортуй те, що обмежуєш: `Note.id.desc()`.
+> У межах одного записника `Notebook.id` однаковий, тож нотатки не відсортовано. `GET /notebooks/last-notes-parent-order?limit=2` на PostgreSQL повернув перші: `{"title": "Робота", "notes": [[1, "Звіт"], [2, "Дзвінок"]]}`, а на SQLite — 500: `OperationalError: (sqlite3.OperationalError) no such column: notebooks.id`. Сортуй те, що обмежуєш: `Note.id.desc()`.
 > </details>
 
-Там само: `joinedload(Notebook.notes).joinedload(Note.tags)` завантажує три рівні одним запитом (Django: `prefetch_related("notes__tags")`), а `select_from(Notebook, Note)` без умови дає 14 рядків замість 7 і `SAWarning: … cartesian product`.
+Там само: `joinedload(Notebook.notes).joinedload(Note.tags)` завантажує три рівні одним запитом (Django: `prefetch_related("notes__tags")`), а `select_from(Notebook, Note)` без умови дає `{"рядків": 14, …}` замість 7 і `SAWarning: SELECT statement has a cartesian product between FROM element(s) …`.
 
 ### Чотири види зв'язків і SELECT до кожного
 
-[`../engine_basics/10_relationships.py`](../engine_basics/10_relationships.py) — як оголосити, [`11_relationship_selects.py`](../engine_basics/11_relationship_selects.py) — як запитувати. Усі результати — справжній вивід.
+[`../engine_basics/10_relationships.py`](../engine_basics/10_relationships.py) — як оголосити, [`11_relationship_selects.py`](../engine_basics/11_relationship_selects.py) — як запитувати. Кожен запит — ендпоінт, і результати нижче — його справжня відповідь ([`relationships_sqlite.txt`](../engine_basics/expected_output/relationships_sqlite.txt), [`relationship_selects_sqlite.txt`](../engine_basics/expected_output/relationship_selects_sqlite.txt), а також `*_pg.txt`).
 
 | Вид | Django | SQLAlchemy |
 |---|---|---|
@@ -397,24 +554,41 @@ select(Notebook).join(Note, Note.id.in_(subq)).options(contains_eager(Notebook.n
 | один до багатьох (`Notebook` → `notes`) | `related_name` | та сама FK, `Mapped[list["Note"]]` |
 | багато до багатьох (`Note` ── `Tag`) | `ManyToManyField` | `Table("note_tags", …)` + `relationship(secondary=note_tags)` |
 
-Без `unique=True` «один до одного» є лише в Python: база прийме два профілі, а SQLAlchemy попередить `SAWarning: Multiple rows returned with uselist=False`.
+З `unique=True` другий профіль не пройде: `POST /users/1/profile` → `409`, `{"detail": "UNIQUE constraint failed: user_profiles.user_id"}`. Без `unique=True` «один до одного» є лише в Python: база прийме два профілі (`{"профілів у базі для u2.id=1": 2}`), а `GET /u2/1/profile` відповість 200 з першим і попередженням `SAWarning: Multiple rows returned with uselist=False for lazily-loaded attribute 'U2.profile'`.
 
 `back_populates` пов'язує два боки одного зв'язку ([`../engine_basics/13_back_populates.py`](../engine_basics/13_back_populates.py)). Після `work.notes.append(draft)`:
 
 ```text
-back_populates з обох боків   до commit: draft.notebook → Робота
-без back_populates            до commit: draft.notebook → None   + SAWarning: … conflicts with relationship(s): 'Notebook.notes'
-backref="notebook"            до commit: draft.notebook → Робота  (Note.notebook створено автоматично, у класі його не видно)
+--- 1. back_populates з обох боків
+
+──► POST /notebooks/1/notes
+◄── 201 · SQL-запитів: 3
+    {"до commit: draft.notebook": "Робота", "після commit: draft.notebook_id": 1, "draft.notebook": "Робота"}
+
+--- 2. два relationship БЕЗ back_populates
+
+──► POST /notebooks/1/notes
+◄── 201 · SQL-запитів: 3
+    {"до commit: draft.notebook": null, "після commit: draft.notebook_id": 1, "draft.notebook": "Робота"}
+    SAWarning: relationship 'Note.notebook' will copy column notebooks.id to column notes.notebook_id, which conflicts with relationship(s): 'Notebook.notes' (copies notebooks.id to notes.notebook_id).
+
+--- 3. backref — relationship лише в Notebook
+
+──► POST /notebooks/1/notes
+◄── 201 · SQL-запитів: 3
+    {"до commit: draft.notebook": "Робота", "після commit: draft.notebook_id": 1, "draft.notebook": "Робота"}
 ```
+
+(рядки `SQL` прибрано; [`back_populates_sqlite.txt`](../engine_basics/expected_output/back_populates_sqlite.txt)). Без `back_populates` у базі все правильно, але до `commit()` ендпоінт бачить `null`. З `backref="notebook"` атрибут `Note.notebook` створено автоматично, у класі його не видно.
 
 У Django обидва боки дає один `ForeignKey(related_name="notes")`.
 
-Фільтрований зв'язок «лише закріплені нотатки» через `primaryjoin` ([`../engine_basics/14_primaryjoin.py`](../engine_basics/14_primaryjoin.py)):
+Фільтрований зв'язок «лише закріплені нотатки» через `primaryjoin` ([`../engine_basics/14_primaryjoin.py`](../engine_basics/14_primaryjoin.py), [`primaryjoin_sqlite.txt`](../engine_basics/expected_output/primaryjoin_sqlite.txt)):
 
 | Варіант | Результат запуску |
 |---|---|
-| `primaryjoin` + `back_populates="notebook"` | читання працює, але `append` → `ValueError: Bidirectional attribute conflict detected` + `SAWarning` |
-| `primaryjoin` + `viewonly=True` + `order_by` | `['План', 'Звіт']`; `append` мовчки не записується — пиши через `notes` |
+| `primaryjoin` + `back_populates="notebook"` | `GET /notebooks/1/pinned` → `["Звіт", "План"]`, але `POST` (`append`) → 500: `ValueError: Bidirectional attribute conflict detected: …` + `SAWarning` |
+| `primaryjoin` + `viewonly=True` + `order_by` | `["План", "Звіт"]`; `POST` → 201 `{"append": "без помилки"}`, але в базі нічого не змінилось — пиши через `notes` |
 | `selectinload(Notebook.notes.and_(Note.is_pinned))` | фільтр лише в цьому запиті; Django: `Prefetch("notes", queryset=Note.objects.filter(is_pinned=True))` |
 
 | Запит | Django | SQLAlchemy | Результат |
@@ -422,7 +596,7 @@ backref="notebook"            до commit: draft.notebook → Робота  (Not
 | нотатки з тегом «дім» | `filter(tags__name="дім")` | `select(Note).join(Note.tags).where(Tag.name == "дім")` | `['Купити молоко', 'Полити квіти', 'Звіт']` |
 | те саме без повторів | — | `select(Note).where(Note.tags.any(Tag.name == "дім"))` | `EXISTS (SELECT 1 …)` |
 | з обома тегами | `.filter(tags__name="дім").filter(tags__name="покупки")` | `.where(Tag.name.in_([...])).group_by(Note.id).having(func.count(Tag.id) == 2)` | `['Купити молоко']` |
-| без тегів | `filter(tags__isnull=True)` | `.where(~Note.tags.any())` | `['Чернетка', 'Біг']` |
+| без тегів | `filter(tags__isnull=True)` | `.where(~Note.tags.any())` | `['Біг', 'Чернетка']` |
 | нотатки Олени | `filter(notebook__user__username="olena")` | `.join(Note.notebook).join(Notebook.user).where(User.username == "olena")` | 4 нотатки |
 | нотаток у записнику | `annotate(n=Count("notes"))` | `func.count(Note.id)` + `outerjoin(Notebook.notes)` + `group_by` | `[('Ідеї', 0), ('Спорт', 1), ('Робота', 3), ('Дім', 1)]` |
 | прибрати / додати тег | `milk.tags.remove(buy)`, `.add(buy)` | `milk.tags.remove(buy)`, `.append(buy)` | `DELETE FROM note_tags …`, `INSERT INTO note_tags …` |
@@ -445,12 +619,26 @@ class Base(DeclarativeBase):
         return f"<{self.__class__.__name__} {', '.join(cols)}>"
 ```
 
+Ендпоінти пишуть завантажені об'єкти в лог ([`repr_sqlite.txt`](../engine_basics/expected_output/repr_sqlite.txt)):
+
 ```text
-без __repr__:  <__main__.NoReprNote object at 0x…>
-з Base:        [<Note id=1, title='Звіт', done=False>, <Note id=2, title='Дзвінок', done=True>]
+──► GET /plain/1
+    лог: завантажили <__main__.NoReprNote object at 0x…>
+◄── 200 · SQL-запитів: 1
+
+──► GET /notebooks/1
+    лог: завантажили <Notebook id=1, title='Робота'>
+    лог: нотатки [<Note id=1, title='Звіт', done=False>, <Note id=2, title='Дзвінок', done=True>]
+◄── 200 · SQL-запитів: 2
 ```
 
-Тільки колонки, без `relationship`: `note.notebook` у `repr` дає зайвий `SELECT`, а після закриття сесії — `DetachedInstanceError: … lazy load operation of attribute 'notebook' cannot proceed`.
+Тільки колонки, без `relationship`: `note.notebook` у `repr` дає зайвий `SELECT` (`GET /notes/1/log-relationship` — 2 SQL замість 1), а після закриття сесії ламає сам ендпоінт:
+
+```text
+──► GET /notes/2/log-detached
+    помилка в ендпоінті: DetachedInstanceError: Parent instance <Note at 0x…> is not bound to a Session; lazy load operation of attribute 'notebook' cannot proceed
+◄── 500 · SQL-запитів: 1
+```
 
 Там само показано `str_256 = Annotated[str, 256]` + `type_annotation_map = {str_256: String(256)}` → `title VARCHAR(256) NOT NULL`.
 
@@ -471,6 +659,8 @@ Note.model_validate(row)        # row — об'єкт NoteRow → модель N
 Детально — у довіднику [Pydantic докладно, §12](../../../lesson_38_fastapi_basics/fastapi_start/PYDANTIC.md#12-словник--json--обєкт--модель). **DRF:** це робить `ModelSerializer` — читає поля з об'єкта моделі Django.
 
 Увесь шлях «об'єкт ORM → DTO → JSON» з виводами, вкладеними DTO, DTO для агрегатів і пастками — у ноутбуці [`../dto_pydantic.ipynb`](../dto_pydantic.ipynb).
+
+Те саме у FastAPI-ендпоінтах — [`../engine_basics/18_dto.py`](../engine_basics/18_dto.py). Одна пастка звідти, якої немає в Django: `avg(...).cast(Integer)` для середнього 2.5 дає на PostgreSQL `3` (округлення), а на SQLite `2` (відкидає дробову частину): `rows=[('Робота', 2, 3), ('Дім', 1, 1)]` проти `rows=[('Робота', 2, 2), ('Дім', 1, 1)]` ([`dto_pg.txt`](../engine_basics/expected_output/dto_pg.txt), [`dto_sqlite.txt`](../engine_basics/expected_output/dto_sqlite.txt)). Якщо потрібне саме округлення, пиши `func.round(...)` явно.
 
 ## 6. Сторінка `/`: нотатки і шлях кожного запиту
 
