@@ -47,7 +47,7 @@ notes_db/
 ├── step_02_engine_text/       SQLAlchemy engine + text()
 ├── step_03_orm/               ORM: tables.py, select(), Session
 ├── step_04_alembic/           Alembic: alembic.ini, migrations/, поле content
-└── engine_basics/             без FastAPI: echo=True, шари Core, MetaData/Table, sync і async engine, sessionmaker, Enum, час, Annotated
+└── engine_basics/             19 тем SQLAlchemy у FastAPI-ендпоінтах (запит → SQL → відповідь): echo, async, sessionmaker, Enum, N+1, зв'язки, DTO, Alembic
 ```
 
 ## Що міняється від кроку до кроку

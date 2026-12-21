@@ -156,7 +156,7 @@ INFO:     Waiting for application shutdown.
 
 ## 4. Що всередині engine: шари, `echo=True`, `MetaData`, sync і async
 
-Скрипти без FastAPI — лише engine і SQL: [`../engine_basics/`](../engine_basics/README.md). Кожен працює на SQLite одразу, а з `DATABASE_URL` — на PostgreSQL. Усі виводи нижче — з реального запуску (`engine_basics/expected_output/`).
+Окремі приклади до цього розділу — [`../engine_basics/`](../engine_basics/README.md). Кожен скрипт — маленький FastAPI-застосунок на тих самих нотатках: engine з `echo=True`, з'єднання або сесія через `Depends`, ендпоінти. Скрипт сам надсилає запити через `TestClient` і друкує для кожного запит → SQL → відповідь. Сервер запускати не треба: `python 01_sync_echo.py`. Кожен працює на SQLite одразу, а з `DATABASE_URL` — на PostgreSQL. Усі виводи нижче — з реального запуску (`engine_basics/expected_output/`, файли `*_sqlite.txt` і `*_pg.txt`).
 
 ### Шари SQLAlchemy
 
@@ -172,16 +172,31 @@ SQLAlchemy Core       Schema/Types       Table, Column, String
 DBAPI (драйвер)       sqlite3 · psycopg · aiosqlite · asyncpg
 ```
 
-`python 03_layers.py` — шари в живому engine і той самий `select().ilike()` для двох баз:
+`python 03_layers.py` — ендпоінт `GET /engine` показує шари engine застосунку, а `GET /notes/search/sql` — той самий `select().ilike()` для двох баз ([`layers_sqlite.txt`](../engine_basics/expected_output/layers_sqlite.txt)):
 
 ```text
-Dialect           sqlite
-DBAPI (драйвер)   pysqlite → модуль sqlite3.dbapi2
-Connection Pool   QueuePool
+──► GET /engine
+◄── 200 · SQL-запитів: 0
+    {
+      "engine": "Engine(sqlite://)",
+      "dialect": "sqlite",
+      "driver": "pysqlite",
+      "dbapi_module": "sqlite3.dbapi2",
+      "pool": "StaticPool"
+    }
+...
+SQLite:     SELECT notes.title 
+FROM notes 
+WHERE lower(notes.title) LIKE lower(?)
+ LIMIT ? OFFSET ?
 
-SQLite:     ... WHERE lower(notes.title) LIKE lower(?)
-PostgreSQL: ... WHERE notes.title ILIKE %(title_1)s::VARCHAR
+PostgreSQL: SELECT notes.title 
+FROM notes 
+WHERE notes.title ILIKE %(title_1)s::VARCHAR 
+ LIMIT %(param_1)s::INTEGER
 ```
+
+Пул тут `StaticPool`, бо база в пам'яті: файл `sqlite:///notes.db` отримав би `QueuePool`. Чому в FastAPI це важливо — у розділі 4 того самого виводу.
 
 > **🔮 Подумай.** Чому для SQLite вийшло `lower(...) LIKE lower(?)`?
 >
@@ -190,41 +205,67 @@ PostgreSQL: ... WHERE notes.title ILIKE %(title_1)s::VARCHAR
 > У SQLite немає `ILIKE`. Діалект знає, що вміє конкретна база, і перекладає `.ilike()` відповідно.
 > </details>
 
+Запуск показав і межу цього перекладу: `lower()` у SQLite знає лише латиницю. Пошук `?q=молоко` серед «Купити молоко» і «Молоко для кави» на SQLite знаходить `["Купити молоко"]`, а на PostgreSQL — обидві нотатки ([`layers_pg.txt`](../engine_basics/expected_output/layers_pg.txt)).
+
 ### `echo=True`
 
 ```python
 engine = create_engine(
-    url,
+    URL,
     echo=True,           # друкувати SQL; у продакшні — False
-    # pool_size=5,       # скільки з'єднань пул тримає відкритими
+    # pool_size=5,       # скільки з'єднань пул тримає відкритими (SQLite в пам'яті пулу не має)
     # max_overflow=10,   # скільки ще можна відкрити понад pool_size у пік
+    **memory_sqlite(URL),
 )
 
-with engine.connect() as conn:
-    res = conn.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
-    print(f"{res.all()=}")
+
+def get_connection() -> Iterator[Connection]:
+    with engine.connect() as conn:                                # кінець блоку без commit() → ROLLBACK
+        yield conn
+
+
+@app.get("/notes")
+def list_notes(conn: ConnDep) -> list[dict]:
+    rows = conn.execute(text("SELECT id, title FROM notes ORDER BY id")).mappings().all()
+    return [dict(r) for r in rows]
+
+
+@app.post("/notes", status_code=201)
+def create_note(note: NoteIn, conn: ConnDep) -> dict:
+    conn.execute(text("INSERT INTO notes (id, title) VALUES (:id, :title)"), note.model_dump())
+    conn.commit()                                                  # без нього — ROLLBACK, нотатки не буде
+    return note.model_dump()
 ```
 
-`python 01_sync_echo.py` (дату й час на початку рядків прибрано):
+`python 01_sync_echo.py` (рядки `echo` скрипт друкує з позначкою `SQL`, без дати й часу; [`sync_sqlite.txt`](../engine_basics/expected_output/sync_sqlite.txt)):
 
 ```text
-INFO sqlalchemy.engine.Engine BEGIN (implicit)
-INFO sqlalchemy.engine.Engine SELECT 1, 2, 3 UNION SELECT 4, 5, 6
-INFO sqlalchemy.engine.Engine [generated in 0.00017s] ()
-res.all()=[(1, 2, 3), (4, 5, 6)]
-INFO sqlalchemy.engine.Engine ROLLBACK
-...
-INFO sqlalchemy.engine.Engine INSERT INTO demo_notes (title) VALUES (?)
-INFO sqlalchemy.engine.Engine [generated in 0.00006s] ('Купити молоко',)
+──► GET /notes
+    SQL  BEGIN (implicit)
+    SQL  SELECT id, title FROM notes ORDER BY id
+    SQL  [generated in 0.00016s] ()
+    SQL  ROLLBACK
+◄── 200 · SQL-запитів: 1
+    [{"id": 1, "title": "Вивчити FastAPI"}]
+
+=== 2. POST: запис з параметрами → BEGIN … INSERT … COMMIT
+
+──► POST /notes   тіло: {"id": 2, "title": "Купити молоко"}
+    SQL  BEGIN (implicit)
+    SQL  INSERT INTO notes (id, title) VALUES (?, ?)
+    SQL  [generated in 0.00031s] (2, 'Купити молоко')
+    SQL  COMMIT
+◄── 201 · SQL-запитів: 1
+    {"id": 2, "title": "Купити молоко"}
 ```
 
-На PostgreSQL той самий `INSERT` — `VALUES (%(title)s)` з `{'title': 'Купити молоко'}`, а на першому з'єднанні ще три службові запити (`select pg_catalog.version()` …); на наступних їх немає.
+На PostgreSQL ([`sync_pg.txt`](../engine_basics/expected_output/sync_pg.txt)) параметри — словник (`{}` замість `()`), а на першому з'єднанні під час старту застосунку ще три службові запити (`select pg_catalog.version()`, `select current_schema()`, `show standard_conforming_strings`); у запитах до ендпоінтів їх немає.
 
-> **🔮 Подумай.** Ми лише читали. Звідки `ROLLBACK`?
+> **🔮 Подумай.** `GET /notes` лише читав. Звідки `ROLLBACK`?
 >
 > <details><summary>Відповідь</summary>
 >
-> З'єднання завжди в транзакції (`BEGIN (implicit)`). Блок закінчився без `conn.commit()` — engine відкотив транзакцію. Записане без `commit()` теж пропало б.
+> З'єднання завжди в транзакції (`BEGIN (implicit)`). Блок `with engine.connect()` у `get_connection` закінчився без `conn.commit()` — engine відкотив транзакцію. Записане без `commit()` теж пропало б; тому `POST /notes` викликає `conn.commit()` і закінчується `COMMIT`.
 > </details>
 
 У кроці `echo` не ввімкнено: `log_sql` у `request_log.py` друкує той самий SQL одним рядком поруч з логами запиту (розділ 3 вище).
@@ -244,22 +285,48 @@ notes_table = Table(
     Column("done", Boolean, nullable=False, default=False),
 )
 
-metadata_obj.create_all(engine)           # CREATE TABLE для кожної таблиці каталогу, якої ще немає
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    metadata_obj.create_all(engine)       # CREATE TABLE для кожної таблиці каталогу, якої ще немає
+    yield
+    metadata_obj.drop_all(engine)
 ```
+
+Старт застосунку ([`metadata_sqlite.txt`](../engine_basics/expected_output/metadata_sqlite.txt)):
 
 ```text
-INFO sqlalchemy.engine.Engine PRAGMA main.table_info("notes")
-INFO sqlalchemy.engine.Engine 
-CREATE TABLE notes (
-	id INTEGER NOT NULL, 
-	title VARCHAR(200) NOT NULL, 
-	done BOOLEAN NOT NULL, 
-	PRIMARY KEY (id)
-)
-INFO sqlalchemy.engine.Engine COMMIT
+--- старт (lifespan): create_all — SQLAlchemy сам пише CREATE TABLE
+    SQL  BEGIN (implicit)
+    SQL  PRAGMA main.table_info("notes")
+    SQL  [raw sql] ()
+    SQL  PRAGMA temp.table_info("notes")
+    SQL  [raw sql] ()
+    SQL  
+         CREATE TABLE notes (
+         	id INTEGER NOT NULL, 
+         	title VARCHAR(200) NOT NULL, 
+         	done BOOLEAN NOT NULL, 
+         	PRIMARY KEY (id)
+         )
+         
+    SQL  [no key 0.00009s] ()
+    SQL  COMMIT
 ```
 
-Пастка, яку показав запуск: у `insert(notes_table)` зі списком словників колонки беруться з **першого** словника. `[{"a": "x"}, {"a": "y", "b": True}]` записує `b = False` для обох рядків. Тому в кожному словнику — однакові ключі.
+На PostgreSQL ([`metadata_pg.txt`](../engine_basics/expected_output/metadata_pg.txt)) замість `PRAGMA` — запит до `pg_catalog.pg_class`, а `id` стає `SERIAL`.
+
+Пастка, яку показав запуск: у `insert(notes_table)` зі списком словників колонки беруться з **першого** словника. Ендпоінт `POST /notes/bulk` будує словники через `model_dump(exclude_unset=True)`, і в першому немає `done`:
+
+```text
+──► POST /notes/bulk   тіло: [{"title": "Подзвонити мамі"}, {"title": "Здати звіт", "done": true}]
+    словники для insert(): [{'title': 'Подзвонити мамі'}, {'title': 'Здати звіт', 'done': True}]
+    SQL  BEGIN (implicit)
+    SQL  INSERT INTO notes (title, done) VALUES (?, ?)
+    SQL  [generated in 0.00033s] [('Подзвонити мамі', 0), ('Здати звіт', 0)]
+    SQL  COMMIT
+```
+
+`done=True` другої нотатки загубився: обидва рядки записано з `done = 0`. Тому в кожному словнику — однакові ключі (`model_dump()` без `exclude_unset`, як в ендпоінті `POST /notes/bulk-full`).
 
 | | `text()` (цей крок) | `MetaData` + `Table` | ORM (крок 3) |
 |---|---|---|---|
@@ -270,24 +337,39 @@ INFO sqlalchemy.engine.Engine COMMIT
 ### Синхронний і асинхронний engine
 
 ```python
-async_engine = create_async_engine("postgresql+asyncpg://…", echo=True)
+async_engine = create_async_engine(ASYNC_URL, echo=True)   # sqlite+aiosqlite / postgresql+asyncpg
 
 
-async def get_123():
-    async with async_engine.connect() as conn:
-        res = await conn.execute(text("SELECT 1, 2, 3 UNION SELECT 4, 5, 6"))
-        print(f"{res.all()=}")
+async def get_session() -> AsyncIterator[AsyncSession]:
+    async with AsyncSession(async_engine) as session:
+        yield session
 
 
-asyncio.run(get_123())
+@app.get("/notes")
+async def list_notes(session: SessionDep) -> list[dict]:
+    res = await session.execute(text("SELECT id, title FROM notes ORDER BY id"))   # await → результат
+    return [dict(r) for r in res.mappings().all()]
+
+
+@app.get("/notes/first-forgot-await")
+async def first_note_forgot_await(session: SessionDep) -> dict:
+    res = session.execute(text("SELECT id, title FROM notes ORDER BY id"))         # без await
+    return dict(res.first()._mapping)                                             # у корутини немає .first()
 ```
 
-`python 02_async_engine.py` — журнал той самий, що в синхронного. А без `await`:
+`python 02_async_engine.py` — журнал `GET /notes` той самий, що в синхронного (`BEGIN (implicit)` … `ROLLBACK`). А ендпоінт без `await` ([`async_sqlite.txt`](../engine_basics/expected_output/async_sqlite.txt)):
 
 ```text
-без await: <coroutine object AsyncConnection.execute at 0x…>
-AttributeError: 'coroutine' object has no attribute 'first'
+──► GET /notes/first-forgot-await
+    без await: <coroutine object AsyncSession.execute at 0x…>
+    помилка в ендпоінті: AttributeError: 'coroutine' object has no attribute 'first'
+◄── 500 · SQL-запитів: 0
+    Internal Server Error
+...
+sys:1: RuntimeWarning: coroutine 'AsyncSession.execute' was never awaited
 ```
+
+SQL-помилки немає: запит у базу навіть не пішов (`SQL-запитів: 0`). Python лише наприкінці попереджає, що корутину так і не виконали.
 
 | | Синхронний | Асинхронний |
 |---|---|---|
@@ -308,7 +390,16 @@ AttributeError: 'coroutine' object has no attribute 'first'
 4. Створи кілька нотаток підряд і подивись: «взяли з'єднання з пулу» — нового підключення до файлу немає.
 5. Зупини сервер (`Ctrl+C`) — останній рядок: «закрили з'єднання пулу».
 6. У `create_engine(url)` у `db.py` додай `echo=True` і створи нотатку: що показує `echo`, чого немає в `log_sql`?
-7. Запусти `../engine_basics/02_async_engine.py`, прибери `await` перед `conn.execute` — подивись на помилку.
+7. У `../engine_basics/02_async_engine.py` прибери `await` перед `session.execute` в ендпоінті `list_notes` і запусти скрипт. `GET /notes` тепер падає так само, як `/notes/first-forgot-await`, лише на іншому методі:
+
+    ```text
+    ──► GET /notes
+        помилка в ендпоінті: AttributeError: 'coroutine' object has no attribute 'mappings'
+    ◄── 500 · SQL-запитів: 0
+        Internal Server Error
+    ```
+
+    Наприкінці виводу — `sys:1: RuntimeWarning: coroutine 'AsyncSession.execute' was never awaited`. Поверни `await`.
 
 ## Django ↔ FastAPI
 
