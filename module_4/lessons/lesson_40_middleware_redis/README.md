@@ -21,3 +21,5 @@
 Чим middleware у Django відрізняється від FastAPI і що куди класти — middleware чи залежність: [`notes_middleware/README.md` → «Django ↔ FastAPI: middleware»](notes_middleware/README.md#django--fastapi-middleware).
 
 Презентація уроку: [`Як працюють middleware і кеш.html`](Як%20працюють%20middleware%20і%20кеш.html).
+
+Middleware у Django і FastAPI поруч — інтерактивна схема шляху запиту (звичайний запит, middleware відповідає сам, помилка у view), зі справжнім виводом консолі: [`Як працює middleware у Django і FastAPI.html`](Як%20працює%20middleware%20у%20Django%20і%20FastAPI.html).
