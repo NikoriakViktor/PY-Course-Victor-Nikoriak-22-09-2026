@@ -48,6 +48,7 @@ notes_db/
 ├── step_03_orm/               ORM: tables.py, select(), Session
 ├── step_04_alembic/           Alembic: alembic.ini, migrations/, поле content
 └── engine_basics/             19 тем SQLAlchemy у FastAPI-ендпоінтах (запит → SQL → відповідь): echo, async, sessionmaker, Enum, N+1, зв'язки, DTO, Alembic
+                               + sqlalchemy_queries.ipynb: усі 19 тем в одному ноутбуці з поясненнями
 ```
 
 ## Що міняється від кроку до кроку

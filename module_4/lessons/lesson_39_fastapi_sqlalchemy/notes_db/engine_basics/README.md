@@ -2,6 +2,8 @@
 
 19 скриптів, у кожному — маленький FastAPI-застосунок на таблицях нотаток (`Notebook`, `Note`, `Tag`, `User`, `UserProfile`…). Одна тема — один файл: engine, `echo=True`, сесія на запит, `Enum`, N+1, зв'язки, `response_model`, Alembic. Сервер запускати не треба. Скрипт сам надсилає запити своєму застосунку через `TestClient` і друкує для кожного запиту три речі: **запит → SQL, який пішов у базу → відповідь**.
 
+**Усе в одному ноутбуці:** [`sqlalchemy_queries.ipynb`](sqlalchemy_queries.ipynb) ([відкрити в Colab](https://colab.research.google.com/github/NikoriakViktor/PY-Course-Victor-Nikoriak-22-09-2026/blob/main/module_4/lessons/lesson_39_fastapi_sqlalchemy/notes_db/engine_basics/sqlalchemy_queries.ipynb)) — ті самі 19 тем по порядку: над кожним прикладом пояснення, що станеться і на що дивитися у виводі. Помічник `http_trace.py` вбудовано в першу клітинку, тож ноутбук працює і в Colab.
+
 Ось справжній вивід `09_loading.py` (SQLite). `──►` — запит прийшов у FastAPI. Рядки `SQL` — журнал `echo=True`: що пішло в базу і з якими параметрами. `◄──` — статус і скільки SQL коштував цей HTTP-запит. Під ним — JSON, який отримав клієнт:
 
 ```text
@@ -66,6 +68,7 @@
 | `17_table_args.py` | `__table_args__`: `Index`, `CheckConstraint`, `UniqueConstraint`, словник останнім, `index=True`. DDL. POST: `CHECK` → 422, `UNIQUE` → 409, `NULL` проходить `CHECK`. `EXPLAIN` з індексом | POST `/notes`; обробник `IntegrityError`; `/debug/explain` |
 | `18_dto.py` | об'єкт ORM → Pydantic DTO → JSON: `json.dumps` не вміє, `from_attributes`, `model_dump` / `model_dump_json`, `response_model_include`, `TypeAdapter`, вкладені DTO і цикл, N+1 і `DetachedInstanceError` під час серіалізації, схема в OpenAPI, DTO для `Row` з агрегатом (`label`, `cast`) | `response_model`; `response_model_include`; `/openapi.json` |
 | `19_alembic_env.py` | Alembic `env.py` на справжніх запусках CLI, поруч — застосунок `main.py` з тими самими `Base` і моделями. Забутий `from models import …` → `op.drop_table` → GET `/notes` 500. Async-адреса у звичайному `env.py` → `MissingGreenlet`. `?async_fallback=True` (2.0 — працює із застереженням, 2.1 — ні). `alembic init -t async`. Синхронна адреса. `%` у паролі та `set_main_option` | поза запитом: міграції перед стартом; застосунок перевіряє результат |
+| `sqlalchemy_queries.ipynb` | усі 19 тем в одному ноутбуці: пояснення над кожним прикладом, справжні виводи (SQLite) | ті самі застосунки, `start(app)` / `send()` / `stop(client)` |
 | `http_trace.py` | допоміжний: друкує запит → SQL (журнал `echo=True` без дати) → статус, кількість SQL, JSON; помилку в ендпоінті перетворює на 500 | — |
 | `expected_output/` | справжні виводи кожного скрипта на SQLite (`*_sqlite.txt`) і PostgreSQL 16 (`*_pg.txt`) | — |
 
