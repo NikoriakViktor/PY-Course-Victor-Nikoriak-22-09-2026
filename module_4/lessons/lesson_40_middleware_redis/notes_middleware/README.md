@@ -4,7 +4,7 @@
 
 **Головне правило папки:** `routers/notes.py` у всіх чотирьох кроках — той самий файл, що в уроках 38–39, ні символу різниці. Middleware обгортають застосунок зовні, кеш ховається в сховищі, rate limit підключається в `main.py`.
 
-І **поруч — Django**: [`django_compare/`](django_compare/README.md) — ті самі middleware і кеш у Django, щоб порівнювати не на словах, а запусками.
+І **поруч — Django**: [`crispy_notes_project/`](crispy_notes_project/README.md) — проєкт нотаток з уроку 36 (сторінки, crispy-форми, DRF API), у який додано ті самі middleware і кеш за документацією Django. Порівнюємо не на словах, а запусками.
 
 Цей файл — **карта**: обираєш крок і переходиш у його README.
 
@@ -15,7 +15,7 @@
 - [Карта кроків](#карта-кроків)
 - [Що міняється від кроку до кроку](#що-міняється-від-кроку-до-кроку)
 - [Підготовка](#підготовка)
-- [Клієнт з Python: ноутбук `requests`](#клієнт-з-python-ноутбук-requests)
+- [Клієнт з Python: `requests_client`](#клієнт-з-python-requests_client)
 - [Django ↔ FastAPI: middleware](#django--fastapi-middleware)
 - [Middleware чи залежність: що куди](#middleware-чи-залежність-що-куди)
 - [Типові помилки](#типові-помилки)
@@ -30,7 +30,7 @@
 | 2 | [`step_02_builtin/`](step_02_builtin/README.md) | Готові middleware | `CORSMiddleware`, `GZipMiddleware`, пастка з порядком | стандартні 7 у `settings.MIDDLEWARE`, `django-cors-headers` |
 | 3 | [`step_03_redis_cache/`](step_03_redis_cache/README.md) | Кеш у Redis | Redis, `fakeredis`, `CachedNoteStorage`, скидання версією | `CACHES`, `cache.get/set`, `@cache_page` |
 | 4 | [`step_04_rate_limit/`](step_04_rate_limit/README.md) | Rate limit | `INCR` + `EXPIRE NX` у транзакції, `429`, `Retry-After`, залежність на роутер | DRF throttling |
-| — | [`django_compare/`](django_compare/README.md) | Django поруч | ті самі 3 middleware, `process_view`, кеш списку | — |
+| — | [`crispy_notes_project/`](crispy_notes_project/README.md) | Django поруч | проєкт з уроку 36 + 4 middleware (`process_view`, `process_exception`, `MiddlewareNotUsed`), кеш списку в selector, скидання в services | — |
 
 ```text
 урок 39, крок 4        крок 1                крок 2              крок 3                 крок 4
@@ -42,12 +42,12 @@
 ```text
 notes_middleware/
 ├── README.md                   ← ти тут: карта
-├── requests_middleware.ipynb   клієнт: requests до FastAPI і Django поруч — заголовки, CORS, кеш, 429
+├── requests_client/            клієнт: requests до FastAPI і Django поруч — заголовки, CORS, кеш, 429
 ├── step_01_middleware/         middleware.py: add_process_time, add_request_id
 ├── step_02_builtin/            + CORSMiddleware, GZipMiddleware
 ├── step_03_redis_cache/        + cache.py: Redis, NoteCache, CachedNoteStorage
 ├── step_04_rate_limit/         + rate_limit.py: RateLimiter, limit_writes
-└── django_compare/             Django: ті самі middleware і кеш
+└── crispy_notes_project/       Django (проєкт з уроку 36): hello_app/middleware.py, кеш у selectors/services
 ```
 
 ## Що міняється від кроку до кроку
@@ -109,28 +109,29 @@ REDIS_URL=redis://localhost:6379/0 fastapi dev
 
 Зазирнути в Redis: `docker exec notes-redis redis-cli KEYS "*"`. Зупинити: `docker stop notes-redis`, видалити: `docker rm notes-redis`.
 
-**Django для порівняння** — з папки `django_compare`: `pip install -r requirements.txt`, потім `python manage.py runserver 8001`.
+**Django для порівняння** — [`crispy_notes_project`](crispy_notes_project/README.md#запуск-крок-за-кроком): там запуск крок за кроком (`migrate`, `createsuperuser`, `runserver`).
 
-## Клієнт з Python: ноутбук `requests`
+## Клієнт з Python: `requests_client`
 
-[`requests_middleware.ipynb`](requests_middleware.ipynb) — запити з Python до кроку 4 і до `django_compare` одночасно: заголовки `X-Request-ID` і `X-Process-Time`, «цибуля» в консолі, CORS-запит `OPTIONS`, стискання, `HIT`/`MISS` кешу, цикл `POST` до `429` і `Retry-After`.
+[`requests_client/`](requests_client/README.md) — скрипт `requests_middleware.py`: запити з Python до кроку 4 і до `crispy_notes_project` одночасно: заголовки `X-Request-ID` і `X-Process-Time`, «цибуля» в консолі, CORS-запит `OPTIONS`, стискання, `HIT`/`MISS` кешу, цикл `POST` до `429` і `Retry-After`.
 
 ## Django ↔ FastAPI: middleware
 
 | Що | Django | FastAPI |
 |---|---|---|
-| що таке middleware | клас: `__init__(get_response)` — один раз, `__call__(request)` — на кожен запит | функція `async def mw(request, call_next)` або клас (`add_middleware`) |
+| що таке middleware | клас: `__init__(get_response)` — один раз, `__call__(request)` — на кожен запит; або функція-фабрика | функція `async def mw(request, call_next)` або клас (`add_middleware`) |
 | «передати далі» | `self.get_response(request)` | `await call_next(request)` |
 | де підключають | список `MIDDLEWARE` у `settings.py` | `app.middleware("http")(...)`, `app.add_middleware(...)` |
 | хто зовнішній | **перший** у списку | **останній** підключений |
 | знати view до виклику | `process_view(request, view_func, args, kwargs)` | немає; для цього — залежності |
-| виняток у view | `process_exception(request, exception)` | `@app.exception_handler(...)` |
+| виняток у view | `process_exception(request, exception)`; Django робить `500` одразу біля view — «ПІСЛЯ» кожного middleware виконується | `@app.exception_handler(...)`; без обробника конкретного винятку «ПІСЛЯ» не виконується |
 | sync / async | синхронні (бувають і async) | `async`; синхронний блокуючий код у middleware гальмує весь сервер |
 | стандартний набір | 7 middleware в новому проєкті: безпека, сесії, CSRF, вхід, повідомлення, `iframe` | порожньо; є готові CORS, GZip, TrustedHost, HTTPSRedirect, Session |
 | CORS | окремий пакет `django-cors-headers` | `CORSMiddleware` — вбудований |
 | кеш | вбудований: `CACHES`, `cache.get/set`, `@cache_page`, кеш усього сайту middleware | немає; Redis підключаєш сам (`redis-py`) |
 | rate limit | немає; DRF — throttling на view | немає; пишеш сам — залежність на Redis |
-| `request.user` | `AuthenticationMiddleware` | залежність `get_current_user` (урок 41) |
+| `request.user` | `AuthenticationMiddleware` (лише сесія; Basic і токени DRF перевіряє вже у view) | залежність `get_current_user` (урок 41) |
+| вимкнути шар при старті | `raise MiddlewareNotUsed` в `__init__` | просто не підключати |
 
 **Коротко:** Django дає більше готового, бо робить **сайт** (сесії, форми, CSRF, адмінка). FastAPI робить **API**: список middleware порожній, а більшість «вбудованого Django» тут або не потрібна, або робиться залежностями — з доступом до інших залежностей і з описом у `/docs`.
 

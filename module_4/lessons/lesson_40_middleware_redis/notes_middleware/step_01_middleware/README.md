@@ -39,6 +39,7 @@ def list_notes(...):
 | `notes_app/request_log.py` | `log_layer` — рядок від middleware в консолі |
 | `notes_app/db.py` | лише текст підказки «Спершу виконай з папки кроку: alembic upgrade head» |
 | `tests/test_main.py` | тести заголовків і порядку |
+| `middleware_from_scratch.py` | **новий**, для розуміння: що таке `call_next` і як FastAPI обгортає застосунок — 5 кроків без магії (розділ 7) |
 
 ## Запуск
 
@@ -78,17 +79,42 @@ async def add_process_time(request: Request, call_next) -> Response:
 
 Чому `async def`: middleware чекає (`await`) на `call_next`. Ендпоінти лишаються звичайними `def`.
 
-Другий middleware ще й **кладе значення в запит**:
+### `add_process_time` рядок за рядком
+
+1. **`log_layer("… ДО …")`** — рядок у консоль сервера. `log_layer` з `request_log.py` друкує з відступом і **не** рахує рядок «нашим кодом»: тому для `404` / `422` примітка «FastAPI відповів сам» лишається правдивою (розділ 4).
+2. **`start = time.perf_counter()`** — запускаємо секундомір. `perf_counter()` — найточніший годинник Python для вимірювання проміжків; він не стрибає, коли змінюють системний час (на відміну від `time.time()`). Саме число нічого не означає — важлива лише **різниця** двох викликів.
+3. **`response = await call_next(request)`** — запит іде **всередину**: наступні middleware → пошук маршруту → залежності → ендпоінт → база. Поки чекаємо на `await`, сервер не стоїть — обслуговує інші запити.
+4. **`ms = (time.perf_counter() - start) * 1000`** — різниця в секундах → мілісекунди.
+5. **`response.headers["X-Process-Time"] = f"{ms:.1f}ms"`** — дописуємо заголовок у готову відповідь: `X-Process-Time: 0.9ms`. Ендпоінт про нього не знає. `X-` на початку — традиційна позначка «нестандартний, свій заголовок».
+6. **`return response`** — віддаємо відповідь далі назовні: зовнішнім middleware, а потім клієнту.
+
+**Що саме міряє цей час:** лише те, що **всередині** `call_next`, тобто шари глибше за цей middleware. Мережа і зовнішні middleware сюди не входять. Тому `add_process_time` підключено **першим** — він найближчий до ендпоінта (розділ 2). Зовнішній `log_requests` у `◄──` завжди показує трохи більше, бо міряє ще й шари між ними.
+
+### `add_request_id` рядок за рядком
 
 ```python
 async def add_request_id(request: Request, call_next) -> Response:
     request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:8]
-    request.state.request_id = request_id         # ендпоінт і залежності можуть прочитати request.state.request_id
-    ...
+    request.state.request_id = request_id
+    log_layer(f"middleware add_request_id: ДО — номер запиту {request_id}")
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
+    log_layer("middleware add_request_id: ПІСЛЯ — дописали X-Request-ID")
     return response
 ```
+
+1. **`request.headers.get("X-Request-ID") or uuid.uuid4().hex[:8]`**
+   - клієнт надіслав свій номер (фронтенд, інший сервіс) — беремо його: так один номер проходить через кілька сервісів, і запит можна простежити наскрізь;
+   - не надіслав — `.get()` повертає `None`, і спрацьовує права частина `or`;
+   - `uuid.uuid4()` — випадковий унікальний ідентифікатор, `.hex` — він же 32 шістнадцятковими символами, `[:8]` — перші 8 (`a6b9e79b`): для навчального лога досить і легко читати;
+   - заголовки нечутливі до регістру: `x-request-id` теж знайдеться.
+2. **`request.state.request_id = request_id`** — кладемо номер у «кишеню» запиту (див. нижче): залежності й ендпоінт прочитають `request.state.request_id`, наприклад щоб дописати номер у свої рядки лога.
+3. **`log_layer(… ДО …)`** — номер у консолі: за ним видно, які рядки лога належать одному запиту.
+4. **`response = await call_next(request)`** — далі всередину, як і в першому middleware.
+5. **`response.headers["X-Request-ID"] = request_id`** — номер повертається клієнту. Тарас пише «помилка, запит `a6b9e79b`» — і ти знаходиш саме його рядки в консолі сервера.
+6. **`return response`**.
+
+Другий middleware ще й **кладе значення в запит** — `request.state.request_id`.
 
 `request.state` — «кишеня» запиту: що туди поклав middleware, те бачать залежності й ендпоінт цього самого запиту. У Django для цього просто дописують атрибут: `request.request_id = ...` (так само з'являється `request.user`).
 
@@ -124,14 +150,18 @@ flowchart LR
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px;
 ```
 
-**У Django навпаки:** **перший** у списку `MIDDLEWARE` — зовнішній. Той самий порядок у Django — [`django_compare/notes_site/settings.py`](../django_compare/notes_site/settings.py):
+**У Django навпаки:** **перший** у списку `MIDDLEWARE` — зовнішній. Той самий порядок у Django — [`crispy_notes_project/hello_project/settings.py`](../crispy_notes_project/hello_project/settings.py):
 
 ```python
 MIDDLEWARE = [
-    "notes.middleware.RequestLogMiddleware",       # 1-й: найзовнішній
-    "notes.middleware.RequestIdMiddleware",
-    "notes.middleware.ProcessTimeMiddleware",      # найближчий до view
+    "debug_toolbar.middleware.DebugToolbarMiddleware",
+    ...                                             # 7 вбудованих: сесії, CSRF, вхід …
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
     ...
+    "hello_app.middleware.RequestLogMiddleware",    # 1-й з наших: найзовнішній з них
+    "hello_app.middleware.request_id_middleware",
+    "hello_app.middleware.ReadOnlyMiddleware",
+    "hello_app.middleware.ProcessTimeMiddleware",   # найближчий до view
 ]
 ```
 
@@ -218,6 +248,181 @@ x-request-id: 2ad268b3
 
 З уроку 38 у кожному кроці є `request_log.py`, який друкує `──►` і `◄──`. Тоді ми казали «це middleware, розберемо пізніше». Тепер видно: `log_requests(app)` усередині робить той самий `@app.middleware("http")`. Він підключений **останнім**, тому зовнішній: його `──►` друкується раніше за всі `ДО`, а `◄──` — після всіх `ПІСЛЯ`.
 
+## 6. Чого ці middleware не роблять
+
+- **Ендпоінт кинув виняток — «ПІСЛЯ» не виконується.** `await call_next(request)` не повертає відповідь, а кидає той самий виняток далі. Рядки після нього не виконуються ні в `add_process_time`, ні в `add_request_id`, і `◄──` теж немає. Відповідь `500` робить вбудований зовнішній шар FastAPI — **без** `x-request-id` і `x-process-time`. Перевірено: ті самі два middleware і `log_requests`, що в `main.py`, плюс ендпоінт `/boom`, що ділить на нуль (`uvicorn`):
+
+  ```text
+  ──► GET /boom
+    middleware add_request_id: ДО — номер запиту b4da4afb
+    middleware add_process_time: ДО — запускаємо секундомір
+      ендпоінт boom: ділимо на нуль
+  INFO:     127.0.0.1:49372 - "GET /boom HTTP/1.1" 500 Internal Server Error
+  ERROR:    Exception in ASGI application
+  ```
+
+  Рятує обробник **конкретного** винятку, `@app.exception_handler(ZeroDivisionError)`: він робить відповідь ще всередині, і обидва «ПІСЛЯ» спрацьовують. `@app.exception_handler(Exception)` не допоможе — FastAPI віддає його тому самому зовнішньому шару. У Django інакше: виняток з view стає відповіддю `500` одразу біля view, і «ПІСЛЯ» кожного middleware виконується (див. [`Як працює middleware у Django і FastAPI.html`](../../Як%20працює%20middleware%20у%20Django%20і%20FastAPI.html), сценарій ③).
+- **Не знають, який ендпоінт спрацює.** Маршрут шукають уже всередині `call_next`: middleware бачить лише метод, шлях і заголовки. Те, що стосується конкретних ендпоінтів, роблять залежністю (`Depends`) — як rate limit у [кроці 4](../step_04_rate_limit/README.md).
+- **Не можна блокувати.** Middleware — `async def`: повільний синхронний виклик усередині (наприклад, звичайний клієнт Redis, `time.sleep`) зупиняє **весь** сервер, а не лише цей запит.
+
+## 7. Під капотом: що таке `call_next` і хто його передає
+
+У `main.py` ти пишеш `response = await call_next(request)`. Але що таке `call_next`, хто його передає і чому останній підключений middleware — найзовнішній? [`middleware_from_scratch.py`](middleware_from_scratch.py) відповідає на це у 5 кроків, без магії. Кожен крок — окрема функція `step_N()`, і кожен друкує, на що дивитись. Запуск з папки кроку:
+
+```bash
+python middleware_from_scratch.py
+```
+
+### Крок 1. `call_next` — просто «наступна функція»
+
+Ні FastAPI, ні HTTP: запит — рядок, відповідь — рядок.
+
+```python
+async def endpoint(request):
+    print("      endpoint: працюю з", request)
+    return "відповідь 200"
+
+
+async def timing(request, call_next):                 # той самий вигляд, що add_process_time
+    print("  timing: ДО")
+    response = await call_next(request)               # call_next — функція, яку нам ПЕРЕДАЛИ
+    print("  timing: ПІСЛЯ, отримав:", response)
+    return response
+
+
+await timing("GET /notes", call_next=endpoint)        # endpoint — без дужок: передаємо функцію, а не викликаємо
+```
+
+```text
+  timing: ДО
+      endpoint: працюю з GET /notes
+  timing: ПІСЛЯ, отримав: відповідь 200
+результат: відповідь 200
+```
+
+`call_next` — це і є `endpoint`. Функцію можна передати аргументом, як число чи рядок.
+
+### Крок 2. Два middleware — «цибуля»
+
+Що має бути `call_next` для зовнішнього `timing`? «Решта застосунку» — тобто `logging` разом з ендпоінтом. Таку функцію треба зібрати:
+
+```python
+async def rest_of_app(request):
+    return await logging(request, call_next=endpoint)
+
+await timing("GET /notes", call_next=rest_of_app)
+```
+
+```text
+  timing: ДО
+    logging: ДО
+      endpoint: працюю з GET /notes
+    logging: ПІСЛЯ
+  timing: ПІСЛЯ, отримав: відповідь 200
+```
+
+Саме це FastAPI робить для кожного твого middleware: збирає йому `call_next` з усього, що всередині.
+
+### Крок 3. Що насправді кличе `uvicorn`
+
+Сервер не знає ні про FastAPI, ні про `request`. За стандартом **ASGI** він кличе одну функцію з трьома аргументами:
+
+```python
+await app(scope, receive, send)
+```
+
+| Аргумент | Що це |
+|---|---|
+| `scope` | словник: що за запит — метод, шлях, заголовки |
+| `receive` | функція «дай мені тіло запиту» |
+| `send` | функція «відправ клієнту» — спершу статус і заголовки, потім тіло |
+
+Найменший такий застосунок, руками:
+
+```python
+async def hello_app(scope, receive, send):
+    print("      hello_app: отримав", scope["method"], scope["path"])
+    await send({"type": "http.response.start", "status": 200,
+                "headers": [(b"content-type", b"text/plain")]})
+    await send({"type": "http.response.body", "body": b"hello"})
+```
+
+Скрипт підставляє замість `uvicorn` свої `scope`, `receive`, `send` (функція `fake_server_parts`): його `send` не відправляє в мережу, а друкує.
+
+```text
+      hello_app: отримав GET /notes
+  [сервер → клієнту] статус 200, заголовки [(b'content-type', b'text/plain')]
+  [сервер → клієнту] тіло b'hello'
+```
+
+Відповідь на цьому рівні — не `return`, а два виклики `send`.
+
+### Крок 4. ASGI-middleware — застосунок, що обгортає інший застосунок
+
+```python
+class LogMiddleware:
+    def __init__(self, app, name):                    # ОДИН раз: запам'ятати наступний шар
+        self.app = app
+        self.name = name
+
+    async def __call__(self, scope, receive, send):   # на КОЖЕН запит — той самий вигляд, що в застосунку
+        print(f"  {self.name}: ДО")
+        await self.app(scope, receive, send)          # ← те саме, що await call_next(request)
+        print(f"  {self.name}: ПІСЛЯ")
+
+
+app = hello_app
+app = LogMiddleware(app, name="inner")                # inner(hello_app)
+app = LogMiddleware(app, name="outer")                # outer(inner(hello_app))
+await app(scope, receive, send)
+```
+
+```text
+  outer: ДО
+  inner: ДО
+      hello_app: отримав GET /notes
+  [сервер → клієнту] статус 200, заголовки [(b'content-type', b'text/plain')]
+  [сервер → клієнту] тіло b'hello'
+  inner: ПІСЛЯ
+  outer: ПІСЛЯ
+```
+
+- `__call__` має той самий вигляд `(scope, receive, send)`, що й застосунок. Тому сервер не бачить різниці між застосунком і обгорткою, а обгортки можна вкладати одна в одну.
+- Кожен рядок `app = LogMiddleware(app, ...)` обгортає те, що вже є. Обгорнутий **останнім** — найзовнішній.
+- «ПІСЛЯ» друкується, коли відповідь **уже відправлена** клієнту. Тому на цьому рівні заголовок не можна дописати «після»: його дописують, підмінивши `send`. `@app.middleware("http")` робить це за тебе — збирає повідомлення в об'єкт `Response` і дає `call_next`.
+
+### Крок 5. Те саме навколо справжнього FastAPI
+
+```python
+fastapi_app = FastAPI()
+
+@fastapi_app.get("/notes/{note_id}")
+def get_note(note_id: int):
+    print(f"      ендпоінт FastAPI get_note({note_id})")
+    return {"id": note_id}
+
+fastapi_app.add_middleware(LogMiddleware, name="inner")   # доданий ПЕРШИМ  → найглибший
+fastapi_app.add_middleware(LogMiddleware, name="outer")   # доданий ОСТАННІМ → найзовнішній
+
+await fastapi_app(scope, receive, send)                    # FastAPI кличемо так само, як hello_app
+```
+
+```text
+  outer: ДО
+  inner: ДО
+      ендпоінт FastAPI get_note(7)
+  [сервер → клієнту] статус 200, заголовки [(b'content-length', b'8'), (b'content-type', b'application/json')]
+  [сервер → клієнту] тіло b'{"id":7}'
+  inner: ПІСЛЯ
+  outer: ПІСЛЯ
+```
+
+`FastAPI()` — теж ASGI-застосунок. `add_middleware` робить рівно те, що ми робили руками в кроці 4: обгортає все, що вже є. Звідси правило з розділу 2: **останній підключений — найзовнішній**.
+
+**Що з цього ти вже знав:** функції як значення (крок 1), функція, що кличе передану функцію (кроки 1–2), клас з `__call__` — об'єкт, який викликають як функцію (крок 4), обгортання одного об'єкта іншим з тим самим інтерфейсом — декоратор / композиція (кроки 4–5). Middleware — це ці механізми, складені разом.
+
+Те саме в Django — функція-обгортка і клас з `__call__` без сервера: [`crispy_notes_project/middleware_from_scratch.py`](../crispy_notes_project/README.md#як-це-працює-від-функції-до-middleware).
+
 ## Що спробувати
 
 1. Поміняй місцями два рядки `app.middleware("http")(...)` у `main.py`. Як змінився порядок у консолі?
@@ -239,7 +444,7 @@ x-request-id: 2ad268b3
 | знати, яку view викличуть | `process_view(request, view_func, ...)` | немає: маршрут шукають уже всередині `call_next` |
 | стандартні middleware | 7 штук уже в новому проєкті | список порожній — [крок 2](../step_02_builtin/README.md) |
 
-Той самий набір трьох middleware у Django — [`django_compare/`](../django_compare/README.md).
+Ті самі middleware у Django — [`crispy_notes_project/hello_app/middleware.py`](../crispy_notes_project/hello_app/middleware.py), розбір і вивід консолі — у [README проєкту](../crispy_notes_project/README.md#що-побачиш-у-консолі).
 
 ## Документація простими словами
 

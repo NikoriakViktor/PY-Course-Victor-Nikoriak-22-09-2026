@@ -39,12 +39,15 @@
   }
   .btn:hover{border-color:#c7cede; color:var(--ink);}
   .btn.on{color:#fff; border-color:transparent;}
-  .btn.on[data-s="all"]{background:#2b3346;}
+  .btn.on[data-v="all"],.btn.on[data-s="over"],.btn.on[data-s="under"]{background:#2b3346;}
+  .btn.on[data-v="dj"]{background:var(--dj);}
+  .btn.on[data-v="fa"]{background:var(--fa);}
+  .hide{display:none !important;}
+  pre.out{background:#0f1729;color:#b9f6ca;border-left:3px solid #22c55e;}
+  .intro h3{font-size:14px;margin:16px 0 6px;}
   .btn.on[data-s="ok"]{background:var(--req);}
   .btn.on[data-s="short"]{background:#c98e1c;}
   .btn.on[data-s="err"]{background:var(--error);}
-  .btn.on[data-f="dj"]{background:var(--dj);}
-  .btn.on[data-f="fa"]{background:var(--fa);}
   .btn:disabled{opacity:.4; cursor:default;}
   .sep{width:1px; height:30px; background:var(--line); margin:0 4px;}
 
@@ -180,17 +183,18 @@
     <h1>Як працює <b>middleware</b> у <span class="dj">Django</span> і <span class="fa">FastAPI</span></h1>
     <p>Той самий запит крізь ті самі шари в обох фреймворках · код уроку 40 (<code>notes_middleware</code>) і його справжній вивід</p>
   </div>
+  <div class="group" id="views">
+    <button class="btn on" data-v="all">🔭 Разом</button>
+    <button class="btn" data-v="dj">Django</button>
+    <button class="btn" data-v="fa">FastAPI</button>
+  </div>
+  <div class="sep" id="scenesep"></div>
   <div class="group" id="scenes">
-    <button class="btn on" data-s="all">🔭 Уся схема</button>
+    <button class="btn" data-s="over">Схема</button>
+    <button class="btn" data-s="under">🔧 Під капотом</button>
     <button class="btn" data-s="ok">① Звичайний запит</button>
     <button class="btn" data-s="short">② Middleware відповідає сам</button>
     <button class="btn" data-s="err">③ Помилка у view</button>
-  </div>
-  <div class="sep"></div>
-  <div class="group" id="fw">
-    <span class="glbl">Фреймворк</span>
-    <button class="btn on" data-f="dj">Django</button>
-    <button class="btn" data-f="fa">FastAPI</button>
   </div>
 </header>
 
@@ -231,66 +235,67 @@ GET  /boom       # view, що падає (для сценарію ③)`,
       note:`Заголовки <code>X-Request-ID</code> і <code>X-Process-Time</code> у відповіді дописали middleware — ендпоінт про них нічого не знає.`}},
 
   /* ---------------- Django ---------------- */
-  {id:'d_srv', fw:'dj', x:DJ, y:168, w:W, h:56, cat:'server', ic:'🏭', title:'Django handler', sub:'обгортає КОЖЕН middleware: виняток → відповідь 500',
-    d:{tag:'Django · сервер', tc:'#4e5870', tb:'#f1f2f6',
-      lead:`<code>runserver</code> / gunicorn передає запит обробнику Django. Під час старту він збирає ланцюжок з <code>MIDDLEWARE</code> і кожен шар обгортає функцією <code>convert_exception_to_response</code>.`,
+  {id:'d_srv', fw:'dj', x:DJ, y:168, w:W, h:56, cat:'server', ic:'🏭', title:'handler + вбудовані middleware', sub:'debug_toolbar, Security, Session, Csrf, Auth… → тепер є request.user',
+    d:{tag:'Django · сервер і вбудовані шари', tc:'#4e5870', tb:'#f1f2f6',
+      lead:`<code>runserver</code> / gunicorn передає запит обробнику Django. Під час старту він збирає ланцюжок з <code>MIDDLEWARE</code> і кожен шар обгортає функцією <code>convert_exception_to_response</code>. У <code>crispy_notes_project</code> першими стоять <b>8 вбудованих</b> шарів: <code>debug_toolbar</code> і 7 стандартних. <code>SessionMiddleware</code> дістає сесію з cookie, <code>AuthenticationMiddleware</code> кладе в запит <code>request.user</code>.`,
       code:`# django/core/handlers/base.py (скорочено)
 handler = convert_exception_to_response(self._get_response)
 for middleware_path in reversed(settings.MIDDLEWARE):
     mw_instance = middleware(handler)          # __init__(get_response) — ОДИН раз
     handler = convert_exception_to_response(mw_instance)`,
-      note:`Через цю обгортку виняток з view <b>не пролітає</b> крізь middleware: Django одразу робить з нього відповідь 500, і кожен зовнішній шар отримує звичайну відповідь (сценарій ③).`}},
+      note:`Через обгортку <code>convert_exception_to_response</code> виняток з view <b>не пролітає</b> крізь middleware: Django одразу робить з нього відповідь 500, і кожен зовнішній шар отримує звичайну відповідь (сценарій ③). На виході вбудовані шари теж працюють: <code>XFrameOptionsMiddleware</code> дописує <code>X-Frame-Options: DENY</code>, <code>SecurityMiddleware</code> — <code>X-Content-Type-Options: nosniff</code>.`}},
 
-  {id:'d_log', fw:'dj', x:DJ, y:268, w:W, h:66, cat:'mw', ic:'📋', title:'RequestLogMiddleware', sub:'1-й у MIDDLEWARE → найзовнішній: ──► і ◄──', chips:true,
-    d:{tag:'Django · middleware', tc:'#5d6a82', tb:'#eef1f7',
-      lead:`Клас з двома методами. <code>__init__</code> Django викликає <b>один раз</b> під час старту, <code>__call__</code> — на <b>кожен</b> запит. Усе до <code>self.get_response(request)</code> — «ДО», усе після — «ПІСЛЯ».`,
-      code:`class RequestLogMiddleware:
+  {id:'d_log', fw:'dj', x:DJ, y:268, w:W, h:66, cat:'mw', ic:'📋', title:'RequestLogMiddleware', sub:'1-й з наших (після Auth) → ──► (olena) і ◄──', chips:true,
+    d:{tag:'Django · middleware-клас', tc:'#5d6a82', tb:'#eef1f7',
+      lead:`Клас за документацією Django. <code>__init__</code> Django викликає <b>один раз</b> під час старту, <code>__call__</code> — на <b>кожен</b> запит. Усе до <code>self.get_response(request)</code> — «ДО», усе після — «ПІСЛЯ». Стоїть <b>після</b> <code>AuthenticationMiddleware</code>, тому вже знає, хто прийшов.`,
+      code:`# hello_app/middleware.py
+class RequestLogMiddleware:
     def __init__(self, get_response):        # один раз під час старту
         self.get_response = get_response
 
     def __call__(self, request):              # на кожен запит
-        log(f"──► {request.method} {request.get_full_path()}")   # ДО
-        response = self.get_response(request)                    # далі по ланцюжку
-        log(f"◄── {response.status_code} …")                      # ПІСЛЯ
-        return response
-
-    def process_view(self, request, view_func, view_args, view_kwargs):
-        log(f"далі буде view {view_func.__name__}")
-        return None                           # None — продовжити як звичайно`,
+        user = request.user.username if request.user.is_authenticated else "анонім"
+        log.info("──► %s %s  (%s)", request.method, request.get_full_path(), user)  # ДО
+        start = time.perf_counter()
+        response = self.get_response(request)                                       # далі
+        ms = (time.perf_counter() - start) * 1000
+        log.info("◄── %s %s %s · %.1f мс", response.status_code, request.method, request.path, ms)
+        return response                                                              # ПІСЛЯ`,
+      note:`Пастка з порядком: постав цей клас <b>першим</b> у <code>MIDDLEWARE</code> — і кожен запит дасть <code>AttributeError: 'WSGIRequest' object has no attribute 'user'</code>. <code>request.user</code> з'являється лише після <code>AuthenticationMiddleware</code>.`,
       cmp:`FastAPI: <code>request_log(request, call_next)</code> — функція. <code>self.get_response(request)</code> ↔ <code>await call_next(request)</code>.`}},
 
-  {id:'d_id', fw:'dj', x:DJ, y:378, w:W, h:66, cat:'mw', ic:'🏷️', title:'RequestIdMiddleware', sub:'номер запиту → request.request_id, заголовок X-Request-ID', chips:true,
-    d:{tag:'Django · middleware', tc:'#5d6a82', tb:'#eef1f7',
-      lead:`ДО: бере номер з заголовка клієнта або генерує свій і кладе його в <code>request</code> — view може його прочитати. ПІСЛЯ: дописує заголовок у відповідь.`,
-      code:`def __call__(self, request):
-    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:8]
-    request.request_id = request_id         # у FastAPI: request.state.request_id
-    response = self.get_response(request)
-    response["X-Request-ID"] = request_id   # у FastAPI: response.headers["X-Request-ID"]
-    return response`,
-      cmp:`FastAPI: <code>request.state.request_id</code> — «кишеня» запиту для своїх даних. У Django атрибут кладуть просто в <code>request</code>.`}},
+  {id:'d_id', fw:'dj', x:DJ, y:378, w:W, h:66, cat:'mw', ic:'🏷️', title:'request_id_middleware', sub:'функція-фабрика: request.request_id, заголовок X-Request-ID', chips:true,
+    d:{tag:'Django · middleware-функція', tc:'#5d6a82', tb:'#eef1f7',
+      lead:`Друга форма з документації — <b>функція-фабрика</b>. Зовнішня функція викликається один раз (як <code>__init__</code>), внутрішня — на кожен запит (як <code>__call__</code>). ДО: бере номер з заголовка клієнта або генерує свій. ПІСЛЯ: дописує заголовок.`,
+      code:`def request_id_middleware(get_response):     # один раз під час старту
+    def middleware(request):                    # на кожен запит
+        request.request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:8]
+        response = get_response(request)
+        response["X-Request-ID"] = request.request_id
+        return response
+    return middleware`,
+      cmp:`FastAPI: <code>request.state.request_id</code> — «кишеня» запиту для своїх даних. У Django атрибут кладуть просто в <code>request</code> (так само, як <code>request.user</code>).`}},
 
-  {id:'d_ro', fw:'dj', x:DJ, y:488, w:W, h:66, cat:'mwx', ic:'🚧', title:'ReadOnlyMiddleware', sub:'GET — далі; POST, PATCH, DELETE — 503 сам, view не викликається', chips:true,
+  {id:'d_ro', fw:'dj', x:DJ, y:488, w:W, h:66, cat:'mwx', ic:'🚧', title:'ReadOnlyMiddleware', sub:'лише з READ_ONLY=1: зміни → 503 сам, view не викликається', chips:true,
     d:{tag:'Django · middleware-«охоронець»', tc:'#a7720f', tb:'#fff6df',
       lead:`Middleware не зобов'язаний кликати <code>get_response</code>. Якщо він <b>сам повертає відповідь</b>, усі внутрішні шари і view пропускаються — це «коротке замикання». Так працює вбудований охоронець <code>CsrfViewMiddleware</code>: POST без CSRF-токена → 403.`,
       code:`class ReadOnlyMiddleware:
-    """Сервер на обслуговуванні: зміни — 503, view не викликається."""
+    SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
     def __init__(self, get_response):
+        if not settings.READ_ONLY:              # READ_ONLY=1 python manage.py runserver
+            raise MiddlewareNotUsed("READ_ONLY вимкнено")
         self.get_response = get_response
 
     def __call__(self, request):
-        if request.method != "GET":
-            return JsonResponse({"detail": "Сервер на обслуговуванні"}, status=503)
-        return self.get_response(request)
-
-    def process_exception(self, request, exception):
-        log(f"process_exception: {type(exception).__name__}: {exception}")
-        return None                           # None — хай Django зробить 500 сам`,
-      note:`Цього класу немає в <code>django_compare</code> — він доданий лише для показу. Решта шарів — з <code>notes/middleware.py</code> уроку.`}},
+        if request.method not in self.SAFE_METHODS and request.path not in self.ALWAYS_ALLOWED:
+            return JsonResponse({"detail": "Сервіс у режимі лише читання. ..."}, status=503)
+        return self.get_response(request)`,
+      note:`<code>MiddlewareNotUsed</code> у <code>__init__</code> — ще один прийом з документації: без <code>READ_ONLY=1</code> Django <b>викидає</b> цей шар з ланцюжка під час старту. Тому в сценаріях ① і ③ рядків <code>read_only</code> у консолі немає.`}},
 
   {id:'d_time', fw:'dj', x:DJ, y:598, w:W, h:66, cat:'mw', ic:'⏱️', title:'ProcessTimeMiddleware', sub:'останній у списку → найближчий до view; X-Process-Time', chips:true,
-    d:{tag:'Django · middleware', tc:'#5d6a82', tb:'#eef1f7',
-      lead:`Секундомір: ДО запускає, ПІСЛЯ рахує мілісекунди і дописує заголовок. Він найближчий до view, тому міряє майже чисту роботу view — без зовнішніх шарів.`,
+    d:{tag:'Django · middleware-клас', tc:'#5d6a82', tb:'#eef1f7',
+      lead:`Секундомір: ДО запускає, ПІСЛЯ рахує мілісекунди і дописує заголовок. Він найближчий до view, тому міряє майже чисту роботу view (DRF, ORM, кеш) — без зовнішніх шарів.`,
       code:`def __call__(self, request):
     start = time.perf_counter()               # ДО
     response = self.get_response(request)
@@ -301,55 +306,81 @@ for middleware_path in reversed(settings.MIDDLEWARE):
   {id:'d_urls', fw:'dj', x:DJ, y:708, w:W, h:62, cat:'url', ic:'🗺️', title:'urls.py · resolve()', sub:'лише ТЕПЕР Django шукає, яка view обробить запит',
     d:{tag:'Django · маршрут', tc:'#7a52d8', tb:'#f2ecfe',
       lead:`Усі <code>__call__</code>-ДО вже виконались, а маршрут ще не шукали. Його шукає найглибша частина обробника — <code>_get_response</code>.`,
-      code:`urlpatterns = [
-    path("health", views.health),
-    path("notes", views.notes),
-    path("notes/<int:note_id>", views.note_detail),
+      code:`# hello_project/urls.py
+router = DefaultRouter()
+router.register("notes", NoteViewSet, basename="note")
+
+urlpatterns = [
+    path("api/", include(router.urls)),      # /api/notes/, /api/notes/<id>/, …/pin/
+    path("", include("hello_app.urls", namespace="hello_app")),
+    ...
 ]`,
-      note:`Тому в <code>__call__</code> middleware ще <b>не знає</b>, яка view буде. Немає маршруту → 404, але middleware однаково пройдуть ДО і ПІСЛЯ.`}},
+      note:`Тому в <code>__call__</code> middleware ще <b>не знає</b>, яка view буде. Немає маршруту (<code>/api/nope/</code>) → 404, <code>process_view</code> не викликається, але «ДО» і «ПІСЛЯ» middleware пройдуть.`}},
 
   {id:'d_pv', fw:'dj', x:DJ, y:808, w:W, h:62, cat:'mw', ic:'🔎', title:'process_view()', sub:'хук: маршрут знайдено, view ще не викликана',
     d:{tag:'Django · лише в Django', tc:'#5d6a82', tb:'#eef1f7',
-      lead:`Після <code>resolve()</code> Django викликає <code>process_view</code> кожного middleware (у порядку списку). Тут уже відомі <b>функція view і її аргументи</b>. Повернути відповідь — означає не кликати view.`,
-      code:`def process_view(self, request, view_func, view_args, view_kwargs):
-    log(f"далі буде view {view_func.__name__}{view_kwargs or ''}")
+      lead:`Після <code>resolve()</code> Django викликає <code>process_view</code> кожного middleware (у порядку списку). Тут уже відомі <b>функція view і її аргументи</b>. Повернути відповідь — означає не кликати view. <code>None</code> — продовжити.`,
+      code:`# RequestLogMiddleware
+def process_view(self, request, view_func, view_args, view_kwargs):
+    view_class = getattr(view_func, "view_class", None)   # клас-view: LoginView, NoteViewSet
+    name = view_class.__name__ if view_class else view_func.__name__
+    actions = getattr(view_func, "actions", None)         # DRF: {'get': 'list', 'post': 'create'}
+    if actions and request.method.lower() in actions:
+        name = f"{name}.{actions[request.method.lower()]}"
+    log.info("  process_view: далі буде view %s", name)
     return None`,
       cmp:`У FastAPI такого хука немає: middleware працює до пошуку маршруту. Те, що залежить від конкретного ендпоінта, роблять <b>залежністю</b> (<code>Depends</code>) — вона бачить параметри і описана в <code>/docs</code>.`}},
 
-  {id:'d_view', fw:'dj', x:DJ, y:910, w:W, h:70, cat:'view', ic:'🧭', title:'view', sub:'твоя функція: notes() — список, boom() — ділить на нуль',
-    d:{tag:'Django · view', tc:'#2f6df0', tb:'#e9f1ff',
-      lead:`Нарешті твій код. View повертає відповідь — і та йде <b>назад</b> крізь ті самі middleware у зворотному порядку.`,
-      code:`@csrf_exempt
-@require_http_methods(["GET", "POST"])
-def notes(request):
-    ...
-    cached = cache.get(key)
-    if cached is None:
-        cached = [...]
-        cache.set(key, cached, timeout=CACHE_TTL)
-    return JsonResponse(cached, safe=False, json_dumps_params=UTF8)`}},
+  {id:'d_view', fw:'dj', x:DJ, y:910, w:W, h:70, cat:'view', ic:'🧭', title:'view', sub:'NoteViewSet.list() — список з кешу; boom() — ділить на нуль',
+    d:{tag:'Django · view (DRF)', tc:'#2f6df0', tb:'#e9f1ff',
+      lead:`Нарешті твій код. Тут DRF перевіряє вхід (<code>IsAuthenticated</code>), а <code>list</code> бере список з кешу через selector. View повертає відповідь — і та йде <b>назад</b> крізь ті самі middleware у зворотному порядку.`,
+      code:`# hello_app/api.py — NoteViewSet.list (без ?search= і ?notebook=)
+data = selectors.get_user_notes_cached(
+    request.user, build=lambda notes: list(NoteOutputSerializer(notes, many=True).data))
+return Response(data)
+
+# hello_app/selectors.py
+def get_user_notes_cached(user, build):
+    key = notes_list_key(user.pk)            # "notes:list:user:1"
+    data = cache.get(key)
+    if data is not None:
+        return data                          # HIT — без бази
+    data = build(get_user_notes(user))       # MISS — SQL
+    cache.set(key, data, NOTES_LIST_TIMEOUT) # на 60 с
+    return data`,
+      note:`Кеш скидає не view, а <b>service</b>: <code>toggle_pin_note</code>, <code>create_note</code>, <code>update_note</code>… кличуть <code>forget_notes_list(user_id)</code> → <code>cache.delete(key)</code>.`}},
 
   {id:'d_exc', fw:'dj', x:DJ, y:1020, w:W, h:66, cat:'err', ic:'💥', title:'process_exception()', sub:'view кинула виняток → хук middleware → 500',
     d:{tag:'Django · виняток', tc:'#cf4631', tb:'#fdeae8',
       lead:`Якщо view кинула виняток, Django викликає <code>process_exception</code> у middleware (у <b>зворотному</b> порядку списку). Повернув відповідь — вона й піде клієнту. Усі повернули <code>None</code> — Django сам робить відповідь <b>500</b>.`,
-      code:`def boom(request):
-    return JsonResponse({"result": 1 / 0})     # ZeroDivisionError
+      code:`def boom(request):                          # лише для показу: тест і /boom/
+    return HttpResponse(1 / 0)                 # ZeroDivisionError
 
+# RequestLogMiddleware
 def process_exception(self, request, exception):
-    log(f"process_exception: {type(exception).__name__}: {exception}")
-    return None`,
+    log.info("  process_exception: %s: %s", type(exception).__name__, exception)
+    return None                                # None — хай Django зробить 500 сам`,
       cmp:`FastAPI: <code>@app.exception_handler(ZeroDivisionError)</code>. Обробник конкретного винятку спрацьовує всередині middleware — як <code>process_exception</code>.`}},
 
-  {id:'d_cfg', fw:'dj', x:DJ, y:1165, w:W+20, h:150, cat:'cfg', ic:'⚙️', title:'settings.py · MIDDLEWARE', sub:'список рядків: ПЕРШИЙ — найзовнішній<br><code style="font-size:11px">RequestLog → RequestId → ReadOnly → ProcessTime</code><br>у новому проєкті вже 7 вбудованих: Security, Session, Common, Csrf, Auth, Messages, XFrame',
+  {id:'d_cfg', fw:'dj', x:DJ, y:1165, w:W+20, h:150, cat:'cfg', ic:'⚙️', title:'settings.py · MIDDLEWARE', sub:'список рядків: ПЕРШИЙ — найзовнішній<br><code style="font-size:11px">8 вбудованих → RequestLog → request_id → ReadOnly → ProcessTime</code><br>наші — в кінці: їм потрібен request.user',
     d:{tag:'Django · підключення', tc:'#1f9457', tb:'#e6f8ee',
       lead:`Порядок задає список <code>MIDDLEWARE</code>. Читай його <b>згори вниз = ззовні всередину</b>: перший бачить запит першим, а відповідь — останнім.`,
       code:`MIDDLEWARE = [
-    "notes.middleware.RequestLogMiddleware",   # 1-й: найзовнішній
-    "notes.middleware.RequestIdMiddleware",    # 2-й
-    "demo_mw.ReadOnlyMiddleware",              # 3-й (лише для показу)
-    "notes.middleware.ProcessTimeMiddleware",  # 4-й: найближчий до view
+    "debug_toolbar.middleware.DebugToolbarMiddleware",   # якомога раніше
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",  # → request.user
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # ── наші (hello_app/middleware.py) ──
+    "hello_app.middleware.RequestLogMiddleware",
+    "hello_app.middleware.request_id_middleware",
+    "hello_app.middleware.ReadOnlyMiddleware",       # лише з READ_ONLY=1
+    "hello_app.middleware.ProcessTimeMiddleware",    # найближчий до view
 ]`,
-      note:`У новому проєкті (<code>startproject</code>) список не порожній: <code>SecurityMiddleware</code>, <code>SessionMiddleware</code>, <code>CommonMiddleware</code>, <code>CsrfViewMiddleware</code>, <code>AuthenticationMiddleware</code>, <code>MessageMiddleware</code>, <code>XFrameOptionsMiddleware</code>. Саме вони дають <code>request.user</code>, сесії і перевірку CSRF у формах.`}},
+      note:`Порядок вбудованих — з документації Django (Middleware ordering): <code>SessionMiddleware</code> раніше за <code>AuthenticationMiddleware</code>, бо вхід зберігається в сесії. Наші — в кінці: <code>RequestLog</code> друкує <code>request.user</code>, а <code>ProcessTime</code> має бути найближчим до view.`}},
 
   /* ---------------- FastAPI ---------------- */
   {id:'f_srv', fw:'fa', x:FA, y:168, w:W, h:56, cat:'server', ic:'🏭', title:'ServerErrorMiddleware', sub:'вбудований, найзовнішній: виняток, який долетів сюди → 500',
@@ -478,37 +509,41 @@ const LABELS = [
 const RAW = {req:'#2f6df0', error:'#e0533d', resp:'#8a5cf0', neutral:'#9aa3b4'};
 
 /* ============================ КОНСОЛЬ (справжній вивід) ============================
-   Django: notes_middleware/django_compare/notes/middleware.py + ReadOnlyMiddleware (Django 6.1, test Client).
+   Django: notes_middleware/crispy_notes_project/hello_app/middleware.py (Django 5.2, runserver; /boom/ — окремий urls лише для показу).
    FastAPI: step_01_middleware/notes_app/{middleware,request_log}.py + read_only (FastAPI 0.168, uvicorn / TestClient). */
 const CON = {
-  dj_ok:{title:'python manage.py runserver · GET /notes', lines:[
-    '──► GET /notes',
-    '  middleware RequestIdMiddleware: ДО — номер запиту 5038680e',
-    '  middleware ReadOnlyMiddleware: ДО — GET, передаємо далі',
-    '  middleware ProcessTimeMiddleware: ДО — запускаємо секундомір',
-    '  middleware RequestLogMiddleware.process_view: далі буде view notes',
-    '    view notes (GET): cache.get notes:list:v0:limit=10&search= → немає (MISS)',
-    '    view notes (GET): cache.set notes:list:v0:limit=10&search= timeout=60',
-    '  middleware ProcessTimeMiddleware: ПІСЛЯ — 0.5 мс, дописали X-Process-Time',
-    '  middleware RequestIdMiddleware: ПІСЛЯ — дописали X-Request-ID',
-    '◄── 200 GET /notes · 0.6 мс']},
-  dj_short:{title:'python manage.py runserver · POST /notes', lines:[
-    '──► POST /notes   тіло: {"title": "x"}',
-    '  middleware RequestIdMiddleware: ДО — номер запиту 21e26b1d',
-    '  middleware ReadOnlyMiddleware: ДО — зміни заборонені → 503, далі не передаємо',
-    '  middleware RequestIdMiddleware: ПІСЛЯ — дописали X-Request-ID',
-    '◄── 503 POST /notes · 0.1 мс']},
-  dj_err:{title:'python manage.py runserver · GET /boom', lines:[
-    '──► GET /boom',
-    '  middleware RequestIdMiddleware: ДО — номер запиту b3521c14',
-    '  middleware ReadOnlyMiddleware: ДО — GET, передаємо далі',
-    '  middleware ProcessTimeMiddleware: ДО — запускаємо секундомір',
-    '  middleware RequestLogMiddleware.process_view: далі буде view boom',
-    '    view boom: ділимо на нуль',
-    '  middleware ReadOnlyMiddleware.process_exception: ZeroDivisionError: division by zero',
-    '  middleware ProcessTimeMiddleware: ПІСЛЯ — 0.3 мс, дописали X-Process-Time',
-    '  middleware RequestIdMiddleware: ПІСЛЯ — дописали X-Request-ID',
-    '◄── 500 GET /boom · 0.4 мс']},
+  dj_ok:{title:'python manage.py runserver · GET /api/notes/', lines:[
+    '──► GET /api/notes/  (olena)',
+    '  request_id: ДО — номер запиту 6778746b',
+    '  process_time: ДО — запускаємо секундомір',
+    '  process_view: далі буде view NoteViewSet.list',
+    '    кеш MISS notes:list:user:1 — читаємо з бази і кладемо в кеш на 60 с',
+    '  process_time: ПІСЛЯ — 5.9 мс, дописали X-Process-Time',
+    '  request_id: ПІСЛЯ — дописали X-Request-ID',
+    '◄── 200 GET /api/notes/ · 6.2 мс',
+    '[22/Dec/2026 16:31:40] "GET /api/notes/ HTTP/1.1" 200 392']},
+  dj_short:{title:'READ_ONLY=1 python manage.py runserver · POST /api/notes/', lines:[
+    '──► POST /api/notes/  (olena)',
+    '  request_id: ДО — номер запиту 98163938',
+    '  read_only: POST заборонено — відповідаємо 503 самі, view не викликається',
+    '  request_id: ПІСЛЯ — дописали X-Request-ID',
+    '◄── 503 POST /api/notes/ · 0.3 мс',
+    'Service Unavailable: /api/notes/',
+    '[22/Dec/2026 16:32:03] "POST /api/notes/ HTTP/1.1" 503 102']},
+  dj_err:{title:'python manage.py runserver · GET /boom/', lines:[
+    '──► GET /boom/  (анонім)',
+    '  request_id: ДО — номер запиту 2f07bf3d',
+    '  process_time: ДО — запускаємо секундомір',
+    '  process_view: далі буде view boom',
+    '  process_exception: ZeroDivisionError: division by zero',
+    'Internal Server Error: /boom/',
+    'Traceback (most recent call last):',
+    '# … рядки трасування (File …) пропущено',
+    'ZeroDivisionError: division by zero',
+    '  process_time: ПІСЛЯ — 14.3 мс, дописали X-Process-Time',
+    '  request_id: ПІСЛЯ — дописали X-Request-ID',
+    '◄── 500 GET /boom/ · 14.7 мс',
+    '[22/Dec/2026 16:32:34] "GET /boom/ HTTP/1.1" 500 96913']},
   fa_ok:{title:'fastapi dev · GET /notes', lines:[
     '──► GET /notes',
     '  middleware add_request_id: ДО — номер запиту a6b9e79b',
@@ -550,36 +585,36 @@ const CON = {
    Кожен крок: n — вузол, ln — рядки консолі цього кроку, e — ребра, які вже пройдено, t/lead/code/note — пояснення. */
 const S = {};
 S.dj_ok = [
-  {n:'client', ln:[], e:[], t:'Клієнт надсилає GET /notes',
-   lead:`Запит іде на сервер. Шлях у Django: <b>handler → 4 middleware (ДО) → urls → process_view → view</b>, а потім назад крізь ті самі middleware (ПІСЛЯ).`},
-  {n:'d_srv', ln:[], e:['dj_in'], t:'Django handler бере запит',
-   lead:`Ланцюжок middleware зібрано один раз під час старту. Тепер обробник просто кличе <b>найзовнішній</b> шар — перший у списку <code>MIDDLEWARE</code>.`},
+  {n:'client', ln:[], e:[], t:'Клієнт надсилає GET /api/notes/',
+   lead:`Олена увійшла на сайт (cookie <code>sessionid</code>) і просить список нотаток. Шлях у Django: <b>handler → вбудовані middleware → наші middleware (ДО) → urls → process_view → view</b>, а потім назад крізь ті самі шари (ПІСЛЯ).`},
+  {n:'d_srv', ln:[], e:['dj_in'], t:'handler і вбудовані middleware',
+   lead:`Ланцюжок зібрано один раз під час старту. Спершу запит проходять <b>8 вбудованих</b> шарів: <code>SessionMiddleware</code> читає сесію з cookie, <code>AuthenticationMiddleware</code> кладе в запит <code>request.user</code> — тепер це <code>olena</code>. Рядків у консолі вони не друкують.`},
   {n:'d_log', ln:[0], e:['dj_d0'], t:'RequestLogMiddleware · ДО',
-   lead:`Перший у списку — перший бачить запит. Друкує <code>──► GET /notes</code> і кличе <code>self.get_response(request)</code> — тобто наступний middleware.`},
-  {n:'d_id', ln:[1], e:['dj_d1'], t:'RequestIdMiddleware · ДО',
-   lead:`Заголовка <code>X-Request-ID</code> від клієнта немає, тож middleware генерує номер <code>5038680e</code> і кладе його в <code>request.request_id</code>.`},
-  {n:'d_ro', ln:[2], e:['dj_d2'], t:'ReadOnlyMiddleware · ДО',
-   lead:`Метод — <code>GET</code>, тож охоронець пропускає запит далі: <code>return self.get_response(request)</code>.`},
-  {n:'d_time', ln:[3], e:['dj_d3'], t:'ProcessTimeMiddleware · ДО',
+   lead:`Перший з наших — перший з них бачить запит. Друкує <code>──► GET /api/notes/  (olena)</code>: ім'я вже є, бо <code>AuthenticationMiddleware</code> стоїть вище в списку.`},
+  {n:'d_id', ln:[1], e:['dj_d1'], t:'request_id_middleware · ДО',
+   lead:`Заголовка <code>X-Request-ID</code> від клієнта немає, тож middleware генерує номер <code>6778746b</code> і кладе його в <code>request.request_id</code>.`},
+  {n:'d_ro', ln:[], e:['dj_d2'], t:'ReadOnlyMiddleware — його немає',
+   lead:`Сервер запущено без <code>READ_ONLY=1</code>. Під час старту <code>__init__</code> кинув <code>MiddlewareNotUsed</code>, і Django <b>викинув</b> цей шар з ланцюжка. Тому рядка <code>read_only</code> у консолі немає: <code>request_id</code> передає запит одразу <code>ProcessTimeMiddleware</code>.`},
+  {n:'d_time', ln:[2], e:['dj_d3'], t:'ProcessTimeMiddleware · ДО',
    lead:`Останній у списку — найглибший. Запускає секундомір. Після нього middleware закінчились.`},
   {n:'d_urls', ln:[], e:['dj_d4'], t:'urls.py · resolve()',
-   lead:`Лише тепер Django шукає маршрут: <code>path("notes", views.notes)</code>. Рядка в консолі немає — це робить сам Django.`},
-  {n:'d_pv', ln:[4], e:['dj_d5'], t:'process_view()',
-   lead:`Маршрут знайдено, view ще не викликана. Django кличе <code>process_view</code> усіх middleware, у яких він є. Тут він лише в <code>RequestLogMiddleware</code>: <code>далі буде view notes</code>.`,
-   note:`Зверни увагу на порядок у консолі: <code>process_view</code> друкується <b>після</b> усіх «ДО», хоча метод належить найзовнішньому шару.`},
-  {n:'d_view', ln:[5,6], e:['dj_d6'], t:'view notes()',
-   lead:`Твій код: кешу ще немає (<code>MISS</code>), view бере дані й кладе їх у кеш на 60 секунд. Повертає <code>JsonResponse</code>.`},
-  {n:'d_time', ln:[7], e:['dj_u_view'], t:'ProcessTimeMiddleware · ПІСЛЯ',
-   lead:`Відповідь іде назад. Перший, хто її бачить, — найглибший middleware. Він зупиняє секундомір і дописує <code>X-Process-Time: 0.5ms</code>.`},
-  {n:'d_ro', ln:[], e:['dj_u4'], t:'ReadOnlyMiddleware · ПІСЛЯ',
-   lead:`У цього middleware немає коду «ПІСЛЯ»: він просто повертає те, що отримав (<code>return self.get_response(request)</code>). Тому в консолі для нього рядка немає.`},
-  {n:'d_id', ln:[8], e:['dj_u3'], t:'RequestIdMiddleware · ПІСЛЯ',
-   lead:`Дописує <code>X-Request-ID: 5038680e</code> — клієнт зможе назвати цей номер, і його знайдуть у логах.`},
-  {n:'d_log', ln:[9], e:['dj_u2'], t:'RequestLogMiddleware · ПІСЛЯ',
-   lead:`Найзовнішній бачить відповідь <b>останнім</b>: <code>◄── 200 GET /notes · 0.6 мс</code>. Його час більший за <code>X-Process-Time</code>, бо він міряє ще й внутрішні шари.`},
-  {n:'client', ln:[], e:['dj_u1','dj_out'], t:'Клієнт отримав 200',
-   lead:`Відповідь 200 з JSON і двома новими заголовками: <code>X-Request-ID</code> і <code>X-Process-Time</code>. Порядок шарів — <b>цибуля</b>: ДО ззовні всередину, ПІСЛЯ зсередини назовні.`,
-   cmp:`Перемкни на <b>FastAPI</b> — той самий запит, ті самі рядки, лише без <code>process_view</code>.`},
+   lead:`Лише тепер Django шукає маршрут: роутер DRF знаходить <code>/api/notes/</code> → <code>NoteViewSet</code>, метод <code>GET</code> → дія <code>list</code>. Рядка в консолі немає — це робить сам Django.`},
+  {n:'d_pv', ln:[3], e:['dj_d5'], t:'process_view()',
+   lead:`Маршрут знайдено, view ще не викликана. Django кличе <code>process_view</code> усіх middleware, у яких він є. Тут він у <code>RequestLogMiddleware</code>: <code>далі буде view NoteViewSet.list</code>.`,
+   note:`Зверни увагу на порядок у консолі: <code>process_view</code> друкується <b>після</b> усіх «ДО», хоча метод належить найзовнішньому з наших шарів.`},
+  {n:'d_view', ln:[4], e:['dj_d6'], t:'NoteViewSet.list()',
+   lead:`DRF перевіряє <code>IsAuthenticated</code>, далі selector <code>get_user_notes_cached</code>: ключа <code>notes:list:user:1</code> ще немає (<code>MISS</code>) — SQL, і список лягає в кеш на 60 секунд. Наступний такий самий запит — <code>HIT</code>, без бази.`},
+  {n:'d_time', ln:[5], e:['dj_u_view'], t:'ProcessTimeMiddleware · ПІСЛЯ',
+   lead:`Відповідь іде назад. Перший, хто її бачить, — найглибший middleware. Він зупиняє секундомір і дописує <code>X-Process-Time: 5.9ms</code>.`},
+  {n:'d_ro', ln:[], e:['dj_u4'], t:'(ReadOnlyMiddleware немає)',
+   lead:`Шару немає в ланцюжку, тож відповідь іде прямо до <code>request_id_middleware</code>.`},
+  {n:'d_id', ln:[6], e:['dj_u3'], t:'request_id_middleware · ПІСЛЯ',
+   lead:`Дописує <code>X-Request-ID: 6778746b</code> — клієнт зможе назвати цей номер, і його знайдуть у логах.`},
+  {n:'d_log', ln:[7], e:['dj_u2'], t:'RequestLogMiddleware · ПІСЛЯ',
+   lead:`Найзовнішній з наших бачить відповідь <b>останнім</b>: <code>◄── 200 GET /api/notes/ · 6.2 мс</code>. Його час більший за <code>X-Process-Time</code>, бо він міряє ще й внутрішні шари.`},
+  {n:'client', ln:[8], e:['dj_u1','dj_out'], t:'Клієнт отримав 200',
+   lead:`Відповідь іде ще крізь вбудовані шари (вони дописують, наприклад, <code>X-Frame-Options</code>), і останній рядок друкує сам <code>runserver</code>. Клієнт отримав 200 з JSON і двома нашими заголовками: <code>X-Request-ID</code> і <code>X-Process-Time</code>. Порядок шарів — <b>цибуля</b>: ДО ззовні всередину, ПІСЛЯ зсередини назовні.`,
+   cmp:`Відкрий вкладку <b>FastAPI</b> — той самий запит, ті самі рядки, лише без <code>process_view</code>.`},
 ];
 S.fa_ok = [
   {n:'client', ln:[], e:[], t:'Клієнт надсилає GET /notes',
@@ -613,18 +648,18 @@ S.fa_ok = [
    cmp:`Django: <b>перший</b> у <code>MIDDLEWARE</code> — найзовнішній. FastAPI: <b>останній</b> підключений — найзовнішній.`},
 ];
 S.dj_short = [
-  {n:'client', ln:[], e:[], t:'Клієнт надсилає POST /notes',
-   lead:`Сервер «на обслуговуванні»: <code>ReadOnlyMiddleware</code> пропускає лише <code>GET</code>. Подивимось, які шари побачать цей запит.`},
-  {n:'d_log', ln:[0], e:['dj_in','dj_d0'], t:'RequestLogMiddleware · ДО', lead:`Як завжди: <code>──► POST /notes</code> разом з тілом.`},
-  {n:'d_id', ln:[1], e:['dj_d1'], t:'RequestIdMiddleware · ДО', lead:`Номер запиту <code>21e26b1d</code>.`},
+  {n:'client', ln:[], e:[], t:'Клієнт надсилає POST /api/notes/',
+   lead:`Сервер запущено як <code>READ_ONLY=1 python manage.py runserver</code>: тепер <code>ReadOnlyMiddleware</code> у ланцюжку і пропускає лише <code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code> (і вхід / вихід). Подивимось, які шари побачать цей запит.`},
+  {n:'d_log', ln:[0], e:['dj_in','dj_d0'], t:'RequestLogMiddleware · ДО', lead:`Як завжди: <code>──► POST /api/notes/  (olena)</code>.`},
+  {n:'d_id', ln:[1], e:['dj_d1'], t:'request_id_middleware · ДО', lead:`Номер запиту <code>98163938</code>.`},
   {n:'d_ro', ln:[2], e:['dj_d2'], t:'ReadOnlyMiddleware відповідає сам',
-   lead:`Метод не <code>GET</code> → <code>return JsonResponse(..., status=503)</code> <b>без</b> <code>self.get_response</code>. Далі запит не йде: ні <code>ProcessTimeMiddleware</code>, ні <code>urls.py</code>, ні view.`,
+   lead:`Метод <code>POST</code> → <code>return JsonResponse(..., status=503)</code> <b>без</b> <code>self.get_response</code>. Далі запит не йде: ні <code>ProcessTimeMiddleware</code>, ні <code>urls.py</code>, ні view.`,
    note:`Так працюють вбудовані охоронці Django: <code>CsrfViewMiddleware</code> повертає 403 на POST без CSRF-токена, і view не викликається.`},
-  {n:'d_id', ln:[3], e:['dj_u3'], t:'RequestIdMiddleware · ПІСЛЯ',
+  {n:'d_id', ln:[3], e:['dj_u3'], t:'request_id_middleware · ПІСЛЯ',
    lead:`Відповідь 503 іде назад лише крізь <b>зовнішні</b> шари — ті, що вже виконали своє «ДО». <code>X-Request-ID</code> дописано.`},
-  {n:'d_log', ln:[4], e:['dj_u2'], t:'RequestLogMiddleware · ПІСЛЯ', lead:`<code>◄── 503 POST /notes · 0.1 мс</code>.`},
-  {n:'client', ln:[], e:['dj_u1','dj_out'], t:'Клієнт отримав 503',
-   lead:`Заголовки відповіді: <code>Content-Type: application/json</code> і <code>X-Request-ID: 21e26b1d</code>. <b>X-Process-Time немає</b>: <code>ProcessTimeMiddleware</code> стоїть глибше за охоронця і запиту не бачив.`,
+  {n:'d_log', ln:[4], e:['dj_u2'], t:'RequestLogMiddleware · ПІСЛЯ', lead:`<code>◄── 503 POST /api/notes/ · 0.3 мс</code>.`},
+  {n:'client', ln:[5,6], e:['dj_u1','dj_out'], t:'Клієнт отримав 503',
+   lead:`Django сам друкує <code>Service Unavailable</code> для відповідей 5xx. Заголовки відповіді: <code>Content-Type: application/json</code> і <code>X-Request-ID: 98163938</code>. <b>X-Process-Time немає</b>: <code>ProcessTimeMiddleware</code> стоїть глибше за охоронця і запиту не бачив. <code>GET</code> у цьому режимі проходить як завжди.`,
    cmp:`Правило для обох фреймворків: охоронця ставлять <b>ззовні</b> від того, що треба не виконувати, і <b>всередині</b> від того, що має бачити кожну відповідь (лог, номер запиту).`},
 ];
 S.fa_short = [
@@ -641,21 +676,21 @@ S.fa_short = [
    lead:`Заголовки: <code>content-type: application/json</code>, <code>x-request-id: b07d19db</code> — і знову <b>без</b> <code>x-process-time</code>. Поведінка та сама, що в Django.`},
 ];
 S.dj_err = [
-  {n:'client', ln:[], e:[], t:'Клієнт надсилає GET /boom', lead:`View <code>boom</code> ділить на нуль. Що побачать middleware, коли view падає?`},
-  {n:'d_log', ln:[0], e:['dj_in','dj_d0'], t:'Чотири middleware · ДО', lead:`Усе як у звичайному запиті: <code>──►</code>, номер, охоронець пропускає GET…`},
-  {n:'d_time', ln:[1,2,3], e:['dj_d1','dj_d2','dj_d3'], t:'…секундомір запущено', lead:`…і <code>ProcessTimeMiddleware</code> запускає секундомір.`},
-  {n:'d_pv', ln:[4], e:['dj_d4','dj_d5'], t:'resolve() і process_view()', lead:`Маршрут <code>boom</code> знайдено, <code>process_view</code> друкує <code>далі буде view boom</code>.`},
-  {n:'d_view', ln:[5], e:['dj_d6'], t:'view boom() падає', lead:`<code>1 / 0</code> → <code>ZeroDivisionError</code>. Відповіді немає — є виняток.`},
-  {n:'d_exc', ln:[6], e:['dj_x1'], t:'process_exception()',
-   lead:`Django ловить виняток одразу біля view і кличе <code>process_exception</code> middleware (у зворотному порядку списку). <code>ReadOnlyMiddleware</code> лише друкує його і повертає <code>None</code>.`,
-   note:`Повернути тут <code>JsonResponse</code> — означає замінити 500 своєю відповіддю.`},
-  {n:'d_time', ln:[7], e:['dj_x2'], t:'Відповідь 500 · ProcessTimeMiddleware ПІСЛЯ',
+  {n:'client', ln:[], e:[], t:'Клієнт надсилає GET /boom/', lead:`Для показу підключено view <code>boom</code>, що ділить на нуль (так само її підставляє тест <code>test_view_exception_still_passes_after_parts</code>). Що побачать middleware, коли view падає?`},
+  {n:'d_log', ln:[0], e:['dj_in','dj_d0'], t:'Наші middleware · ДО', lead:`Усе як у звичайному запиті: <code>──► GET /boom/  (анонім)</code> — у браузері без входу…`},
+  {n:'d_time', ln:[1,2], e:['dj_d1','dj_d2','dj_d3'], t:'…номер і секундомір', lead:`…номер запиту, а <code>ProcessTimeMiddleware</code> запускає секундомір. <code>ReadOnlyMiddleware</code> знову викинуто (<code>MiddlewareNotUsed</code>).`},
+  {n:'d_pv', ln:[3], e:['dj_d4','dj_d5'], t:'resolve() і process_view()', lead:`Маршрут <code>boom/</code> знайдено, <code>process_view</code> друкує <code>далі буде view boom</code>.`},
+  {n:'d_view', ln:[], e:['dj_d6'], t:'view boom() падає', lead:`<code>1 / 0</code> → <code>ZeroDivisionError</code>. Відповіді немає — є виняток.`},
+  {n:'d_exc', ln:[4,5,6,7,8], e:['dj_x1'], t:'process_exception() і трасування',
+   lead:`Django ловить виняток одразу біля view і кличе <code>process_exception</code> middleware (у зворотному порядку списку). <code>RequestLogMiddleware</code> лише друкує його і повертає <code>None</code>. Тоді Django сам друкує <code>Internal Server Error</code> з трасуванням.`,
+   note:`Повернути з <code>process_exception</code> <code>JsonResponse</code> — означає замінити 500 своєю відповіддю.`},
+  {n:'d_time', ln:[9], e:['dj_x2'], t:'Відповідь 500 · ProcessTimeMiddleware ПІСЛЯ',
    lead:`Усі повернули <code>None</code>, тож Django сам зробив відповідь <b>500</b> (обгортка <code>convert_exception_to_response</code>). Для middleware це <b>звичайна відповідь</b>: <code>ProcessTimeMiddleware</code> виконує своє «ПІСЛЯ».`},
-  {n:'d_id', ln:[8], e:['dj_u4','dj_u3'], t:'RequestIdMiddleware · ПІСЛЯ', lead:`Номер запиту дописано навіть до відповіді з помилкою.`},
-  {n:'d_log', ln:[9], e:['dj_u2'], t:'RequestLogMiddleware · ПІСЛЯ', lead:`<code>◄── 500 GET /boom · 0.4 мс</code> — лог бачить, чим закінчився запит.`},
-  {n:'client', ln:[], e:['dj_u1','dj_out'], t:'Клієнт отримав 500',
-   lead:`Заголовки: <code>Content-Type: text/html</code> (сторінка 500, бо <code>DEBUG=False</code>), <code>X-Process-Time: 0.3ms</code>, <code>X-Request-ID: b3521c14</code>.`,
-   cmp:`У Django «ПІСЛЯ» кожного middleware виконується <b>завжди</b>, навіть коли view впала. Перемкни на FastAPI — там інакше.`},
+  {n:'d_id', ln:[10], e:['dj_u4','dj_u3'], t:'request_id_middleware · ПІСЛЯ', lead:`Номер запиту дописано навіть до відповіді з помилкою.`},
+  {n:'d_log', ln:[11], e:['dj_u2'], t:'RequestLogMiddleware · ПІСЛЯ', lead:`<code>◄── 500 GET /boom/ · 14.7 мс</code> — лог бачить, чим закінчився запит.`},
+  {n:'client', ln:[12], e:['dj_u1','dj_out'], t:'Клієнт отримав 500',
+   lead:`Заголовки: <code>Content-Type: text/html</code> (сторінка з трасуванням, бо <code>DEBUG = True</code>), <code>X-Process-Time: 14.3ms</code>, <code>X-Request-ID: 2f07bf3d</code>, а від вбудованих — <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>.`,
+   cmp:`У Django «ПІСЛЯ» кожного middleware виконується <b>завжди</b>, навіть коли view впала. Відкрий вкладку FastAPI — там інакше.`},
 ];
 S.fa_err = [
   {n:'client', ln:[], e:[], t:'Клієнт надсилає GET /boom', lead:`Той самий ендпоінт, що ділить на нуль, і ті самі middleware.`},
@@ -704,6 +739,9 @@ function rpoly(pts,r){
   const z=pts[pts.length-1]; return d+` L ${z[0]} ${z[1]}`;
 }
 const CL = byId.client;
+N.forEach(n=>n.x0=n.x);
+LABELS.forEach(L=>{ L.x0=L.x; L.fw = L.x<540 ? 'dj' : 'fa'; });
+const COLX = {dj:DJ, fa:FA};
 function edgePath(e){
   const a=box(byId[e.from]), b=box(byId[e.to]);
   const off = -70;                                   // запит іде лівіше центру, відповідь — праворуч
@@ -729,7 +767,7 @@ E.forEach(e=>{
 
 [['dj',DJ,'Django'],['fa',FA,'FastAPI']].forEach(([k,x,t])=>{
   const el=document.createElement('div'); el.className='coltitle '+k; el.id='ct-'+k;
-  el.style.left=x+'px'; el.style.top='112px'; el.textContent=t; board.appendChild(el);
+  el.style.top='112px'; el.textContent=t; board.appendChild(el);
 });
 
 const nodeEls={};
@@ -750,8 +788,35 @@ LABELS.forEach(L=>{
   board.appendChild(el); labelEls.push({el,edges:L.edges});
 });
 
-/* ============================ СТАН ============================ */
-let scene='all', fw='dj', step=-1, selected=null;
+/* ============================ СТАН ============================
+   view: 'all' — обидва фреймворки поруч; 'dj' / 'fa' — один фреймворк по центру.
+   scene: 'over' — схема фреймворку; 'ok' / 'short' / 'err' — покроковий сценарій.          */
+let view='all', scene='over', step=-1, selected=null;
+const fwOf = id => byId[id].fw || null;          // null — клієнт, спільний для обох
+let fw='dj';                                      // для key(): фреймворк поточного сценарію
+
+/* ---------- розкладка: разом або один фреймворк по центру ---------- */
+function layout(){
+  const shift = view==='all' ? 0 : 540 - COLX[view];
+  N.forEach(n=>{
+    const show = !n.fw || view==='all' || n.fw===view;
+    n.x = n.fw ? n.x0 + shift : n.x0;
+    const el=nodeEls[n.id]; el.style.left=n.x+'px'; el.classList.toggle('hide', !show);
+  });
+  E.forEach(e=>{
+    const f = fwOf(e.from) || fwOf(e.to);
+    edgeEls[e.id].classList.toggle('hide', view!=='all' && f!==view);
+    edgeEls[e.id].setAttribute('d', edgePath(e));
+  });
+  LABELS.forEach((L,i)=>{
+    labelEls[i].el.style.left=(L.x0+shift)+'px';
+    labelEls[i].el.classList.toggle('hide', view!=='all' && L.fw!==view);
+  });
+  ['dj','fa'].forEach(k=>{
+    const el=document.getElementById('ct-'+k);
+    el.style.left=(COLX[k]+shift)+'px'; el.classList.toggle('hide', view!=='all' && k!==view);
+  });
+}
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 const KW=/\b(def|class|return|await|async|if|else|for|in|import|from|None|not)\b/g;
@@ -780,7 +845,7 @@ function showNode(id){
 function showStep(){
   const st=S[key()][step], n=byId[st.n], d=n.d;
   document.getElementById('pbody').innerHTML=`
-    <span class="ptag" style="background:${d.tb};color:${d.tc}">${fw==='dj'?'Django':'FastAPI'} · крок ${step+1}</span>
+    <span class="ptag" style="background:${d.tb};color:${d.tc}">${view==='dj'?'Django':'FastAPI'} · крок ${step+1}</span>
     <h2>${n.ic} ${st.t}</h2>${block(st)}
     <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:800;color:#54607a">Код цього шару</summary>
       <div style="margin-top:10px">${d.code?`<pre>${codeHTML(d.code)}</pre>`:''}</div></details>`;
@@ -792,7 +857,8 @@ const INTRO=`
     <span class="ptag" style="background:#e9f1ff;color:#2f6df0">Інтерактивна схема</span>
     <h2>Middleware — шари навколо кожного запиту</h2>
     <p class="hint">Middleware — код, який фреймворк виконує для <b>кожного</b> запиту: частину <b>ДО</b> view, частину <b>ПІСЛЯ</b>. Шари вкладені, як цибуля: запит іде ззовні всередину, відповідь — зсередини назовні.<br><br>
-    Натисни на <b>блок</b>, щоб побачити його код. Або обери <b>сценарій</b> і <b>фреймворк</b> угорі та крокуй кнопками <b>‹ ›</b> (або стрілками). Унизу панелі з'являтиметься <b>справжня консоль сервера</b>.</p>
+    Тут обидва фреймворки поруч: шари ті самі, порядок той самий. Натисни на <b>блок</b>, щоб побачити його код.<br><br>
+    Далі відкрий <b>Django</b> або <b>FastAPI</b> угорі: там один потік по центру і сценарії <b>① ② ③</b>, які проходиш кнопками <b>‹ ›</b> (або стрілками). Унизу панелі з'являтиметься <b>справжня консоль сервера</b>.</p>
     <div class="legend">
       <div class="row"><span class="swatch" style="border-color:var(--req)"></span> Запит іде вглиб (частини «ДО»)</div>
       <div class="row"><span class="swatch dash" style="border-color:var(--resp)"></span> Відповідь повертається (частини «ПІСЛЯ»)</div>
@@ -808,18 +874,202 @@ const INTRO=`
       <tr><td>view впала</td><td><code>process_exception</code>; «ПІСЛЯ» виконується</td><td>«ПІСЛЯ» — лише якщо є <code>exception_handler</code> для цього винятку</td></tr>
       <tr><td>з коробки</td><td>7 у новому проєкті: сесії, CSRF, вхід…</td><td>порожньо; готові CORS, GZip</td></tr>
     </table>
+    <div class="ex"><h3>🧩 Чому це працює: Python, який ти вже знаєш</h3>
+      Функції — об'єкти, функції вищого порядку, замикання, декоратори, <code>__call__</code>, <code>async</code>/<code>await</code>. Middleware — це ці самі механізми, складені в архітектуру. Відкрий вкладку фреймворку → <b>🔧 Під капотом</b>.</div>
+    <table class="cmp">
+      <tr><th>Ідея</th><th>Де видно в middleware</th></tr>
+      <tr><td>Decorator</td><td>шар додає поведінку (лог, час, заголовок), не змінюючи view</td></tr>
+      <tr><td>Composition</td><td>ланцюжок — вкладені виклики: <code>log(id(time(view)))</code></td></tr>
+      <tr><td>Поліморфізм</td><td>функція, клас з <code>__call__</code>, застосунок — для сусіда однаково «викликаються»</td></tr>
+      <tr><td>Chain of Responsibility</td><td>шар передає запит далі або відповідає сам (охоронець, 503)</td></tr>
+      <tr><td>передача залежності ззовні</td><td><code>get_response</code> / <code>call_next</code> / <code>app</code> дає той, хто збирає ланцюжок</td></tr>
+      <tr><td>Open/Closed</td><td>новий шар — новий рядок у <code>MIDDLEWARE</code> чи <code>add_middleware</code>, жодна view не змінюється</td></tr>
+    </table>
     <div class="ex">
       <h3>📝 Приклад на схемі</h3>
-      API нотаток з уроку 40: <code>django_compare/notes/middleware.py</code> і <code>step_01_middleware/notes_app/middleware.py</code>. Для показу додано охоронця <code>ReadOnly</code> (503 на зміни) і view <code>/boom</code>, що ділить на нуль. Рядки консолі — справжній вивід запуску (Django 6.1, FastAPI 0.168).
+      Django: <code>crispy_notes_project/hello_app/middleware.py</code> — проєкт нотаток з уроку 36 з власними middleware і кешем. FastAPI: <code>step_01_middleware/notes_app/middleware.py</code>. Охоронець <code>ReadOnly</code> (503 на зміни) у Django вмикається <code>READ_ONLY=1</code>, у FastAPI доданий для показу; view <code>/boom</code>, що ділить на нуль, — лише для показу. Рядки консолі — справжній вивід запуску (Django 5.2, FastAPI 0.168).
     </div>
   </div>`;
 
-function key(){return fw+'_'+scene;}
+const PATTERNS = `<h3 style="margin-top:14px">🧩 Які ідеї тут працюють</h3><table class="cmp">
+      <tr><th>Ідея</th><th>Де видно в middleware</th></tr>
+      <tr><td>Decorator</td><td>шар додає поведінку (лог, час, заголовок), не змінюючи view</td></tr>
+      <tr><td>Composition</td><td>ланцюжок — вкладені виклики: <code>log(id(time(view)))</code></td></tr>
+      <tr><td>Поліморфізм</td><td>функція, клас з <code>__call__</code>, застосунок — для сусіда однаково «викликаються»</td></tr>
+      <tr><td>Chain of Responsibility</td><td>шар передає запит далі або відповідає сам (охоронець, 503)</td></tr>
+      <tr><td>передача залежності ззовні</td><td><code>get_response</code> / <code>call_next</code> / <code>app</code> дає той, хто збирає ланцюжок</td></tr>
+      <tr><td>Open/Closed</td><td>новий шар — новий рядок у <code>MIDDLEWARE</code> чи <code>add_middleware</code>, жодна view не змінюється</td></tr>
+    </table>`;
+const pre = (code) => `<pre>${codeHTML(code)}</pre>`;
+const out = (text) => `<pre class="out">${esc(text)}</pre>`;
+const UNDER = {
+  dj: () => `<div class="intro">
+    <span class="ptag" style="background:#e6f8ee;color:#0c6b4a">Django · під капотом</span>
+    <h2>MIDDLEWARE — це просто вкладені виклики</h2>
+    <p class="hint">Файл <code>crispy_notes_project/middleware_from_scratch.py</code> — без Django, звичайний <code>python</code>. Вивід нижче — справжній.</p>
+    <h3>1. Функція, що повертає функцію</h3>
+    ${pre(`def view(request):
+    print("      view: виконується бізнес-логіка")
+    return f"відповідь на {request}"
+
+def logging_middleware(get_response):     # один раз — збираємо ланцюжок
+    def wrapper(request):                 # на кожен запит
+        print("  logging: ДО")
+        response = get_response(request)  # ← далі по ланцюжку
+        print("  logging: ПІСЛЯ")
+        return response
+    return wrapper
+
+app = logging_middleware(view)
+app("GET /notes")`)}
+    ${out(`  logging: ДО
+      view: виконується бізнес-логіка
+  logging: ПІСЛЯ`)}
+    <div class="note">💡 Функція — об'єкт (її передали як <code>get_response</code>), функція вищого порядку, <b>замикання</b> (<code>wrapper</code> пам'ятає <code>get_response</code>). Це декоратор без <code>@</code>.</div>
+    <h3>2. Кілька обгорток — цибуля</h3>
+    ${pre(`app = logging_middleware(auth_middleware(view))`)}
+    ${out(`  logging: ДО
+    auth: ДО
+      view: виконується бізнес-логіка
+    auth: ПІСЛЯ
+  logging: ПІСЛЯ`)}
+    <h3>3. Те саме класом — як у Django</h3>
+    ${pre(`class TimingMiddleware:
+    def __init__(self, get_response):      # ОДИН раз — при старті сервера
+        self.get_response = get_response
+
+    def __call__(self, request):           # на КОЖЕН запит: app(request)
+        start = time.perf_counter()
+        response = self.get_response(request)
+        print(f"   timing: {(time.perf_counter() - start) * 1000:.3f} мс")
+        return response`)}
+    <div class="note">💡 <code>__call__</code> робить об'єкт «викликаним», як функцію. Тому клас і функцію можна змішувати в одному ланцюжку — це <b>поліморфізм</b>: сусідові байдуже, хто всередині.</div>
+    <h3>4. Охоронець не кличе get_response</h3>
+    ${out(`  logging: ДО
+    maintenance: зміни заборонені → 503, далі не передаємо
+  logging: ПІСЛЯ
+результат: 503 Service Unavailable`)}
+    <div class="note">💡 <b>Chain of Responsibility</b>: кожен шар вирішує — передати далі чи відповісти сам. Так працюють <code>ReadOnlyMiddleware</code> і вбудований <code>CsrfViewMiddleware</code>.</div>
+    <h3>5. Що Django робить з MIDDLEWARE</h3>
+    ${pre(`MIDDLEWARE = [logging_middleware, TimingMiddleware, auth_middleware]
+handler = view
+for middleware in reversed(MIDDLEWARE):    # з кінця: останній обгортає view першим
+    handler = middleware(handler)
+# → logging_middleware(TimingMiddleware(auth_middleware(view)))`)}
+    <div class="note cmp">⇄ Тому <b>перший у списку — найзовнішній</b>. Django робить те саме в <code>load_middleware()</code> (<code>django/core/handlers/base.py</code>) і ще обгортає кожен шар у <code>convert_exception_to_response</code> — звідси «ПІСЛЯ» навіть після винятку (сценарій ③).</div>
+    ${PATTERNS}
+  </div>`,
+  fa: () => `<div class="intro">
+    <span class="ptag" style="background:#e0f6f0;color:#05998b">FastAPI · під капотом</span>
+    <h2>Що таке call_next і хто його передає</h2>
+    <p class="hint">Файл <code>step_01_middleware/middleware_from_scratch.py</code> — 5 кроків без магії. Вивід нижче — справжній (FastAPI 0.168).</p>
+    <h3>Крок 1. call_next — просто «наступна функція»</h3>
+    ${pre(`async def endpoint(request):
+    print("      endpoint: працюю з", request)
+    return "відповідь 200"
+
+async def timing(request, call_next):         # як add_process_time
+    print("  timing: ДО")
+    response = await call_next(request)       # функція, яку нам ПЕРЕДАЛИ
+    print("  timing: ПІСЛЯ, отримав:", response)
+    return response
+
+await timing("GET /notes", call_next=endpoint) # передаємо функцію без дужок`)}
+    ${out(`  timing: ДО
+      endpoint: працюю з GET /notes
+  timing: ПІСЛЯ, отримав: відповідь 200`)}
+    <h3>Крок 2. Два middleware — цибуля</h3>
+    ${pre(`async def rest_of_app(request):               # call_next для timing = «решта застосунку»
+    return await logging(request, call_next=endpoint)
+
+await timing("GET /notes", call_next=rest_of_app)`)}
+    ${out(`  timing: ДО
+    logging: ДО
+      endpoint: працюю з GET /notes
+    logging: ПІСЛЯ
+  timing: ПІСЛЯ, отримав: відповідь 200`)}
+    <div class="note">💡 Саме це FastAPI робить для кожного твого middleware: збирає йому <code>call_next</code> з усього, що всередині.</div>
+    <h3>Крок 3. Що насправді кличе uvicorn</h3>
+    <p class="hint">Стандарт ASGI: сервер кличе одну функцію — <code>await app(scope, receive, send)</code>. <code>scope</code> — що за запит, <code>receive</code> — «дай тіло запиту», <code>send</code> — «відправ клієнту».</p>
+    ${pre(`async def hello_app(scope, receive, send):
+    print("      hello_app: отримав", scope["method"], scope["path"])
+    await send({"type": "http.response.start", "status": 200,
+                "headers": [(b"content-type", b"text/plain")]})
+    await send({"type": "http.response.body", "body": b"hello"})`)}
+    ${out(`      hello_app: отримав GET /notes
+  [сервер → клієнту] статус 200, заголовки [(b'content-type', b'text/plain')]
+  [сервер → клієнту] тіло b'hello'`)}
+    <div class="note">💡 Відповідь на цьому рівні — не <code>return</code>, а два виклики <code>send</code>.</div>
+    <h3>Крок 4. ASGI-middleware — застосунок навколо застосунку</h3>
+    ${pre(`class LogMiddleware:
+    def __init__(self, app, name):                    # ОДИН раз: наступний шар
+        self.app, self.name = app, name
+
+    async def __call__(self, scope, receive, send):   # той самий вигляд, що в застосунку
+        print(f"  {self.name}: ДО")
+        await self.app(scope, receive, send)          # ← як await call_next(request)
+        print(f"  {self.name}: ПІСЛЯ")
+
+app = hello_app
+app = LogMiddleware(app, name="inner")                # inner(hello_app)
+app = LogMiddleware(app, name="outer")                # outer(inner(hello_app))`)}
+    ${out(`  outer: ДО
+  inner: ДО
+      hello_app: отримав GET /notes
+  [сервер → клієнту] статус 200, заголовки [(b'content-type', b'text/plain')]
+  [сервер → клієнту] тіло b'hello'
+  inner: ПІСЛЯ
+  outer: ПІСЛЯ`)}
+    <div class="note danger">💡 «ПІСЛЯ» друкується, коли відповідь <b>уже відправлена</b>. На цьому рівні заголовок «після» не допишеш — тільки підмінивши <code>send</code>. <code>@app.middleware("http")</code> робить це за тебе: збирає повідомлення в <code>Response</code> і дає <code>call_next</code>.</div>
+    <h3>Крок 5. Те саме навколо справжнього FastAPI</h3>
+    ${pre(`fastapi_app.add_middleware(LogMiddleware, name="inner")   # ПЕРШИМ  → найглибший
+fastapi_app.add_middleware(LogMiddleware, name="outer")   # ОСТАННІМ → найзовнішній
+await fastapi_app(scope, receive, send)                    # як hello_app`)}
+    ${out(`  outer: ДО
+  inner: ДО
+      ендпоінт FastAPI get_note(7)
+  [сервер → клієнту] статус 200, заголовки [(b'content-length', b'8'), (b'content-type', b'application/json')]
+  [сервер → клієнту] тіло b'{"id":7}'
+  inner: ПІСЛЯ
+  outer: ПІСЛЯ`)}
+    <div class="note cmp">⇄ <code>FastAPI()</code> — теж ASGI-застосунок, а <code>add_middleware</code> обгортає все, що вже є: <code>outer(inner(FastAPI))</code>. Звідси правило: <b>останній підключений — найзовнішній</b>. У Django — та сама композиція, лише список читається навпаки.</div>
+    ${PATTERNS}
+  </div>`,
+};
+
+function key(){return view+'_'+scene;}
+
+const FW_INTRO = {
+  dj:`<div class="intro">
+    <span class="ptag" style="background:#e6f8ee;color:#0c6b4a">Django</span>
+    <h2>Шлях запиту в Django</h2>
+    <p class="hint">Згори вниз — як запит проходить <b>MIDDLEWARE</b>: кожен клас робить своє «ДО», кличе <code>self.get_response(request)</code>, а після view — своє «ПІСЛЯ» у зворотному порядку. Лише після всіх «ДО» Django шукає маршрут (<code>urls.py</code>) і кличе <code>process_view</code>.<br><br>
+    Обери сценарій угорі: <b>①</b> звичайний <code>GET</code>, <b>②</b> охоронець відповідає <code>503</code> сам, <b>③</b> view падає з винятком.</p>
+    <div class="legend">
+      <div class="row"><span class="swatch" style="border-color:var(--req)"></span> Запит іде вглиб (частини «ДО»)</div>
+      <div class="row"><span class="swatch dash" style="border-color:var(--resp)"></span> Відповідь повертається (частини «ПІСЛЯ»)</div>
+      <div class="row"><span class="swatch dash" style="border-color:var(--error)"></span> Виняток</div>
+    </div>
+    <div class="ex"><h3>⚙️ Порядок</h3><b>Перший</b> у списку <code>MIDDLEWARE</code> — найзовнішній: бачить запит першим, відповідь — останнім. Натисни зелений блок <code>settings.py</code> унизу.</div>
+  </div>`,
+  fa:`<div class="intro">
+    <span class="ptag" style="background:#e0f6f0;color:#05998b">FastAPI</span>
+    <h2>Шлях запиту у FastAPI</h2>
+    <p class="hint">Згори вниз — як запит проходить твої middleware: кожна функція робить своє «ДО», чекає <code>await call_next(request)</code>, а після ендпоінта — своє «ПІСЛЯ» у зворотному порядку. Маршрут FastAPI шукає лише <b>всередині</b> найглибшого <code>call_next</code>; потім — залежності (<code>Depends</code>) і ендпоінт.<br><br>
+    Обери сценарій угорі: <b>①</b> звичайний <code>GET</code>, <b>②</b> охоронець відповідає <code>503</code> сам, <b>③</b> ендпоінт падає з винятком.</p>
+    <div class="legend">
+      <div class="row"><span class="swatch" style="border-color:var(--req)"></span> Запит іде вглиб (частини «ДО»)</div>
+      <div class="row"><span class="swatch dash" style="border-color:var(--resp)"></span> Відповідь повертається (частини «ПІСЛЯ»)</div>
+      <div class="row"><span class="swatch dash" style="border-color:var(--error)"></span> Виняток</div>
+    </div>
+    <div class="ex"><h3>⚙️ Порядок</h3><b>Останній</b> підключений (<code>app.middleware(...)</code>, <code>add_middleware</code>) — найзовнішній: кожен виклик обгортає вже підключені. Натисни зелений блок <code>main.py</code> унизу.</div>
+  </div>`,
+};
 
 /* ---------- консоль ---------- */
 function renderConsole(){
   const box=document.getElementById('console');
-  if(scene==='all'){ box.classList.remove('show'); return; }
+  if(!stepping()){ box.classList.remove('show'); return; }
   const c=CON[key()], seq=S[key()];
   let shown=new Set(), cur=new Set();
   for(let i=0;i<=step;i++) seq[i].ln.forEach(x=>shown.add(x));
@@ -833,8 +1083,9 @@ function renderConsole(){
 }
 
 /* ---------- підсвічування ---------- */
+function stepping(){ return view!=='all' && scene!=='over' && scene!=='under'; }
 function applyScene(){
-  const dimming = scene!=='all';
+  const dimming = stepping();
   let nodes=new Set(), edges=new Set(), current=null;
   if(dimming){
     const seq=S[key()];
@@ -855,12 +1106,11 @@ function applyScene(){
     el.classList.toggle('active', dimming && on);
   });
   labelEls.forEach(L=>L.el.classList.toggle('dim', dimming && !L.edges.some(id=>edges.has(id))));
-  ['dj','fa'].forEach(k=>document.getElementById('ct-'+k).classList.toggle('dim', dimming && k!==fw));
 }
 
 function updateSteps(){
   const bar=document.getElementById('steps');
-  if(scene==='all'){ bar.classList.remove('show'); return; }
+  if(!stepping()){ bar.classList.remove('show'); return; }
   bar.classList.add('show');
   const seq=S[key()];
   document.getElementById('stepcount').textContent=`Крок ${step+1} / ${seq.length}`;
@@ -870,9 +1120,14 @@ function updateSteps(){
 }
 
 function render(){
-  applyScene(); updateSteps(); renderConsole();
-  if(scene==='all'){ if(selected) showNode(selected); else document.getElementById('pbody').innerHTML=INTRO; }
-  else showStep();
+  fw = view==='all' ? fw : view;
+  layout(); applyScene(); updateSteps(); renderConsole();
+  if(!stepping()){
+    if(selected && !nodeEls[selected].classList.contains('hide')) showNode(selected);
+    else { selected=null; document.getElementById('pbody').innerHTML =
+             view==='all' ? INTRO : (scene==='under' ? UNDER[view]() : FW_INTRO[view]); }
+    if(scene==='under') document.getElementById('pbody').scrollTop=0;
+  } else showStep();
   save();
 }
 
@@ -882,27 +1137,29 @@ function gotoStep(i){
   render(); scrollToNode(seq[step].n);
 }
 function onNodeClick(id){
-  if(scene!=='all'){
+  if(stepping()){
     const seq=S[key()];
-    const i=seq.findIndex((s,j)=>s.n===id && j>step) >=0 ? seq.findIndex((s,j)=>s.n===id && j>step) : seq.findIndex(s=>s.n===id);
+    const later=seq.findIndex((s,j)=>s.n===id && j>step);
+    const i= later>=0 ? later : seq.findIndex(s=>s.n===id);
     if(i>=0){ gotoStep(i); return; }
-    scene='all'; syncButtons();
+    scene='over'; syncButtons();
   }
   selected=id; render(); scrollToNode(id);
 }
 function setScene(s){
-  scene=s; step = s==='all' ? -1 : 0; if(s==='all') selected=null;
+  scene=s; step = (s==='over'||s==='under') ? -1 : 0; selected=null;
   syncButtons(); render();
-  if(s!=='all') scrollToNode(S[key()][0].n);
+  if(stepping()) scrollToNode(S[key()][0].n); else wrap.scrollTo({top:0, behavior:'smooth'});
 }
-function setFw(f){
-  fw=f; if(scene!=='all'){ step=0; }
-  syncButtons(); render();
-  if(scene!=='all') scrollToNode(S[key()][0].n);
+function setView(v){
+  view=v; scene='over'; step=-1; selected=null;
+  syncButtons(); render(); wrap.scrollTo({top:0, behavior:'smooth'});
 }
 function syncButtons(){
+  document.querySelectorAll('#views .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('#scenes .btn').forEach(b=>b.classList.toggle('on',b.dataset.s===scene));
-  document.querySelectorAll('#fw .btn').forEach(b=>b.classList.toggle('on',b.dataset.f===fw));
+  document.getElementById('scenes').classList.toggle('hide', view==='all');
+  document.getElementById('scenesep').classList.toggle('hide', view==='all');
 }
 
 /* ---------- масштаб і прокрутка ---------- */
@@ -923,24 +1180,26 @@ if(window.ResizeObserver){ let sch=false; new ResizeObserver(()=>{ if(sch) retur
 window.addEventListener('load',fit);
 
 /* ---------- збереження ---------- */
-function save(){ try{localStorage.setItem('mw-flow',JSON.stringify({scene,fw,step,selected}));}catch(e){} }
+function save(){ try{localStorage.setItem('mw-flow2',JSON.stringify({view,scene,step,selected}));}catch(e){} }
 function load(){
-  try{ const s=JSON.parse(localStorage.getItem('mw-flow')||'null');
-    if(s && (s.scene==='all'||S[s.fw+'_'+s.scene])){ scene=s.scene; fw=s.fw||'dj'; step=s.step; selected=s.selected;
-      if(scene!=='all' && !(step>=0 && step<S[key()].length)) step=0; } }catch(e){}
+  try{ const s=JSON.parse(localStorage.getItem('mw-flow2')||'null');
+    if(!s || !['all','dj','fa'].includes(s.view)) return;
+    view=s.view; scene = view==='all' ? 'over' : (S[view+'_'+s.scene] || s.scene==='under' ? s.scene : 'over');
+    step = !S[key()] ? -1 : (s.step>=0 && s.step<S[key()].length ? s.step : 0);
+    selected = byId[s.selected] ? s.selected : null; }catch(e){}
 }
 
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b) setView(b.dataset.v);});
 document.getElementById('scenes').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b) setScene(b.dataset.s);});
-document.getElementById('fw').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b) setFw(b.dataset.f);});
 document.getElementById('prev').addEventListener('click',()=>gotoStep(step-1));
 document.getElementById('next').addEventListener('click',()=>gotoStep(step+1));
 document.addEventListener('keydown',e=>{
-  if(scene==='all') return;
+  if(!stepping()) return;
   if(e.key==='ArrowRight'||e.key==='ArrowDown'){gotoStep(step+1);e.preventDefault();}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'){gotoStep(step-1);e.preventDefault();}
 });
 
 load(); requestAnimationFrame(fit); setTimeout(fit,120); syncButtons(); render();
-if(scene!=='all') setTimeout(()=>scrollToNode(S[key()][step].n),200);
+if(stepping()) setTimeout(()=>scrollToNode(S[key()][step].n),200);
 </script>
 </body></html>

@@ -241,12 +241,12 @@ notes:list:v0:done=None&limit=10&search=&skip=0
 | прочитати / записати | `cache.get(key)` / `cache.set(key, value, timeout=60)` | `redis.get(key)` / `redis.set(key, value, ex=60)` |
 | число +1 | `cache.incr(key)` — ключ мусить уже бути, інакше `ValueError` | `redis.incr(key)` — створить сам |
 | значення | будь-який Python-об'єкт (Django сам серіалізує, pickle) | рядок; JSON робимо самі (`json.dumps`) |
-| ключ у Redis | з префіксом версії: `:1:notes:version` (перевірено в `django_compare`) | як написали: `notes:version` |
+| ключ у Redis | з префіксом версії: `:1:notes:list:user:1` (`cache.make_key(...)` у `crispy_notes_project`) | як написали: `notes:version` |
 | версії «з коробки» | `cache.set(key, v, version=2)`, `cache.incr_version(key)` | версія — частина ключа, робимо самі |
 | кеш однієї view | декоратор `@cache_page(60)` | немає; кеш у сховищі |
 | кеш усього сайту | middleware `UpdateCacheMiddleware` + `FetchFromCacheMiddleware` | немає вбудованого |
 
-Той самий кеш списку у Django — [`django_compare/notes/views.py`](../django_compare/notes/views.py).
+Той самий кеш списку у Django — [`crispy_notes_project`](../crispy_notes_project/README.md#2-кеш-miss--hit--delete--miss): читає selector `get_user_notes_cached`, скидає кожен service (`forget_notes_list`). Ключ — свій для кожного користувача, тож версія на всіх не потрібна: `cache.delete` прибирає лише його список.
 
 ## Документація простими словами
 
