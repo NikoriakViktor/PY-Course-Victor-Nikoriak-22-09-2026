@@ -9,7 +9,7 @@
 | Сервер | Порт | Папка | Що там |
 |---|---|---|---|
 | FastAPI | `8431` | [`step_04_rate_limit`](../step_04_rate_limit/README.md) | `add_request_id`, `add_process_time`, CORS, GZip, кеш у Redis, rate limit |
-| Django | `8432` | [`crispy_notes_project`](../crispy_notes_project/README.md) | проєкт нотаток з уроку 36 + `RequestLogMiddleware`, `request_id_middleware`, `ProcessTimeMiddleware`, кеш списку |
+| Django | `8432` | [`crispy_notes_project`](../../crispy_notes_project/README.md) | проєкт нотаток з уроку 36 + `RequestLogMiddleware`, `request_id_middleware`, `ProcessTimeMiddleware`, кеш списку |
 
 Потім надсилає їм ті самі запити через `requests` і після кожного друкує:
 
@@ -77,7 +77,7 @@ python -m pip install -r ../step_04_rate_limit/requirements.txt
 **5. Встанови залежності Django-проєкту** (у те саме середовище — скрипт запускає обидва сервери тим самим Python):
 
 ```bash
-python -m pip install -r ../crispy_notes_project/requirements.txt
+python -m pip install -r ../../crispy_notes_project/requirements.txt
 ```
 
 **6. Запусти скрипт** (≈ 15 секунд; наприкінці він сам зупиняє сервери і прибирає тимчасові бази):

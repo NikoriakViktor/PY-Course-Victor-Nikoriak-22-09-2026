@@ -246,7 +246,7 @@ notes:list:v0:done=None&limit=10&search=&skip=0
 | кеш однієї view | декоратор `@cache_page(60)` | немає; кеш у сховищі |
 | кеш усього сайту | middleware `UpdateCacheMiddleware` + `FetchFromCacheMiddleware` | немає вбудованого |
 
-Той самий кеш списку у Django — [`crispy_notes_project`](../crispy_notes_project/README.md#2-кеш-miss--hit--delete--miss): читає selector `get_user_notes_cached`, скидає кожен service (`forget_notes_list`). Ключ — свій для кожного користувача, тож версія на всіх не потрібна: `cache.delete` прибирає лише його список.
+Той самий кеш списку у Django — [`crispy_notes_project`](../../crispy_notes_project/README.md#2-кеш-miss--hit--delete--miss): читає selector `get_user_notes_cached`, скидає кожен service (`forget_notes_list`). Ключ — свій для кожного користувача, тож версія на всіх не потрібна: `cache.delete` прибирає лише його список.
 
 ## Документація простими словами
 

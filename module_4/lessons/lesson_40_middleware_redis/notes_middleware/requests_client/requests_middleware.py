@@ -7,7 +7,7 @@
 
     сервер    порт   папка
     FastAPI   8431   ../step_04_rate_limit      — middleware, CORS, GZip, кеш Redis, rate limit
-    Django    8432   ../crispy_notes_project    — проєкт нотаток з уроку 36 + middleware і кеш (урок 40)
+    Django    8432   ../../crispy_notes_project    — проєкт нотаток з уроку 36 + middleware і кеш (урок 40)
 
 Запуск (з цієї папки, у venv, де встановлено requirements обох проєктів — див. README.md):
 
@@ -27,7 +27,7 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 STEP_4 = HERE.parent / "step_04_rate_limit"           # FastAPI: middleware + кеш + rate limit
-DJANGO = HERE.parent / "crispy_notes_project"         # Django: проєкт нотаток + middleware і кеш
+DJANGO = HERE.parent.parent / "crispy_notes_project"         # Django: проєкт нотаток + middleware і кеш
 FA_DB = HERE / "demo_fastapi.db"                      # окремі бази скрипта
 DJ_DB = HERE / "demo_django.sqlite3"
 FASTAPI = "http://127.0.0.1:8431"

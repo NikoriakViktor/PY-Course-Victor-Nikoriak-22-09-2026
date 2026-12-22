@@ -150,7 +150,7 @@ flowchart LR
     classDef warning  fill:#fff8e1,stroke:#e65100,stroke-width:2px;
 ```
 
-**У Django навпаки:** **перший** у списку `MIDDLEWARE` — зовнішній. Той самий порядок у Django — [`crispy_notes_project/hello_project/settings.py`](../crispy_notes_project/hello_project/settings.py):
+**У Django навпаки:** **перший** у списку `MIDDLEWARE` — зовнішній. Той самий порядок у Django — [`crispy_notes_project/hello_project/settings.py`](../../crispy_notes_project/hello_project/settings.py):
 
 ```python
 MIDDLEWARE = [
@@ -421,7 +421,7 @@ await fastapi_app(scope, receive, send)                    # FastAPI кличе�
 
 **Що з цього ти вже знав:** функції як значення (крок 1), функція, що кличе передану функцію (кроки 1–2), клас з `__call__` — об'єкт, який викликають як функцію (крок 4), обгортання одного об'єкта іншим з тим самим інтерфейсом — декоратор / композиція (кроки 4–5). Middleware — це ці механізми, складені разом.
 
-Те саме в Django — функція-обгортка і клас з `__call__` без сервера: [`crispy_notes_project/middleware_from_scratch.py`](../crispy_notes_project/README.md#як-це-працює-від-функції-до-middleware).
+Те саме в Django — функція-обгортка і клас з `__call__` без сервера: [`crispy_notes_project/middleware_from_scratch.py`](../../crispy_notes_project/README.md#як-це-працює-від-функції-до-middleware).
 
 ## Що спробувати
 
@@ -444,7 +444,7 @@ await fastapi_app(scope, receive, send)                    # FastAPI кличе�
 | знати, яку view викличуть | `process_view(request, view_func, ...)` | немає: маршрут шукають уже всередині `call_next` |
 | стандартні middleware | 7 штук уже в новому проєкті | список порожній — [крок 2](../step_02_builtin/README.md) |
 
-Ті самі middleware у Django — [`crispy_notes_project/hello_app/middleware.py`](../crispy_notes_project/hello_app/middleware.py), розбір і вивід консолі — у [README проєкту](../crispy_notes_project/README.md#що-побачиш-у-консолі).
+Ті самі middleware у Django — [`crispy_notes_project/hello_app/middleware.py`](../../crispy_notes_project/hello_app/middleware.py), розбір і вивід консолі — у [README проєкту](../../crispy_notes_project/README.md#що-побачиш-у-консолі).
 
 ## Документація простими словами
 

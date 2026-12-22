@@ -4,7 +4,7 @@
 
 **Головне правило папки:** `routers/notes.py` у всіх чотирьох кроках — той самий файл, що в уроках 38–39, ні символу різниці. Middleware обгортають застосунок зовні, кеш ховається в сховищі, rate limit підключається в `main.py`.
 
-І **поруч — Django**: [`crispy_notes_project/`](crispy_notes_project/README.md) — проєкт нотаток з уроку 36 (сторінки, crispy-форми, DRF API), у який додано ті самі middleware і кеш за документацією Django. Порівнюємо не на словах, а запусками.
+І **поруч — Django**: [`crispy_notes_project/`](../crispy_notes_project/README.md) — проєкт нотаток з уроку 36 (сторінки, crispy-форми, DRF API), у який додано ті самі middleware і кеш за документацією Django. Порівнюємо не на словах, а запусками.
 
 Цей файл — **карта**: обираєш крок і переходиш у його README.
 
@@ -30,7 +30,7 @@
 | 2 | [`step_02_builtin/`](step_02_builtin/README.md) | Готові middleware | `CORSMiddleware`, `GZipMiddleware`, пастка з порядком | стандартні 7 у `settings.MIDDLEWARE`, `django-cors-headers` |
 | 3 | [`step_03_redis_cache/`](step_03_redis_cache/README.md) | Кеш у Redis | Redis, `fakeredis`, `CachedNoteStorage`, скидання версією | `CACHES`, `cache.get/set`, `@cache_page` |
 | 4 | [`step_04_rate_limit/`](step_04_rate_limit/README.md) | Rate limit | `INCR` + `EXPIRE NX` у транзакції, `429`, `Retry-After`, залежність на роутер | DRF throttling |
-| — | [`crispy_notes_project/`](crispy_notes_project/README.md) | Django поруч | проєкт з уроку 36 + 4 middleware (`process_view`, `process_exception`, `MiddlewareNotUsed`), кеш списку в selector, скидання в services | — |
+| — | [`crispy_notes_project/`](../crispy_notes_project/README.md) | Django поруч | проєкт з уроку 36 + 4 middleware (`process_view`, `process_exception`, `MiddlewareNotUsed`), кеш списку в selector, скидання в services | — |
 
 ```text
 урок 39, крок 4        крок 1                крок 2              крок 3                 крок 4
@@ -46,8 +46,9 @@ notes_middleware/
 ├── step_01_middleware/         middleware.py: add_process_time, add_request_id
 ├── step_02_builtin/            + CORSMiddleware, GZipMiddleware
 ├── step_03_redis_cache/        + cache.py: Redis, NoteCache, CachedNoteStorage
-├── step_04_rate_limit/         + rate_limit.py: RateLimiter, limit_writes
-└── crispy_notes_project/       Django (проєкт з уроку 36): hello_app/middleware.py, кеш у selectors/services
+└── step_04_rate_limit/         + rate_limit.py: RateLimiter, limit_writes
+
+../crispy_notes_project/        Django (проєкт з уроку 36): hello_app/middleware.py, кеш у selectors/services
 ```
 
 ## Що міняється від кроку до кроку
@@ -109,7 +110,7 @@ REDIS_URL=redis://localhost:6379/0 fastapi dev
 
 Зазирнути в Redis: `docker exec notes-redis redis-cli KEYS "*"`. Зупинити: `docker stop notes-redis`, видалити: `docker rm notes-redis`.
 
-**Django для порівняння** — [`crispy_notes_project`](crispy_notes_project/README.md#запуск-крок-за-кроком): там запуск крок за кроком (`migrate`, `createsuperuser`, `runserver`).
+**Django для порівняння** — [`crispy_notes_project`](../crispy_notes_project/README.md#запуск-крок-за-кроком): там запуск крок за кроком (`migrate`, `createsuperuser`, `runserver`).
 
 ## Клієнт з Python: `requests_client`
 

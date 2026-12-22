@@ -22,6 +22,7 @@ from fastapi import FastAPI
 from .middleware import add_process_time, add_request_id
 from .request_log import log_requests, log_step
 from .routers import notes
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="Нотатки",

@@ -4,7 +4,7 @@
 
 | Що | Для чого |
 |---|---|
-| [`notes_middleware/`](notes_middleware/README.md) | **основа уроку.** API нотаток з уроку 39 отримує те, що працює **навколо** кожного запиту: 4 кроки — свої middleware, готові CORS і GZip, кеш у Redis, rate limit. Поруч [`crispy_notes_project/`](notes_middleware/crispy_notes_project/README.md) — проєкт нотаток з уроку 36, у якому ті самі middleware і кеш зроблено в Django. Роутер не змінюється |
+| [`notes_middleware/`](notes_middleware/README.md) | **основа уроку.** API нотаток з уроку 39 отримує те, що працює **навколо** кожного запиту: 4 кроки — свої middleware, готові CORS і GZip, кеш у Redis, rate limit. Поруч [`crispy_notes_project/`](crispy_notes_project/README.md) — проєкт нотаток з уроку 36, у якому ті самі middleware і кеш зроблено в Django. Роутер не змінюється |
 | [`note_lesson_40_redis.ipynb`](note_lesson_40_redis.ipynb) | ноутбук уроку з вправами |
 | [`news_hub/`](news_hub/README.md) | **додатково**, складніше: новинний агрегатор на тих самих ідеях — async Redis, rate limit як middleware, `X-Cache`, фоновий збір |
 

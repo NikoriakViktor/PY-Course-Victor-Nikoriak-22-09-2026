@@ -1,8 +1,8 @@
 # crispy_notes_project — урок 40. Middleware і кеш у Django
 
-Той самий менеджер нотаток з [уроку 36](../../../lesson_36_drf_fastapi/crispy_notes_project/README.md): HTML-сторінки, crispy-форми, REST API `/api/notes/`.
+Той самий менеджер нотаток з [уроку 36](../../lesson_36_drf_fastapi/crispy_notes_project/README.md): HTML-сторінки, crispy-форми, REST API `/api/notes/`.
 Тепер ще й **власні middleware** — шари навколо кожного запиту — і **кеш** списку нотаток.
-Те саме у FastAPI — кроки [`step_01_middleware`](../step_01_middleware/README.md) … [`step_04_rate_limit`](../step_04_rate_limit/README.md) поруч; порівняння — у [карті `notes_middleware`](../README.md#django--fastapi-middleware).
+Те саме у FastAPI — кроки [`step_01_middleware`](../notes_middleware/step_01_middleware/README.md) … [`step_04_rate_limit`](../notes_middleware/step_04_rate_limit/README.md) поруч; порівняння — у [карті `notes_middleware`](../notes_middleware/README.md#django--fastapi-middleware).
 
 - [Що змінилось порівняно з уроком 36](#що-змінилось-порівняно-з-уроком-36)
 - [Карта коду](#карта-коду)
@@ -51,7 +51,7 @@
 | Чому порядок вбудованих middleware саме такий | Django-книга, [Безпека Django](https://nikoriakviktor.github.io/notes_chat_app/07_auth_and_security/django_security_architecture_full/), розділ «2. Порядок Middleware» |
 | Кеш у selector, скидання в service, `CACHES`, типові помилки | Django-книга, [Кешування в Django](https://nikoriakviktor.github.io/notes_chat_app/06_application_architecture/django_cache_full/) |
 | Офіційна документація | [Middleware](https://docs.djangoproject.com/en/5.2/topics/http/middleware/) (власні middleware, хуки, `MiddlewareNotUsed`) · [порядок вбудованих](https://docs.djangoproject.com/en/5.2/ref/middleware/#middleware-ordering) · [кеш](https://docs.djangoproject.com/en/5.2/topics/cache/) · [logging](https://docs.djangoproject.com/en/5.2/topics/logging/) |
-| Схема: Django і FastAPI поруч, крок за кроком | [`Як працює middleware у Django і FastAPI.html`](../../Як%20працює%20middleware%20у%20Django%20і%20FastAPI.html) |
+| Схема: Django і FastAPI поруч, крок за кроком | [`Як працює middleware у Django і FastAPI.html`](../Як%20працює%20middleware%20у%20Django%20і%20FastAPI.html) |
 
 ## Як це працює: від функції до `MIDDLEWARE`
 
@@ -204,7 +204,7 @@ for middleware in reversed(MIDDLEWARE):     # з кінця: останній о
 | одна відповідальність | лог, номер запиту, час, охоронець — окремі класи |
 | відкритість до розширення | новий шар — новий рядок у `MIDDLEWARE`, жодна view не змінюється |
 
-Та сама ідея є всюди, де є HTTP: FastAPI / Starlette (ASGI-middleware — [крок 1, розділ 7](../step_01_middleware/README.md#7-під-капотом-call_next-і-asgi-без-магії)), Express.js, ASP.NET Core, Laravel; у Spring — фільтри та інтерсептори.
+Та сама ідея є всюди, де є HTTP: FastAPI / Starlette (ASGI-middleware — [крок 1, розділ 7](../notes_middleware/step_01_middleware/README.md#7-під-капотом-що-таке-call_next-і-хто-його-передає)), Express.js, ASP.NET Core, Laravel; у Spring — фільтри та інтерсептори.
 
 ## Запуск крок за кроком
 
@@ -215,13 +215,13 @@ for middleware in reversed(MIDDLEWARE):     # з кінця: останній о
 Windows (PowerShell):
 
 ```powershell
-cd module_4\lessons\lesson_40_middleware_redis\notes_middleware\crispy_notes_project
+cd module_4\lessons\lesson_40_middleware_redis\crispy_notes_project
 ```
 
 Linux / macOS:
 
 ```bash
-cd module_4/lessons/lesson_40_middleware_redis/notes_middleware/crispy_notes_project
+cd module_4/lessons/lesson_40_middleware_redis/crispy_notes_project
 ```
 
 **2. Створи віртуальне середовище** (один раз):
@@ -453,7 +453,7 @@ X-Process-Time: 14.3ms
 X-Request-ID: 2f07bf3d
 ```
 
-Спершу `process_exception` (він повернув `None` — «роби як звичайно»). Потім Django сам перетворив виняток на відповідь `500` — **одразу біля view**. Тому кожен middleware отримав звичайну відповідь і виконав своє «ПІСЛЯ». У FastAPI інакше: виняток пролітає крізь `call_next`, і «ПІСЛЯ» не виконується ([крок 1, розділ 6](../step_01_middleware/README.md#6-чого-ці-middleware-не-роблять)).
+Спершу `process_exception` (він повернув `None` — «роби як звичайно»). Потім Django сам перетворив виняток на відповідь `500` — **одразу біля view**. Тому кожен middleware отримав звичайну відповідь і виконав своє «ПІСЛЯ». У FastAPI інакше: виняток пролітає крізь `call_next`, і «ПІСЛЯ» не виконується ([крок 1, розділ 6](../notes_middleware/step_01_middleware/README.md#6-чого-ці-middleware-не-роблять)).
 
 ## Що спробувати
 
@@ -462,7 +462,7 @@ X-Request-ID: 2f07bf3d
 3. Прибери `forget_notes_list(...)` з `toggle_pin_note` і запусти `python manage.py test hello_app.tests_middleware`. Який тест упав і чому?
 4. Зміни нотатку в адмінці (http://127.0.0.1:8000/admin/) і одразу відкрий `/api/notes/`. Чому список старий і скільки він таким буде? (Адмінка зберігає модель напряму, повз `services`.)
 5. Запусти з `READ_ONLY=1` і спробуй створити нотатку на сторінці http://127.0.0.1:8000/notes/new/. Що побачиш?
-6. Порівняй з FastAPI: у [кроці 1](../step_01_middleware/README.md) підключено два middleware. Хто з них найзовнішній — і як це записано в Django?
+6. Порівняй з FastAPI: у [кроці 1](../notes_middleware/step_01_middleware/README.md) підключено два middleware. Хто з них найзовнішній — і як це записано в Django?
 
 ## Ендпоінти API
 
@@ -493,7 +493,7 @@ X-Request-ID: 2f07bf3d
   Чужа нотатка дає 404, а не 403 — так не можна дізнатися, які `id` зайняті (захист від IDOR).
 - **`<id>` — лише число.** `/api/notes/abc/` → 404 від роутера (`lookup_value_regex`), а не 500.
 - **Помилка в тілі → 400** зі списком помилок по полях: `{"title": ["Це поле обов'язкове."]}`.
-  (FastAPI на ту саму помилку відповідає 422 — див. [README уроку 36](../../../lesson_36_drf_fastapi/README.md).)
+  (FastAPI на ту саму помилку відповідає 422 — див. [README уроку 36](../../lesson_36_drf_fastapi/README.md).)
 
 ### Що повертає API — одна нотатка
 
@@ -835,7 +835,7 @@ views.note_list()
 | Tier | Де дивитись | Метод | HTML у шаблоні | Де Bootstrap-класи |
 |------|-------------|-------|----------------|--------------------|
 | **1 — Raw** | `notes_project/forms.py` | `{{ form.as_p }}` | ~5 рядків | Ніде (немає стилів) |
-| **2 — Manual** | [`django_bootstrap_project/`](../../../lesson_35_django_forms/django_bootstrap_project/) | Ручний HTML | ~80 рядків | У шаблоні вручну |
+| **2 — Manual** | [`django_bootstrap_project/`](../../lesson_35_django_forms/django_bootstrap_project/) | Ручний HTML | ~80 рядків | У шаблоні вручну |
 | **3 — Crispy** | **цей проєкт** `/notes/new/` | `{% crispy form %}` | **1 рядок** | У `forms.py` через Layout |
 
 Всі три підходи передають **ту саму** `NoteForm`. Різниця — тільки спосіб рендерингу.
@@ -1170,7 +1170,7 @@ python manage.py runserver
 
 > **Tier 1 і Tier 2 як код для порівняння** (не як живі URL):
 > - Tier 1 (`form.as_p`): `notes_project/hello_app/forms.py`
-> - Tier 2 (manual Bootstrap): [`django_bootstrap_project/`](../../../lesson_35_django_forms/django_bootstrap_project/)
+> - Tier 2 (manual Bootstrap): [`django_bootstrap_project/`](../../lesson_35_django_forms/django_bootstrap_project/)
 
 ---
 
@@ -1538,7 +1538,7 @@ def note_create_raw(request):
 
 **Мета:** показати повний Bootstrap HTML — щоб зрозуміти від чого рятує Tier 3.
 
-> Tier 2 реалізовано у [`django_bootstrap_project`](../../../lesson_35_django_forms/django_bootstrap_project/) — там форми з ручним Bootstrap HTML.
+> Tier 2 реалізовано у [`django_bootstrap_project`](../../lesson_35_django_forms/django_bootstrap_project/) — там форми з ручним Bootstrap HTML.
 > Код нижче — для порівняння концепцій.
 
 ```html
