@@ -1,0 +1,11 @@
+# Що НЕ їде на FastAPI Cloud (`fastapi deploy`). Пишеться, як .gitignore.
+# База: у хмарі застосунок сам створить нову з трьома першими нотатками (db.py).
+*.db
+server_*.log
+
+# Потрібне лише на своєму комп'ютері
+tests/
+pytest.ini
+requirements.txt
+README.md
+DEPLOY.md

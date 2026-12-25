@@ -43,6 +43,7 @@ notes_db/
 ├── requests_notes_db.ipynb    клієнт: requests до запущеного сервера + погляд у таблицю
 ├── dto_pydantic.ipynb         об'єкт ORM → Pydantic DTO → JSON (без сервера)
 ├── dto_api/                   те саме живим FastAPI + сторінка / з JSON і лічильником SQL
+│                              + simple_page.html (найпростіша своя сторінка до API) і розгортання в FastAPI Cloud
 ├── step_01_sqlite_raw/        sqlite3, SQL руками, sql_injection_demo.py
 ├── step_02_engine_text/       SQLAlchemy engine + text()
 ├── step_03_orm/               ORM: tables.py, select(), Session

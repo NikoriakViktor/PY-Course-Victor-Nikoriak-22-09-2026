@@ -1,3 +1,14 @@
+# Для FastAPI Cloud (`fastapi deploy`): звідси хмара бере версію Python і бібліотеки.
+# Локально нічого не міняється: `pip install -r requirements.txt` і `fastapi dev` працюють, як раніше.
+[project]
+name = "notes-orm"
+version = "2.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi[standard]>=0.167",      # ті самі версії, що в requirements.txt (без pytest: у хмарі тести не потрібні)
+    "sqlalchemy>=2.0",
+]
+
 [tool.fastapi]
 # `fastapi dev` (розробка) і `fastapi run` (production) беруть застосунок звідси
 entrypoint = "notes_app.main:app"

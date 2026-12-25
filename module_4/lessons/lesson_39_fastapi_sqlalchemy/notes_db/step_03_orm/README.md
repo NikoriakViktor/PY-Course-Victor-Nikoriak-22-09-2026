@@ -747,6 +747,20 @@ Note.model_validate(row)        # row — об'єкт NoteRow → модель N
 - Pydantic: [`from_attributes`](https://docs.pydantic.dev/latest/concepts/models/#arbitrary-class-instances).
 - Django: [моделі](https://docs.djangoproject.com/en/5.2/topics/db/models/), [запити](https://docs.djangoproject.com/en/5.2/topics/db/queries/) — для порівняння.
 
+## У хмарі
+
+Цей крок можна розгорнути в [FastAPI Cloud](https://fastapicloud.com/) (план Hobby безкоштовний): за адресою в інтернеті працюватимуть і сторінка `/`, і `/docs`. Усе потрібне вже є: список бібліотек у `pyproject.toml`, а `.fastapicloudignore` не пускає в хмару `notes.db` і тести.
+
+```bash
+fastapi login
+```
+
+```bash
+fastapi deploy
+```
+
+Покроково, з поясненням, чому перший запит довгий і чому нотатки згодом зникають, — у [`dto_api/README.md`](../dto_api/README.md#розгортання-в-fastapi-cloud). Саме розгортання для цього README не запускалось; перевірено, що з файлів, які забирає команда, застосунок стартує в Docker.
+
 ## Тести
 
 ```bash

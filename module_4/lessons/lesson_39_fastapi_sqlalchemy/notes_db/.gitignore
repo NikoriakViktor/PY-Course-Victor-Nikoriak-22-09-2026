@@ -1,3 +1,4 @@
 # бази, які створюють кроки і ноутбук
 *.db
 server_*.log
+.fastapicloud/
